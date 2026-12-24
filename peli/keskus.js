@@ -273,6 +273,8 @@ const valli = (k, x, z, w, d) => k.box(x, 0, z, w, 3.2, d, V.bet).box(x, 3.2, z,
 function raunio(k, h, col, w) { const c = new T.Color(col).lerp(new T.Color(0x1d1c1b), .72).getHex(); k.kallista(0, 0, -w * 1.6, .95, .18, k => k.ristikko(0, 0, 0, w, w, h * .55, c, 5)); k.ristikko(w * .2, 0, -w * 2.4, w, w, h * .16, c, 2); for (let i = 0; i < 9; i++) k.box(cos(i * 2.4) * (4 + i * 1.5), 0, sin(i * 2.4) * (4 + i * 1.5), 1 + i % 3, .6 + i % 2, 2.2, i % 2 ? c : 0x2a2826, i); return k; }
 
 /* ---------- maasto ---------- */
+/* kasvit valokuvista: m/puut_{us,su}.webp (kuvapalvelu). [x0, y0, x1, y1 kuvan osuuksina, korkeus m, osuus]; korkeudet ovat arvioita */
+const PUUT = /*PUUT*/{us: [[0.0191, 0.072, 0.224, 0.9453, 13, 0.2], [0.217, 0.378, 0.5208, 0.9434, 9, 0.14], [0.5208, 0.69, 0.7309, 0.9434, 2.3, 0.56], [0.7943, 0.12, 0.9583, 0.9453, 16, 0.1]], su: [[0.0534, 0.4697, 0.2389, 0.9502, 3.2, 0.36], [0.3073, 0.7061, 0.5117, 0.9502, 2.2, 0.3], [0.61, 0.8418, 0.7031, 0.9551, 0.9, 0.3], [0.7826, 0.1006, 0.9577, 0.9521, 11, 0.04]]}/*PUUT*/, puutex = {}, puumat = {};
 let sd = 11; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, sr = s => { sd = s; };
 const ranta = z => 232 + 15 * sin(z / 78) + 5 * sin(z / 23 + 1), joki = x => 296 + 16 * sin(x / 95 + .6);
 const vedessa = (m, x, z) => m === 'us' ? x > ranta(z) - 16 : z > joki(x) - 26;
@@ -289,15 +291,23 @@ function luonto(g, m) {
     for (let i = 0; i < 900; i++) { g.fillStyle = '#8a8a5599'; g.beginPath(); g.arc(rn() * 2 * R - R, rn() * 2 * R - R, .6 + rn() * 1.2, 0, 7); g.fill(); }
     const P = []; for (let x = -R; x <= R; x += 6) P.push([x, joki(x)]); const s = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }; s(64, '#a9a871'); s(48, '#8ea260'); s(30, '#d8c9a0'); s(22, '#5f93a6'); s(12, '#4f8298'); }
 }
+// kuluma maalattuihin pintoihin: laikkuja, rakeisuutta ja halkeamia toistuvana kuviona
+let kohinakuva, lcv;
+function kohina() { if (kohinakuva) return kohinakuva; const c = kohinakuva = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), d = g.createImageData(512, 512); sr(41); for (let i = 0; i < d.data.length; i += 4) { const v = rn(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 0; d.data[i + 3] = Math.abs(v - .5) * 46; } g.putImageData(d, 0, 0);
+  for (let i = 0; i < 150; i++) { g.fillStyle = i % 3 ? `rgba(20,16,10,${.03 + rn() * .07})` : `rgba(255,250,235,${.03 + rn() * .06})`; g.beginPath(); g.ellipse(rn() * 512, rn() * 512, 6 + rn() * 46, 4 + rn() * 26, rn() * 3, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(25,20,14,.16)'; g.lineWidth = .8; for (let i = 0; i < 26; i++) { let x = rn() * 512, y = rn() * 512; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += rn() * 40 - 20; y += rn() * 40 - 20; g.lineTo(x, y); } g.stroke(); } return c; }
 function maalaa() {
-  const g = gcv.getContext('2d'), W = gcv.width, s = W / (2 * R), D = OSAT[maa], lv = id => naky[id] || 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const im = maakuva[maa];
-  if (im && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, W, W); else { g.setTransform(s, 0, 0, s, W / 2, W / 2); luonto(g, maa); }
+  const g0 = gcv.getContext('2d'), W = gcv.width, s = W / (2 * R), D = OSAT[maa], lv = id => naky[id] || 0; g0.setTransform(1, 0, 0, 1, 0, 0); g0.clearRect(0, 0, W, W); const im = maakuva[maa];
+  if (im && im.complete && im.naturalWidth) g0.drawImage(im, 0, 0, W, W); else { g0.setTransform(s, 0, 0, s, W / 2, W / 2); luonto(g0, maa); }
+  if (!lcv) { lcv = document.createElement('canvas'); lcv.width = lcv.height = W; } const g = lcv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W);
   g.setTransform(s, 0, 0, s, W / 2, W / 2);
   const us = maa === 'us', tv = us ? '#50565a' : '#aaa391', tie = (P, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
   const Tt = D.tiet, on = id => id === 'runko' || lv(id) > 0 || tyot[id]; for (const id in Tt) if (id !== 'erik' && on(id)) for (const P of Tt[id]) { tie(P, id === 'runko' ? 8.4 : 6.6, us ? '#8a8c84' : '#93886f'); tie(P, id === 'runko' ? 7 : 5.2, tv); if (us) { g.setLineDash([3, 4]); tie(P, .35, '#e9e4c8'); g.setLineDash([]); } }
   for (const id in Tt.erik) if (on(id)) Tt.erik[id](g, lv(id));
   for (const id in D) { const q = D[id]; if (!q.p || !q.maa) continue; const l = lv(id); if (!l && !tyot[id]) continue; g.save(); g.translate(q.p[0], q.p[1]); g.rotate(-q.p[2]); if (l) q.maa(g, l); else { g.fillStyle = us ? '#c9b98c' : '#bfa56f'; g.beginPath(); g.arc(0, 0, Math.min(q.r || q.sade, 30), 0, 7); g.fill(); } g.restore(); }
-  if (tila.tuho) { const q = D['p_' + tila.tuho]; if (q) { const gr = g.createRadialGradient(q.p[0], q.p[1], 4, q.p[0], q.p[1], q.r * .95); gr.addColorStop(0, '#120f0cdd'); gr.addColorStop(.6, '#1a1612aa'); gr.addColorStop(1, '#1a161200'); g.fillStyle = gr; g.beginPath(); g.arc(q.p[0], q.p[1], q.r, 0, 7); g.fill(); } }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = g.createPattern(kohina(), 'repeat'); g.fillRect(0, 0, W, W); g.globalCompositeOperation = 'source-over';
+  g0.setTransform(1, 0, 0, 1, 0, 0); g0.save(); g0.shadowColor = 'rgba(40,33,22,.55)'; g0.shadowBlur = W / 300; g0.globalAlpha = .95; g0.drawImage(lcv, 0, 0); g0.restore(); g0.setTransform(s, 0, 0, s, W / 2, W / 2); { const g = g0;
+  if (tila.tuho) { const q = D['p_' + tila.tuho]; if (q) { const gr = g.createRadialGradient(q.p[0], q.p[1], 4, q.p[0], q.p[1], q.r * .95); gr.addColorStop(0, '#120f0cdd'); gr.addColorStop(.6, '#1a1612aa'); gr.addColorStop(1, '#1a161200'); g.fillStyle = gr; g.beginPath(); g.arc(q.p[0], q.p[1], q.r, 0, 7); g.fill(); } } }
   gtex.needsUpdate = true;
 }
 // kasvit: palmuja ja pensaita, arolla saksaulia; ei rakennusten, teiden tai veden päälle
@@ -307,10 +317,15 @@ function kasvita() {
   for (const id in D.tiet) if (id !== 'erik' && (id === 'runko' || (naky[id] || 0) > 0 || tyot[id])) for (const P of D.tiet[id]) for (let i = 1; i < P.length; i++) seg.push([P[i - 1], P[i]]);
   if (us && naky.p_stn) seg.push([[-45, -203], [30, -203]], [[30, -203], [118, -216]]); if (!us) { seg.push([[-8, -22], [92, -22]]); if (naky.p_atl) seg.push([[92, -22], [124, 40]], [[124, 40], [168, 40]]); if (naky.p_tit) seg.push([[60, -22], [86, -180]]); if (naky.p_stn) seg.push([[-222, -28], [-222, -150]], [[-222, -150], [-150, -182]]); }
   const dseg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
-  sr(us ? 77 : 31); const N = us ? 520 : 240;
+  const tx = puutex[maa], L = PUUT[maa], QP = [], QU = [], QN = [], QC = [], QI = [];
+  sr(us ? 77 : 31); const N = tx ? (us ? 900 : 420) : us ? 520 : 240;
   for (let i = 0; i < N; i++) { const a = rn() * 7, r = Math.sqrt(rn()) * (R - 8), x = cos(a) * r, z = sin(a) * r, t = rn(), s = .8 + rn() * .7; if (vedessa(maa, x, z) || est.some(e => Math.hypot(x - e[0], z - e[1]) < e[2] + 5) || seg.some(q => dseg(x, z, q[0], q[1]) < 11)) continue;
+    if (tx) { let c = 0, j = 0; for (; j < L.length - 1; j++) { c += L[j][5]; if (t < c) break; } if (!us && j === 3 && z < joki(x) - 90) j = 0; const [x0, y0, x1, y1, hm] = L[j], h = hm * s, w = h * (x1 - x0) * 1.5 / (y1 - y0), v = 1.55 + rn() * .5; for (const b of [a, a + PI / 2]) { const dx = cos(b) * w / 2, dz = sin(b) * w / 2, n = QP.length / 3; QP.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + dx, h, z + dz, x - dx, h, z - dz); QU.push(x0, 1 - y1, x1, 1 - y1, x1, 1 - y0, x0, 1 - y0); for (let q = 0; q < 4; q++) { QN.push(0, 1, 0); QC.push(v, v, v * .97); } QI.push(n, n + 1, n + 2, n, n + 2, n + 3, n, n + 2, n + 1, n, n + 3, n + 2); } continue; }
     if (us) { if (t < .4) { k.cyl(x, 0, z, .35 * s, .22 * s, 7 * s, V.puu, 5); for (let j = 0; j < 5; j++) k.palkki([x, 7 * s, z], [x + cos(j * 1.26 + a) * 3.4 * s, 6.3 * s, z + sin(j * 1.26 + a) * 3.4 * s], .9 * s, j % 2 ? 0x4f8a45 : 0x3f7a3d, .2); } else if (t < .75) k.pallo(x, 1.2 * s, z, 2.6 * s, [0x3f6f3a, 0x4c8044, 0x35622f][i % 3], 6); else { k.cyl(x, 0, z, .3, .25, 3 * s, V.puu, 5).pallo(x, 5 * s, z, 3.2 * s, 0x3c7038, 6); } }
     else { if (t < .8) k.pallo(x, .5 * s, z, 1.7 * s, [0x8a8a52, 0x9a9460, 0x7a7d4a][i % 3], 5); else k.box(x, 0, z, 2.4 * s, 1 * s, 1.8 * s, 0xa9966a, a); } }
+  if (QI.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(QP, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(QU, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(QN, 3)); g.setAttribute('color', new T.Float32BufferAttribute(QC, 3)); g.setIndex(QI);
+    const pm = puumat[maa] ??= { m: new T.MeshLambertMaterial({ map: tx, alphaTest: .5, vertexColors: true }), d: new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tx, alphaTest: .5, side: T.DoubleSide }) };
+    kasvit = new T.Mesh(g, pm.m); kasvit.customDepthMaterial = pm.d; kasvit.castShadow = true; kasvit.userData.koriste = 1; maailma.add(kasvit); return; }
   if (!k.n) return (kasvit = null); kasvit = k.mesh(); kasvit.userData.koriste = 1; maailma.add(kasvit);
 }
 
@@ -318,8 +333,22 @@ function kasvita() {
 let naky = {}, tyot = {};
 function alusta3() {
   T = THREE; rnd = new T.WebGLRenderer({ antialias: true, alpha: true }); rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.outputEncoding = T.sRGBEncoding; rnd.toneMapping = T.ACESFilmicToneMapping; rnd.toneMappingExposure = 1; rnd.shadowMap.enabled = true; rnd.shadowMap.type = T.PCFSoftShadowMap; rnd.setClearColor(0, 0); rnd.domElement.setAttribute('aria-hidden', 'true'); el.prepend(rnd.domElement);
-  scene = new T.Scene(); MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: .04 });
-  scene.add(new T.HemisphereLight(0xdfeeff, 0x6f6a55, .5)); aurinko = new T.DirectionalLight(0xfff1dc, 1.1); aurinko.position.set(-330, 520, 380); aurinko.castShadow = true; aurinko.shadow.mapSize.set(2048, 2048); const c = aurinko.shadow.camera; c.left = c.bottom = -R - 20; c.right = c.top = R + 20; c.near = 100; c.far = 1300; aurinko.shadow.bias = -.0006; aurinko.shadow.normalBias = .6; scene.add(aurinko, aurinko.target);
+  scene = new T.Scene(); MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .03 });
+  // pinnat eivät ole tasavärisiä: laikut, sadeveden valumat seinissä, levysaumat ja tummuminen maan rajassa (maailman koordinaateista, ei tekstuureja)
+  MAT.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWp;varying vec3 vWn;
+float kh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float kn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z);}`).replace('#include <color_fragment>', `#include <color_fragment>
+{float sei=1.-abs(vWn.y),n=kn(vWp*.2)*.5+kn(vWp*1.1)*.3+kn(vWp*4.5)*.2,va=kn(vec3(vWp.x*1.7,vWp.y*.08,vWp.z*1.7));
+vec2 uv=vec2(dot(vWp.xz,normalize(vec2(-vWn.z,vWn.x)+1e-4)),vWp.y),w=fwidth(uv),f=abs(fract(uv/vec2(3.6,3.))-.5);
+float sa=max(smoothstep(.47-w.x*.3,.5,f.x),smoothstep(.47-w.y*.3,.5,f.y))*clamp(1.-max(w.x,w.y)*1.1,0.,1.);
+diffuseColor.rgb*=.84+.26*n;diffuseColor.rgb*=mix(1.,.74+.36*va,sei*.9);diffuseColor.rgb*=1.-.2*sa*sei;
+diffuseColor.rgb*=mix(.62,1.,clamp(smoothstep(0.,3.5,vWp.y)+(1.-sei)*.6,0.,1.));
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.9,.86,.78),(1.-sei)*.5*n);}`);
+  };
+  scene.add(new T.HemisphereLight(0xcfe2f7, 0x6a6350, .42)); aurinko = new T.DirectionalLight(0xfff0d6, 1.5); aurinko.position.set(430, 430, 300); aurinko.castShadow = true; aurinko.shadow.mapSize.set(4096, 4096); const c = aurinko.shadow.camera; c.left = c.bottom = -R - 20; c.right = c.top = R + 20; c.near = 100; c.far = 1300; aurinko.shadow.bias = -.0006; aurinko.shadow.normalBias = .6; scene.add(aurinko, aurinko.target);
   cam = new T.PerspectiveCamera(30, 1, 5, 6000); scene.add(cam); ctl = new T.OrbitControls(cam, rnd.domElement); ctl.enableDamping = true; ctl.dampingFactor = .12; ctl.enablePan = false; ctl.minPolarAngle = .35; ctl.maxPolarAngle = 1.36; ctl.rotateSpeed = .7; ctl.zoomSpeed = .8; ctl.addEventListener('change', () => dirty = true); ctl.addEventListener('start', () => { lento = null; }); rnd.domElement.style.touchAction = 'pan-y';
   // levy
   gcv = document.createElement('canvas'); gcv.width = gcv.height = 2048; gtex = new T.CanvasTexture(gcv); gtex.encoding = T.sRGBEncoding; gtex.anisotropy = 8;
@@ -344,7 +373,8 @@ function kohdista(heti) { if (!rnd || !maailma) return; el.classList.toggle('yks
 // rakentaa tai päivittää maailman tilan mukaan
 function sovita(uusi) {
   const m = tila.maa, D = OSAT[m];
-  if (m !== maa || !maailma) { if (maailma) { scene.remove(maailma); maailma.traverse(q => { if (q.isMesh) q.geometry.dispose(); }); } maa = m; maailma = new T.Group(); scene.add(maailma); ositus = {}; lisat = {}; kasvit = null; naky = {}; tyot = {}; savut = []; anim = anim.filter(a => !a.osa); uusi = true; if (maakuva[m] === undefined) { const im = new Image(); maakuva[m] = im; im.onload = () => { if (maa === m && tila) { maalaa(); dirty = true; } }; im.onerror = () => { maakuva[m] = null; }; im.src = `m/maa_${m}.jpg`; } }
+  if (m !== maa || !maailma) { if (maailma) { scene.remove(maailma); maailma.traverse(q => { if (q.isMesh) q.geometry.dispose(); }); } maa = m; maailma = new T.Group(); scene.add(maailma); ositus = {}; lisat = {}; kasvit = null; naky = {}; tyot = {}; savut = []; anim = anim.filter(a => !a.osa); uusi = true; if (maakuva[m] === undefined) { const im = new Image(); maakuva[m] = im; im.onload = () => { if (maa === m && tila) { maalaa(); dirty = true; } }; im.onerror = () => { maakuva[m] = null; }; im.src = `m/maa_${m}.jpg`; }
+    aurinko.position.set(m === 'su' ? -430 : 430, 430, 300); if (puutex[m] === undefined) { puutex[m] = null; new T.TextureLoader().load(`m/puut_${m}.webp`, t => { t.encoding = T.sRGBEncoding; t.anisotropy = 4; puutex[m] = t; if (maa === m && tila) { kasvita(); dirty = true; } }, undefined, () => { puutex[m] = false; }); } }
   const ennen = uusi ? (nahty[m] || null) : naky, tul = {}, ty = {}; let muut = uusi, viive = 0; const osat = { ...tila.osat }; for (const id of ['majakka', 'vesitorni']) if (D[id]) osat[id] = { lv: 1 }; if (!['p_atl', 'p_tit', 'p_stn'].some(i => osat[i]?.lv || osat[i]?.tyo)) osat.tontti = { lv: 1 }; osat.kivi = { lv: 0 };
   for (const id in D) { const q = D[id]; if (!q.p) continue; const w = osat[id] || { lv: 0 }, lv = Math.min(w.lv || 0, q.lv.length), on = lv > 0 || w.tyo || q.lisa && id === 'kivi'; let g = ositus[id];
     if (!on) { if (g) { maailma.remove(g); g.traverse(x => x.isMesh && x.geometry.dispose()); delete ositus[id]; delete lisat[id]; muut = true; } continue; }
