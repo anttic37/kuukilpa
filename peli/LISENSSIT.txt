@@ -13,5 +13,5 @@ Copyright (c) Microsoft Corporation. Permission is hereby granted, free of charg
 Valvomon planeettakuvat (v/): three.js-esimerkit, MIT, ja NASA.
 
 Kuvapalvelulla tehdyt kuvat (OpenAI gpt-image-2, skriptit tee_kuva.py ja tee_juontaja.py):
-logo.webp, tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv:n pysäytyskuvat (tv/*_us.jpg ja tv/*_su.jpg paitsi l_* ja x_*) ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
+logo.webp, tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv/tv_*.jpg (televisiot), tv:n pysäytyskuvat (tv/*_us.jpg ja tv/*_su.jpg paitsi l_* ja x_*) ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
 (3D-malleista kuvattu studio tai koodilla piirretty maastokartta). Uutistenlukijat ovat keksittyjä henkilöitä.
