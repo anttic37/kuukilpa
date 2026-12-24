@@ -6,11 +6,10 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 
 ## Rakenne
 - `peli/index.html`: moottori (`/*ENGINE*/`–`/*UI*/`) ja käyttöliittymä. Tila `S`, pelaaja `P()`, vastustaja `O()`, ohjelmat `PR`, tavoitteet `GO`, lennot `MI`, jatko Kuun jälkeen `RA`/`RX`.
-- `tv.js` + `tv/`: tv-uutiset kierroksen alussa. Osat tekee `uutiset()` (index.html). Uutistenlukija: `luk_*.jpg`, suun asennot `suu_*.jpg` (7 kuvaa: 6 suuta, räpäytys). Grafiikkaosien taustat `bg_*.jpg`. Itse televisio on valokuva `tv_{a,b,c}.jpg` (kolme aikakautta); kuvaputken muoto `tvm_*.png`, lasin heijastukset `tvh_*.jpg`, ruudun paikka `RUUTU` tv.js:ssä.
+- `tv.js` + `tv/`: tv-uutiset kierroksen alussa. Osat tekee `uutiset()` (index.html). Lentojen kuva tulee suorana 3D-kohtauksista: nimet kuten `l_atl_us`, `x_su`, `ran_us` ovat otoksia (`Katso.otos(nimi)`, `Katso.kuvaa(...)`, taulukko `otosmaar` katso.js:ssä), ei kuvatiedostoja. Uutistenlukija: `luk_*.jpg`, suun asennot `suu_*.jpg` (7 kuvaa: 6 suuta, räpäytys). Grafiikkaosien taustat `bg_*.jpg`. Itse televisio on valokuva `tv_{a,b,c}.jpg` (kolme aikakautta); kuvaputken muoto `tvm_*.png`, lasin heijastukset `tvh_*.jpg`, ruudun paikka `RUUTU` tv.js:ssä.
 - `katso.js`, `valvomo.js`: 3D-kohtaukset ja lennonjohtosali. `valvomo.js` kootaan: `tee_valvomo.py` + `valvomo_osa.js` + `v2/index.html`.
 - `hangaari.js`, `mallit.js`, `m/`: 3D-hangaari ja kaikki mallit.
 - `gnmt/`, `puvut/`, `studio/`: ihmiset. GNM Body -tiedosto `gnm_body.npz` (79 Mt) ei ole repossa; pyydä Antilta, jos kasvoja pitää tehdä uusiksi. Polku on `gnmt/lib.py`:ssä.
-- `tee_tv.py`, `tee_luk.py`: uutiskuvien kuvaus malleista.
 - `saannot/`: alkuperäisen pelin säännöistä tehty kooste.
 
 ## Testit (kansiossa peli/)
@@ -20,6 +19,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
+- Lentojen ja valvomon kuva tulee aina pelin 3D-kohtauksista suorana, ei valmiista kuvista. Kuvatiedostoja saavat olla studio, tunnukset, grafiikan taustat, televisio ja maasto.
 - Mallit vastaavat oikeita laitteita ja suunnitelmia. Omat arviot merkitään sanalla "arvio".
 - Ei kopioida alkuperäisen pelin grafiikkaa. Miehistön kuolema näytetään hillitysti (lippu puolitangossa).
 - PC-peli: suunnittele ja testaa PC-resoluutioille (1280x720 ja 1920x1080). Puhelinasettelua ei hiota. Lisenssit: `peli/LISENSSIT.txt`.

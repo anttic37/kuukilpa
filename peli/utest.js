@@ -1,6 +1,7 @@
 // Uutisten testit: pelaa satoja pelejä ja tarkistaa jokaisen kierroksen lähetyksen lokia vasten
 const fs=require('fs'),src=fs.readFileSync('index.html','utf8').split('/*ENGINE*/')[1].split('/*UI*/')[0];
-const kuvat=new Set(fs.readdirSync('tv').map(f=>f.replace('.jpg','')));
+// lentojen kuva tulee 3D-otoksista (katso.js: otosmaar), muut ovat tiedostoja kansiossa tv/
+const ks=fs.readFileSync('katso.js','utf8'),otosmaar=new Function(ks.match(/const RKM = [^\n]*\n/)[0]+ks.match(/const otosmaar = [^\n]*\n/)[0]+'return otosmaar')(),tied=new Set(fs.readdirSync('tv').map(f=>f.replace('.jpg',''))),kuvat={has:k=>/^(luk|suu|logo|bg)_/.test(k)?tied.has(k):!!otosmaar(k)};
 const out=new Function('kuvat',src+`
 let N=0,V={},nah={},pit=0,pitO=0,ker=0,maxO='',puut=new Set();const vk=(m,x)=>{V[m]=(V[m]||0)+1;nah['!'+m]=x};
 const tark=(c)=>{const J=uutiset(c);N++;pit=Math.max(pit,J.length);
