@@ -16,7 +16,7 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 ## Testit (kansiossa peli/)
 Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - `node utest.js` uutiset tuhansista peleistä, `node sim2.js false` pelin tasapaino (noin 50/50)
-- `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi, `kv.py` ja `kx.py` valvomo
+- `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi (lista), `python3 kes.py` avaruuskeskus, `kv.py` ja `kx.py` valvomo
 
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
@@ -25,15 +25,16 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - PC-peli: suunnittele ja testaa PC-resoluutioille (1280x720 ja 1920x1080). Puhelinasettelua ei hiota. Lisenssit: `peli/LISENSSIT.txt`.
 - API-avaimia ei koskaan koodiin, repoon tai chattiin.
 
-## Seuraava työ: avaruuskeskus pelin päänäkymäksi
-Antin toive: päänäkymä on avaruuskeskus, joka kasvaa pelin mukana, kummallekin maalle oma. Esikuvana alkuperäisen pelin Cape- ja Baikonur-kartat, mutta omannäköinen, ei kopio: rakennukset ovat sitä, mitä meidän pelissä on, ja uusia tulee myös Kuun jälkeen.
-- 3D-pienoismalli vinosta yläkulmasta, reaaliaikainen, kamera käännettävä. USA: rannikko, vihreä, valkoiset hallit, kokoonpanohalli. Neuvostoliitto: aro, hiekka, betoni, rautatie, tulppaanialusta.
-- Rakennus avaa oman osansa nykyisestä vuoronäkymästä: Johto (tilanne, rahat), Rakettihalli (atl, tit, stn, tan, hu), Laitepaja (luotaimet, alukset), Astronautit (puvut, koulutus), Laukaisualustat (lento), Valvomo, Museo (kilpataulu), Hangaari. Vanha lista jää vaihtoehdoksi (testit käyttävät sitä).
-- Kasvu tilasta: omistetut ohjelmat, varmuus, astronautit, saavutukset, budjetti. Alusta raketille, joka on ostettu; tuhoutunut alusta näkyy (`p.pad`). Rakenteilla olevassa nosturi. Muistokivi menetetyille miehistöille.
-- Kuun jälkeen: r1 kiitorata ja sukkula, r2 valo Kuussa, r3 materiaalihalli, r4 vastaanotinkenttä, r5 rengas taivaalla, hu säiliökenttä.
-- Uusi rakennus nousee maasta vuoron alussa. Testitila: maa ja vuosi liukusäätimellä.
+## Avaruuskeskus (päänäkymä)
+- `keskus.js`: pyöreä 3D-pienoismalli kummallekin maalle (`Keskus.liita(el,tila,opt)`, osat taulukossa `OSAT.us/su`). Tilan tekee `kTila(c)` (index.html): rakennusten tasot, alustat, työmaat, tuhoutunut alusta, muistokivet, Kuun jälkeiset osat.
+- Uusi rakennus on vuoron työmaana ja nousee seuraavan vuoron alussa (`p.ks`). Rakennus avaa oman osansa vuoronäkymästä oikeaan laitaan. Lista jää vaihtoehdoksi (aloitussivun valinta; `ui2.py` ja `tvt.py` käyttävät listaa).
+- Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
+- Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
+
+## Kuvapalvelu
+- `tee_kuva.py`: `tee(ulos, kehote, ref=[viitekuvat])`, malli gpt-image-2. Avain on ympäristön Network secrets -kohdassa (isäntä api.openai.com); koodi lähettää vain paikkamerkin. Läpinäkyvää taustaa malli ei tue: tee tasaiselle taustalle ja irrota.
+- Tapa: tee viitekuva koodilla (3D-kuvaus tai piirros) ja pyydä noudattamaan sitä tarkasti. Uutistenlukija: pohjakuva + 6 muokkausta (5 suuta, räpäytys), `tee_juontaja.py` kokoaa ja tulostaa suun paikan (`SUUR` tv.js:ssä).
 
 ## Sen jälkeen ehdolla
 - Pelin oikeat laukaisut valvomon ruuduille (nyt vain testitila).
-- Kuvapalvelulla tehdyt juontajat ja logot (avain ympäristön Network secrets -kohtaan, isäntä api.openai.com).
 - Kävelevät hahmot, hiljaisten kierrosten lyhyemmät uutiset, testaus oikealla puhelimella.

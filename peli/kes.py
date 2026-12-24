@@ -49,9 +49,9 @@ with sync_playwright() as p:
     g.reload();g.click('#jatka');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.naky.p_atl")==1
     g.evaluate("document.querySelector('#nklis').click()");assert g.query_selector('#a1') and not g.query_selector('#ks');g.click('#nkkes');assert g.query_selector('#ks');print('lista ja takaisin ok')
     # napautus mallissa avaa rakennuksen
-    g.wait_for_timeout(600);g.evaluate("document.querySelector('#kes3 .kn[data-kn=johto]').click()");assert g.evaluate("nk.auki")=='johto';g.click('#kpois')
+    g.wait_for_timeout(600);g.evaluate("document.querySelector('#kes3 .kn[data-kn=johto]').click()");assert g.evaluate("document.querySelector('.kp h2').textContent")=='Johto';g.click('#kpois')
     # 3. testitila: kaikki vuodet, molemmat maat
-    g.goto('http://localhost:8123/index.html#keskus');g.wait_for_function("window.Keskus&&Keskus._s.valmis");N=g.evaluate("kq.sn.length")
+    g.goto('http://localhost:8123/index.html#keskus');g.wait_for_function("window.Keskus&&Keskus._s.valmis");N=g.evaluate("+document.querySelector('#ktv').max+1")
     for c in(0,1):
         g.click(f'[data-kt="c:{c}"]')
         for i in range(0,N,1):
