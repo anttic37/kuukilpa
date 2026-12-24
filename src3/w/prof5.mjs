@@ -1,0 +1,4 @@
+import {load} from './lib5.mjs';
+const T=await load('std');let f=[0,0];for(const t of T)for(const v of t.v)if(v[2]>330){f[0]+=v[0];f[1]++}console.log('evä x',f[0]/f[1]);
+for(const n of['std','et','srb']){const t=await load(n),h={};for(const q of t)for(const v of q.v){const k=Math.round(v[0]/120)*120;const r=h[k]??=[1e9,-1e9,1e9,-1e9];r[0]=Math.min(r[0],v[1]);r[1]=Math.max(r[1],v[1]);r[2]=Math.min(r[2],v[2]);r[3]=Math.max(r[3],v[2])}console.log(n,Object.keys(h).sort((a,b)=>a-b).map(k=>k+':'+h[k].map(Math.round)).join(' | '))}
+{const t=await load('aso'),h={};for(const q of t)for(const v of q.v){const k=Math.round(v[0]*2)/2;const r=h[k]??=[1e9,-1e9,1e9,-1e9];r[0]=Math.min(r[0],v[1]);r[1]=Math.max(r[1],v[1]);r[2]=Math.min(r[2],v[2]);r[3]=Math.max(r[3],v[2])}console.log(Object.keys(h).sort((a,b)=>a-b).map(k=>k+':'+h[k].map(x=>x.toFixed(1))).join(' | '))}

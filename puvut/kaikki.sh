@@ -1,0 +1,1 @@
+cd /home/claude/puvut; for i in ${@:-mercury gemini mh7 apollo kova sk1 berkut jastreb kretset sokol orlan}; do ./puku $i raw/$i.raw && node vie.mjs raw/$i.raw /home/claude/testi/m/puku/$i.bin; done; echo VALMIS

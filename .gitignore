@@ -1,0 +1,9 @@
+peli/luk
+node_modules
+__pycache__
+*.raw
+*.grid
+gnm_body.npz
+*.zip
+/puvut/puku
+/puvut/puku_l

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maine ja budjetti</title>
+<meta name="claude:search" content="Avaruuskilpapelin säännöt: maine, budjetti, rahan jako tutkimukseen ja maineen menetys räjähdyksessä. Luvut alkuperäisestä Buzz Aldrin's Race Into Space -pelistä, pelattava kokeilu vuoro kerrallaan, mainetaulukko, laitteiden hinnat ja uuden version päätetyt säännöt. Prestige, budget, research, rules.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#173b44;--dk:#0f2c34;--li:#2c5963;--bone:#eef3ea;--mut:#b3cbc8;--red:#ff7a55;--grn:#7fdca4;--yel:#ffd866}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--bone);font:19px/1.4 'Sofia Sans Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{max-width:1140px;margin:0 auto;padding:0 24px}header{padding:38px 0 22px}
+h1{margin:0;font-size:clamp(42px,8vw,80px);line-height:.95;font-weight:800}header p{margin:12px 0 0;font-size:21px;color:var(--mut);max-width:60ch}
+h2{margin:0 0 10px;font-size:clamp(30px,5vw,46px);line-height:1;font-weight:800}h3{margin:0 0 4px;font-size:25px;line-height:1.1;font-weight:800}
+section{padding:52px 0 0}p{margin:0 0 12px;max-width:66ch}.mut{color:var(--mut)}
+/* kierto */
+.loop{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--dk);border-radius:8px;overflow:hidden}
+.loop li{list-style:none;padding:18px 20px 20px 34px;position:relative}.loop{margin:0;padding:0}
+.loop li+li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;background:var(--bg);clip-path:polygon(0 0,18% 0,100% 50%,18% 100%,0 100%,82% 50%)}
+.loop b{display:block;font-size:26px;line-height:1.1}.loop span{color:var(--mut);display:block;line-height:1.3;margin-top:4px}
+.boom{margin-top:10px;background:#5a2418;border-radius:8px;padding:14px 20px;font-size:20px}.boom b{color:#ffc3ae}
+/* kokeilu */
+#sim{background:var(--dk);border-radius:10px;padding:22px 24px 24px;margin-top:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;border-bottom:1px solid var(--li);padding-bottom:16px}
+.top div span{display:block;color:var(--mut);font-size:17px}.top div b{font-size:42px;line-height:1;font-weight:800}.top .y b{font-size:32px}
+.top small{font-size:19px;font-weight:600;margin-left:8px}.up{color:var(--grn)}.dn{color:var(--red)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:66px;margin-left:auto}.bars i{width:16px;background:#5f98a5;border-radius:2px 2px 0 0;display:block}.bars i.p{background:var(--grn)}.bars i.m{background:var(--red)}
+.st{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;margin-top:20px}
+.pr{padding:12px 0;border-top:1px solid var(--li)}.pr:first-of-type{border:0}
+.pr .r1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.pr .r1 b{font-size:22px}
+.bar{height:12px;background:#0a1f25;border-radius:3px;margin:6px 0 8px;position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--grn);transition:width .35s}.bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--yel)}
+.r2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px}
+.tm{display:flex;gap:4px}.tm button{width:40px;height:40px;border:0;border-radius:4px;background:var(--li);font-weight:600}.tm [aria-pressed=true]{background:var(--bone);color:var(--dk)}.tm button:disabled{opacity:.35;cursor:default}
+.dice{font-size:19px;color:var(--yel);font-weight:600}
+.btn{border:0;border-radius:5px;background:var(--li);min-height:44px;padding:4px 16px;font-weight:600}.btn:hover:not(:disabled){background:#3a6f7b}.btn:disabled{opacity:.4;cursor:default}
+.ms{display:grid;gap:6px;margin-bottom:12px}.ms button{border:0;border-radius:5px;background:var(--bg);padding:9px 13px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 12px;line-height:1.25}
+.ms button b{font-size:20px}.ms em{font-style:normal;font-weight:800;font-size:22px}.ms small{grid-column:1/-1;font-size:17px;color:var(--mut)}.ms [aria-pressed=true]{background:var(--bone);color:var(--dk)}.ms [aria-pressed=true] small{color:#3c5552}.ms button:disabled{opacity:.45;cursor:default}
+#go{width:100%;border:0;border-radius:6px;background:#d23c1c;color:#fff;font-size:24px;font-weight:800;min-height:62px;padding:6px 14px}#go:hover{background:#e34a28}
+#log{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--li);list-style:none;max-height:330px;overflow:auto}#log li{padding:5px 0;line-height:1.3}#log li:first-child{font-size:22px;font-weight:600}#log span{color:var(--mut);margin-right:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}.two>div{border-top:4px solid var(--grn);padding-top:12px}.two>div+div{border-color:var(--red)}
+.two ul{margin:0;padding:0;list-style:none}.two li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--li)}.two li b{white-space:nowrap}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:right;padding:8px 0 8px 18px;border-top:1px solid var(--li)}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:600}thead th{color:var(--mut);font-weight:400;border:0;vertical-align:bottom;line-height:1.2}tr.g td{padding-top:24px;border:0;font-size:22px;font-weight:800;color:var(--bone)}
+td.n{color:var(--red)}td.f{color:var(--grn);font-weight:800}
+.pl{list-style:none;margin:18px 0 0;padding:0}.pl li{display:grid;grid-template-columns:190px 1fr;gap:4px 24px;padding:14px 0;border-top:1px solid var(--li)}.pl b{font-size:22px;line-height:1.15}
+footer{padding:50px 0 70px;color:var(--mut);font-size:17px}
+@media(max-width:800px){.w{padding:0 16px}.st,.two{grid-template-columns:1fr}.loop{grid-template-columns:1fr}.loop li{padding:12px 18px}.loop li+li{border-top:1px solid var(--li)}.loop li+li::before{display:none}#sim{padding:16px 14px 18px;margin-left:-8px;margin-right:-8px}.top{gap:12px 26px}.top div b{font-size:34px}.top .y b{font-size:27px}.bars{margin-left:0;width:100%;height:44px}.pl li{grid-template-columns:1fr}.two li b{white-space:normal;text-align:right}table{min-width:0;font-size:17px}th,td{padding-left:8px}td:not(:first-child){white-space:nowrap}#ht td{padding-left:4px}.tb:has(#ht) th{font-size:13px;padding-left:4px}.w th{font-size:15px;padding-left:6px}}
+</style></head><body><div class="w">
+<header><h1>Maine ja budjetti</h1><p>Alkuperäisen pelin säännöt niin kuin ne laskettiin. M on pelin oma raha, miljoona.</p></header>
+<ol class="loop"><li><b>Lento</b><span>Onnistuu tai epäonnistuu varmuusprosentin mukaan</span></li><li><b>Maine</b><span>Ensimmäinen saa eniten, toinen noin puolet</span></li><li><b>Budjetti</b><span>Muuttuu maineen verran, 1&nbsp;maine = 1&nbsp;M joka vuosi</span></li><li><b>Tutkimus</b><span>Rahalla palkataan ryhmiä, jotka nostavat varmuutta</span></li></ol>
+<div class="boom"><b>Räjähdys kääntää kierron:</b> maine laskee ja budjetti pienenee joka vuodelle. Jos miehistö kuolee, myös pettäneen laitteen tutkimus alkaa alusta.</div>
+
+<section><h2>Kokeile</h2><p>Rahat tulevat keväällä ja niiden pitää riittää syksyynkin. Osta laite, jaa rahaa tutkimukseen ja päätä, uskallatko laukaista.</p>
+<div id="sim"><div class="top"><div class="y"><span>Vuoro</span><b id="yr"></b></div><div><span>Kassassa</span><b id="cash"></b></div><div><span>Budjetti ensi keväänä</span><b id="bud"></b><small id="bd"></small></div><div><span>Maine yhteensä</span><b id="pre"></b></div><div class="bars" id="bars" role="img"></div></div>
+<div class="st"><div><h3>Raha tutkimukseen</h3><p class="mut">Valitse ryhmien määrä. Jokainen heittää yhden nopan, ja silmäluku lisätään varmuuteen. Keltainen viiva on tutkimuksen katto.</p><div id="prs"></div><button class="btn" id="rd"></button></div>
+<div><h3>Laukaisu</h3><p class="mut">Yksi lento vuorossa.</p><div class="ms" id="ms"></div><button id="go"></button></div></div>
+<ol id="log" aria-live="polite"></ol><button class="btn" id="re" style="margin-top:10px">Aloita alusta</button></div>
+<p class="mut" style="margin-top:12px">Kokeilussa on oikeat hinnat, nopat, katot ja maineet. Itse lento on yksinkertaistettu kahteen heittoon: raketti ja kyyti. Oikeassa pelissä jokainen vaihe heitettiin erikseen ja lento piti varata vuoroa aiemmin.</p></section>
+
+<section><h2>Mitä yksi lento maksaa vuosien päästä</h2><p>Budjetin muutos on pysyvä. Siksi alun lennot ratkaisevat eniten.</p><div class="two">
+<div><h3>Ensimmäinen ihminen onnistuu</h3><ul><li>Maine <b class="up">+15</b></li><li>Budjetti 60 M, sen jälkeen <b class="up">75 M joka vuosi</b></li><li>Viidessä vuodessa lisää rahaa <b class="up">75 M</b></li><li>Kapseli ja raketti <b class="up">+1 % kumpikin</b></li></ul></div>
+<div><h3>Raketti räjähtää ja miehistö kuolee</h3><ul><li>Maine <b class="dn">−10</b></li><li>Budjetti 60 M, sen jälkeen <b class="dn">50 M joka vuosi</b></li><li>Alustan korjaus, jos se tuhoutuu <b class="dn">15 tai 25&nbsp;M</b></li><li>Atlaksen varmuus <b class="dn">87 % → 10 %</b></li><li>Takaisin huipulle viidellä ryhmällä <b class="dn">noin 5 vuoroa, 44 M</b></li></ul></div></div><p class="mut" style="margin-top:16px">Jos raketti räjähtää ilman miehistöä, maine laskee yleensä 3 ja raketti ja kuorma menetetään. Tutkimus säilyy. Pelin pahin riski on siis ihmisten lähettäminen liian aikaisin.</p></section>
+
+<section><h2>Maine lennosta</h2><p>Saman lennon arvo riippuu siitä, kumpi ehtii ensin. Viimeinen luku on hinta, jos lento menee pieleen.</p><div class="tb"><table><thead><tr><th>Lento</th><th>Ensin</th><th>Toisena</th><th>Uusinta</th><th>Pieleen</th></tr></thead><tbody id="mt"></tbody></table></div>
+<p class="mut" style="margin-top:14px">Miehitetyn lennon −10 lievenee arvoon −7, jos kukaan ei kuole. Jos joku kuolee, koko lennon saavutukset muuttuvat epäonnistumisiksi. Yhdestä lennosta voi saada monta mainetta kerralla, mutta miehitetystä voi menettää enintään 10.</p></section>
+
+<section><h2>Mihin raha menee</h2><p>Ohjelma ostetaan kerran, ja ensimmäinen kappale kuuluu hintaan. Sen jälkeen maksetaan kappaleista ja tutkimusryhmistä, enintään viisi ryhmää laitetta kohti vuorossa. Kolme ensimmäistä lukua ovat miljoonia. Kolme viimeistä ovat varmuusprosentteja: ostettaessa, tutkimuksen katto ja paras mahdollinen.</p><div class="tb"><table><thead><tr><th>Laite</th><th>Ohjelma</th><th>Kappale</th><th>Ryhmä</th><th>Alku</th><th>Katto</th><th>Paras</th></tr></thead><tbody id="ht"></tbody></table></div>
+<p style="margin-top:16px">Katon yläpuolelle pääsee vain lentämällä: jokainen lento, jossa laite toimii, antaa yhden prosentin. Siksi kannattaa lentää tyhjiä koelentoja ennen miehistöä. Ne eivät anna mainetta eivätkä vie sitä.</p></section>
+
+<section><h2>Muut säännöt</h2><ul class="pl">
+<li><b>Rajat</b><span>Budjetti on aina vähintään 40 M ja enintään 180 M. Molemmat aloittavat 60 miljoonalla.</span></li>
+<li><b>Uutiset</b><span>Joka vuorolla budjetti heilahtaa hieman arvalla. Köyhä saa useammin lisää ja rikas menettää, joten häviäjä pysyy mukana.</span></li>
+<li><b>Hyppääminen maksaa</b><span>Jos ohittaa välivaiheen, esimerkiksi lähettää ihmisen ilman satelliittia, jokainen vaihe on 3 % epävarmempi.</span></li>
+<li><b>Kiirehtiminen</b><span>Laukaisun saa kuukauden aikaisemmaksi 3 miljoonalla ja 3 % riskillä. Kaksi kuukautta maksaa tuplat. Näin voi ehtiä ennen kaveria.</span></li>
+<li><b>Tekniikka siirtyy</b><span>Hyvin tutkittu Mercury antaa Geminille etumatkan. Ohjelmat kannattaa kehittää järjestyksessä.</span></li>
+<li><b>Voitto</b><span>Ensimmäinen, joka vie ihmisen Kuuhun ja takaisin. Jos kumpikaan ei ehdi vuoden 1977 loppuun mennessä, molemmat häviävät.</span></li></ul></section>
+
+<section><h2>Meidän säännöt</h2><p>Nämä on päätetty, ja ne ovat käytössä testipelissä. Kierto on sama kuin alkuperäisessä. Muutettiin sitä, mikä oli piilossa tai kohtuutonta.</p><ul class="pl">
+<li><b>Pidetään</b><span>Maine muuttaa budjettia pysyvästi. Ensimmäinen saa eniten. Tutkimus nopilla. Katon yli vain lentämällä.</span></li>
+<li><b>Näytetään panokset</b><span>Ennen laukaisua näkyy molemmat: onnistuessa +15 M vuodessa, miehistön kuollessa −10 M vuodessa ja pettäneen laitteen varmuus puoleen. Alkuperäisessä tämä piti muistaa ulkoa.</span></li>
+<li><b>Varmuus puoleen</b><span>Jos miehistö kuolee, pettäneen laitteen varmuus putoaa puoleen, ei alkuun. Alkuperäisessä näin kävi vain helpolla tasolla. Kaksinpelissä yksi huono heitto ei silloin ratkaise koko iltaa.</span></li>
+<li><b>Rahat joka vuorolla</b><span>Puolet keväällä, puolet syksyllä. Silloin kumpikaan ei istu syksyä rahattomana.</span></li>
+<li><b>Yksi ruutu</b><span>Kassa, tutkimus ja laukaisu samassa näkymässä niin kuin kokeilussa yllä. Alkuperäisessä niihin piti kävellä eri rakennuksiin.</span></li>
+<li><b>Kaverin maine näkyy</b><span>Oma varmuus pysyy salassa, mutta maine ja räjähdykset ovat julkisia. Siitä syntyy jännitys, uskaltaako odottaa vielä vuoron.</span></li></ul></section>
+<footer>Luvut: Race Into Space, alkuperäisen pelin avoin versio, sen ohjekirja ja lähdekoodi. Hinnat ovat Yhdysvaltain puolelta historiallisessa mallissa.</footer>
+</div>
+<script>
+{const $=i=>document.getElementById(i),rnd=n=>1+Math.floor(Math.random()*n),M=n=>n+'\u00a0M',sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+const MT=[['Luotaimet'],['Satelliitti',12,5,1,-3],['Kuun ohilento',5,3,2,-3],['Luotain Kuun pintaan',16,9,2,-5],['Merkuriuksen ohilento',5,2,2,-3],['Venuksen ohilento',7,4,2,-3],['Marsin ohilento',7,4,2,-3],['Jupiterin ohilento',8,4,2,-3],['Saturnuksen ohilento',9,4,2,-3],
+ ['Ihmiset'],['Ihminen avaruudessa',15,5,0,-10],['Ihminen kiertoradalla',12,5,1,-10],['Nainen avaruudessa',8,0,0,-4],['Avaruuskävely',8,4,1,-3],['Telakointi',8,4,1,-3],['Avaruusasema',6,4,0,-10],
+ ['Kuu'],['Ihmiset Kuun ohi',12,5,2,-10],['Ihmiset Kuun kiertoradalla',20,7,1,-10],['Laskeutuminen Kuuhun',40,15,8,-10],
+ ['Uusi alus'],['Yhden hengen alus',3,1,0,0],['Kahden hengen alus',7,2,0,0],['Kolmen hengen alus',15,5,0,0],['Pieni sukkula tai neljän hengen alus',20,8,0,0]];
+$('mt').innerHTML=MT.map(r=>r.length<2?`<tr class="g"><td colspan="5">${r[0]}</td></tr>`:`<tr><td>${r[0]}</td><td class="f">${sg(r[1])}</td><td>${sg(r[2])}</td><td>${sg(r[3])}</td><td class="n">${sg(r[4])}</td></tr>`).join('');
+const HT=[['Raketit'],['Atlas',26,3,2,10,87,98],['Titan',60,12,4,10,91,98],['Saturn',90,18,6,5,95,98],['Nova',150,30,8,5,94,98],
+ ['Luotaimet'],['Explorer, satelliitti',6,1,1,40,95,98],['Ranger, ohilennot',24,5,3,40,90,93],['Surveyor, Kuun pintaan',30,7,4,40,85,88],
+ ['Alukset'],['Mercury',20,3,1,5,78,92],['Gemini',30,7,2,5,83,94],['Apollo',40,14,5,5,89,94],['Kuumoduuli',30,8,2,10,90,94]];
+$('ht').innerHTML=HT.map(r=>r.length<2?`<tr class="g"><td colspan="7">${r[0]}</td></tr>`:`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+/* ---- kokeilu ---- */
+const PR={atl:['Atlas-raketti',26,3,2,10,87,98],exp:['Explorer-satelliitti',6,1,1,40,95,98],mer:['Mercury-alus',20,3,1,5,78,92],tit:['Titan-raketti',60,12,4,10,91,98],ran:['Ranger-luotain',24,5,3,40,90,93]};
+const MI=[{id:'sat',n:'Satelliitti',a:['atl','exp'],g:['sat']},{id:'koe',n:'Koelento ilman ihmistä',a:['atl','mer'],g:[]},{id:'sub',n:'Ihminen avaruuden rajalle',a:['atl','mer'],g:['ihm'],crew:1},{id:'orb',n:'Ihminen kiertoradalle',a:['atl','mer'],g:['ihm','orb'],crew:1},{id:'kuu',n:'Kuun ohilento',a:['tit','ran'],g:['kuu']},{id:'ven',n:'Venuksen ohilento',a:['tit','ran'],g:['ven']}];
+const GO={sat:[12,5,1,-3],ihm:[15,5,0,-10],orb:[12,5,1,-10],kuu:[5,3,2,-3],ven:[7,4,2,-3]};let S;
+const saf=k=>S.p[k].s,own=k=>S.p[k]!=null,ch=m=>saf(m.a[0])*saf(m.a[1])/1e4,rate=(g)=>{const o=S.done[g];return o?2:S.kav[g]<S.y+S.k/2?1:0},win=m=>m.g.reduce((a,g)=>a+GO[g][rate(g)],0),lose=m=>m.crew?-10:m.g.length?-3:0,
+ unit=m=>m.a.reduce((a,k)=>a+(S.p[k].u>0?0:PR[k][2]),0)+(S.pad||0),when=()=>(S.k?'syksy ':'kevät ')+S.y,log=(t,c='')=>S.log.unshift(`<li class="${c}"><span>${when()}</span>${t}</li>`);
+function start(){S={y:1957,k:0,cash:60,bud:60,d:0,pre:0,p:{},t:{},dice:{},rd:false,m:null,done:{},pad:0,h:[[1957,60,0]],log:[],end:false,kav:{sat:1957.5+Math.floor(Math.random()*4)/2,ihm:1960.5+Math.floor(Math.random()*5)/2,orb:1961+Math.floor(Math.random()*6)/2,kuu:1959.5+Math.floor(Math.random()*6)/2,ven:1962+Math.floor(Math.random()*7)/2}};log('Aloita ostamalla Atlas-raketti ja Explorer-satelliitti. Yhteensä 32 M.');draw()}
+const rdc=()=>Object.keys(S.t).reduce((a,k)=>a+S.t[k]*PR[k][3],0);
+function draw(){$('yr').textContent=when();$('cash').textContent=M(S.cash);const nb=Math.max(40,Math.min(180,S.bud+S.d));$('bud').textContent=M(nb);$('bd').textContent=S.d?sg(S.d):'';$('bd').className=S.d>0?'up':'dn';$('pre').textContent=sg(S.pre)||0;
+ $('bars').innerHTML=S.h.slice(-16).map(([y,b,d])=>`<i class="${d>0?'p':d<0?'m':''}" style="height:${b/1.8}%" title="${y}: ${b} M"></i>`).join('');$('bars').setAttribute('aria-label','Budjetti vuosittain: '+S.h.map(h=>h[0]+' '+h[1]+' M').join(', '));
+ const c=rdc();$('prs').innerHTML=Object.keys(PR).map(k=>{const P=PR[k],o=S.p[k];if(!o)return `<div class="pr"><div class="r1"><b>${P[0]}</b><button class="btn" data-buy="${k}" ${S.cash-c<P[1]||S.end?'disabled':''}>Osta ${M(P[1])}</button></div></div>`;const full=o.s>=o.mx;
+  return `<div class="pr"><div class="r1"><b>${P[0]}</b><b>${o.s} %</b></div><div class="bar"><i style="width:${o.s}%"></i><u style="left:${o.mx}%"></u></div><div class="r2">${full?'<span class="mut">Tutkittu kattoon. Lisää saa vain lentämällä.</span>':`<div class="tm" role="group" aria-label="Ryhmiä: ${P[0]}">${[0,1,2,3,4,5].map(i=>`<button data-t="${k}" data-n="${i}" aria-pressed="${(S.t[k]||0)===i}" ${S.rd||S.end||c-(S.t[k]||0)*P[3]+i*P[3]>S.cash?'disabled':''}>${i}</button>`).join('')}</div><span class="mut">ryhmää, ${M(P[3])} kukin</span>`}${S.dice[k]?`<span class="dice">Nopat ${S.dice[k].join(' + ')} = +${S.dice[k].reduce((a,b)=>a+b)} %</span>`:''}</div></div>`}).join('');
+ $('rd').textContent=S.rd?'Tutkimus tehty tällä vuorolla':c?`Heitä nopat, ${M(c)}`:'Valitse ryhmiä';$('rd').disabled=S.rd||!c||S.end;
+ $('ms').innerHTML=MI.map(m=>{const ok=m.a.every(own);if(!ok)return `<button disabled><b>${m.n}</b><em></em><small>Tarvitaan ${m.a.filter(k=>!own(k)).map(k=>PR[k][0]).join(' ja ')}</small></button>`;const u=unit(m),w=win(m);return `<button data-m="${m.id}" aria-pressed="${S.m===m.id}" ${u>S.cash-(S.rd?0:c)||S.end?'disabled':''}><b>${m.n}</b><em>${Math.round(ch(m)*100)} %</em><small>${m.g.length?`Onnistuu ${sg(w)||0}, epäonnistuu ${sg(lose(m))}`:'Ei mainetta, laitteille +1 %'}${u?`, maksaa ${M(u)}`:''}${S.pad?' (sis. alustan korjaus)':''}</small></button>`}).join('');
+ const m=MI.find(x=>x.id===S.m);$('go').textContent=S.end?'Kokeilu päättyi':m?'Laukaise: '+m.n:'Älä laukaise, seuraava vuoro';$('go').disabled=S.end;$('log').innerHTML=S.log.join('')}
+function launch(m){S.cash-=unit(m);S.pad=0;m.a.forEach(k=>S.p[k].u>0&&S.p[k].u--);const [r,c]=m.a,R=S.p[r],C=S.p[c],up=k=>{const o=S.p[k];o.s=Math.min(PR[k][6],o.s+1);if(o.mx<PR[k][6]-2)o.mx++};let d=0;
+ if(rnd(100)>R.s){const o=R.s,dead=m.crew&&Math.random()<.6;S.pad=Math.random()<.35?(dead?15+10*Math.round(Math.random()):15+5*Math.round(Math.random())):0;if(dead){R.s=PR[r][4];R.mx=PR[r][5]}d=m.crew?(dead?-10:-7):lose(m);log(`<b class="dn">Raketti räjähti.</b> ${m.crew?(dead?'Miehistö kuoli. ':'Pelastustorni toimi. '):''}${d?'Maine '+sg(d)+'. ':''}${dead?`${PR[r][0]} putosi ${o} % → ${R.s} %.`:'Raketti ja kuorma menetettiin, tutkimus säilyi.'}${S.pad?` Alustan korjaus ${M(S.pad)}.`:''}`)}
+ else if(rnd(100)>C.s){up(r);const o=C.s,dead=m.crew&&Math.random()<.5;d=m.crew?(dead?-10:-7):lose(m);if(dead){C.s=PR[c][4];C.mx=PR[c][5]}else if(m.crew)C.s=Math.max(1,C.s-rnd(10)+1);log(`<b class="dn">${PR[c][0]} petti avaruudessa.</b> ${m.crew?(dead?'Miehistö kuoli. ':'Miehistö pelastui. '):''}${d?'Maine '+sg(d)+'. ':''}${dead||C.s<o?`Varmuus ${o} % → ${C.s} %.`:'Tutkimus säilyi.'}`)}
+ else{up(r);up(c);const t=m.g.map(rate);d=win(m);m.g.forEach(g=>S.done[g]=1);log(`<b class="up">${m.n} onnistui.</b> ${m.g.length?(t.includes(0)?'Ensimmäisenä maailmassa. ':t.includes(1)?'Kaveri ehti ensin. ':'')+`Maine ${sg(d)||0}${d>0?`, budjetti nousee ${M(d)} joka vuosi`:''}.`:'Raketti ja alus varmempia.'}`)}
+ S.d+=d;S.pre+=d}
+function turn(){if(S.end)return;const m=MI.find(x=>x.id===S.m);if(!S.rd)S.t={};if(m)launch(m);const t0=S.y+S.k/2;for(const g in S.kav)if(S.kav[g]===t0&&!S.done[g])log(`Kaveri: ${{sat:'satelliitti',ihm:'ihminen avaruudessa',orb:'ihminen kiertoradalla',kuu:'Kuun ohilento',ven:'Venuksen ohilento'}[g]} onnistui.`,'mut');
+ if(S.k){S.k=0;S.y++;const b=Math.max(40,Math.min(180,S.bud+S.d));S.h.push([S.y,b,b-S.bud]);S.bud=b;S.d=0;S.cash+=b;if(S.y>=1970){S.end=true;log(`Kokeilu loppui. Maine ${sg(S.pre)||0}, budjetti ${M(S.bud)} vuodessa.`)}else log(`Uusi vuosi, kassaan tuli ${M(b)}.`)}else S.k=1;
+ S.t={};S.rd=false;S.dice={};S.m=null;draw()}
+$('sim').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
+ if(D.buy){S.cash-=PR[D.buy][1];S.p[D.buy]={s:PR[D.buy][4],mx:PR[D.buy][5],u:1};draw()}else if(D.t){S.t[D.t]=+D.n;draw();document.querySelector(`[data-t="${D.t}"][data-n="${D.n}"]`)?.focus()}else if(D.m){S.m=S.m===D.m?null:D.m;draw();document.querySelector(`[data-m="${D.m}"]`)?.focus()}
+ else if(b.id==='rd'){S.cash-=rdc();for(const k in S.t)if(S.t[k]){const r=Array.from({length:S.t[k]},()=>rnd(6));S.dice[k]=r;const o=S.p[k];o.s=Math.max(o.s,Math.min(o.mx,o.s+r.reduce((a,c)=>a+c)))}S.t={};S.rd=true;draw()}
+ else if(b.id==='go')turn();else if(b.id==='re')start()});
+window.__t={get S(){return S}};const H=window.claude?.hot,boot=d=>{if(d&&d.S&&d.S.p){S=d.S;draw()}else start()};H?.snapshot?.(()=>({S}));H?.ready?H.ready(boot):boot(H?.data)}
+</script></body></html>

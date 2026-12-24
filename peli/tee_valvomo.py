@@ -1,0 +1,37 @@
+L=open('/home/claude/v2/index.html').read().split('\n')
+def idx(s,a=0):
+    for i in range(a,len(L)):
+        if L[i].startswith(s): return i
+    raise SystemExit('ei löydy: '+s)
+def cut(a,b,f=0): i=idx(a,f); return L[i:idx(b,i+1)]
+hel=cut('/* ---------- Rakennuspalikat','/* ---------- Savu, tuli')
+ppl=cut('/* ---------- Ihmiset: luuranko','/* ---------- Sali ----------')
+r0=idx('let probC=cvs(1200',idx('/* ---------- Sali ----------')); r1=idx('function drawTel()'); r2=idx('/* seinätaulu: järj')
+st=idx('function start(){'); pt=idx('  const ray=new THREE.Raycaster'); li=idx('  /* ---------- Salin valaistus'); ku=idx('  /* kuvaaja: vaihtaa')
+room=L[r0:r1]+['@@TEL@@']+L[r2:st]; body=L[st+2:pt]+L[li:ku]
+t='\n'.join(room)+'\n@@START@@\n'+'\n'.join(body)
+def rep(a,b,n=1):
+    global t
+    assert t.count(a)>=1,(a[:60],t.count(a)); t=t.replace(a,b)
+rep("run:S.ab?'Keskeytys':'T+ '+(S.u*S.len).toFixed(1)","run:'Suora kuva'"); rep("hold:'Odottaa päätöstä'","hold:'Tauko'"); rep("win:M.crew?'Kotona':'Perillä',home:'Kotona'","win:'Perillä',home:'Keskeytetty'")
+rep("const sec=Math.floor(S.u*S.len*37+i*26400)","const sec=S.sec"); rep("s=Math.floor(S.u*S.len*37+S.i*26400)","s=S.sec")
+i=t.index("(k===3?mix(.2,300"); j=t.index(").toFixed(0)+(k===3",i); t=t[:i]+"(S.alt"+t[j:]
+rep("GET '+","'+"); rep("T2(g,300,30,''","T2(g,366,30,''"); rep("new ResizeObserver(layout).observe($('stage'));layout();","layout();")
+i=t.index("$('hint').textContent=k===0"); j=t.index(";if(k==null)",i); t=t[:i]+"0"+t[j:]
+rep('let F=null;const dbs','let FB=null;const dbs')
+rep("put(g,G.box(.13,.08,.003),DM.wht,.066,.225,0);put(g,G.box(.13,.024,.005),DM.nav,.066,.225,0);put(g,G.box(.024,.08,.005),DM.nav,.042,.225,0)","put(g,new THREE.PlaneGeometry(.13,.08),flM,.066,.225,0)")
+TEL='''/* testitila: vihreä onnistuu, punainen on menetys, keltainen viiva on arpa */
+function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-v*206,n=D.length;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.textAlign='center';
+  D.forEach((d,k)=>{const cur=k===S.i&&S.mode!=='win'&&S.mode!=='hold',dn=k<S.i||S.mode==='win',p=S.pros[k],w0=440/n,x=36+k*w0,w=w0-9,mk=cur?S.merkki:dn?S.hist[k]:null;
+    for(let q=0;q<25;q++){const v=(q+.5)/25,y=Y((q+1)/25)+1;g.fillStyle=v<=p?(cur?'#46e688':dn?'#2f9a62':'#27704f'):(cur?(bad?'#ff4a26':'#b3341b'):'#4a1a10');g.fillRect(x,y,w,6.4)}
+    if(cur){g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(x-3,Y(1)-3,w+6,212)}if(mk!=null){g.fillStyle='#ffe36b';g.shadowColor='#ffe36b';g.shadowBlur=9;g.fillRect(x-5,Y(mk)-2.6,w+10,5.2);g.shadowBlur=0}
+    T2(g,x+w/2,312,String(Math.round(p*100)),cur?'#ffffff':'#d6f5e9',24)});
+  g.textAlign='left';const p=S.pros[S.i];T2(g,10,40,S.mode==='win'?'ONNISTUI':S.mode==='hold'?'VALMIINA':'ONNISTUU '+Math.round(p*100)+' %',p<.6?'#ffb43c':'#c4ffe2',29);g.textAlign='right';T2(g,472,40,bad?'MENETETTY':S.mode==='fault'?'VIKA':S.mode==='home'?'KESKEYTYS':'','#ff8a6c',22);
+  g.textAlign='left';T2(g,10,345,'VIHREÄ: LÄPI',  '#7ff0ac',15);T2(g,160,345,'PUNAINEN: MENETYS','#ff9a80',15);g.textAlign='right';T2(g,472,345,'KELTAINEN: ARPA','#ffe36b',15);g.textAlign='left';telT.needsUpdate=true}
+/* sivuruutu: lähetyksen vaiheet ja aikajana */
+function drawTel(){if(S.pros)return drawArvat();const g=telC.getContext('2d');g.fillStyle='#02090b';g.fillRect(0,0,480,360);if(S.lippu)g.drawImage(S.lippu,404,14,60,36);g.textAlign='left';T2(g,16,42,S.otsikko,'#d6f5e9',24);
+  const n=D.length,h=Math.min(46,272/n);D.forEach((d,k)=>{const y=74+k*h,cur=k===S.i&&S.mode!=='win',dn=k<S.i||S.mode==='win';g.fillStyle=dn?'#1d5c3e':cur?'#12382c':'#0a1a1a';g.fillRect(16,y,448,h-7);if(cur){g.fillStyle='#2f9a62';g.fillRect(16,y,448*S.u,h-7);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(16,y,448,h-7)}T2(g,28,y+h/2+3,d[0].toUpperCase(),cur?'#ffffff':dn?'#a5e8c4':'#5f8a80',19)});telT.needsUpdate=true}'''
+START=open('valvomo_osa.js').read().split('/*@@*/')
+t=t.replace('@@TEL@@',TEL).replace('@@START@@',START[1])
+out=START[0]+'\n'.join(hel+ppl)+'\n'+t+START[2]
+open('valvomo.js','w').write(out); print(len(out))
