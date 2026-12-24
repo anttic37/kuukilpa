@@ -18,7 +18,7 @@ def play(g,kav,E,shots,maxs=2500):
         if ph=='vuoro':
             if n>60 and not rl: rl=1;g.reload();g.click('#jatka')
             # sama logiikka kuin pelaaja: ostaa ja täyttää ryhmät
-            g.evaluate('''()=>{const q=s=>[...document.querySelectorAll(s)];const c=P();for(const k of['tan','hu','r5','r4','r3','r2','r1','atl','exp','mer','ran','tit','gem','pu1','dm','sur','apo','stn','lm','pu2']){const b=document.querySelector(`[data-buy=${k}]:not(:disabled)`);if(b&&c.cash>PR[k][2]+8){b.click();break}}
+            g.evaluate('''()=>{const q=s=>[...document.querySelectorAll(s)];const c=P();document.querySelector('[data-pad]:not(:disabled)')?.click();for(const k of['tan','hu','r5','r4','r3','r2','r1','atl','exp','mer','ran','tit','gem','pu1','dm','sur','apo','stn','lm','pu2']){const b=document.querySelector(`[data-buy=${k}]:not(:disabled)`);if(b&&c.cash>PR[k][2]+8){b.click();break}}
              if(P().as.length<4)document.querySelector('[data-hire]:not(:disabled)')?.click();for(const k in P().h){const a=q(`[data-t=${k}]:not(:disabled)`);a[a.length-1]?.click()}for(let i=0;i<P().as.length;i++)document.querySelector(`[data-tr="${i}"]:not(:disabled)`)?.click()}''')
             if 'k2' not in W and shots and n>25: W.add('k2');g.screenshot(path='/tmp/u_keh2.png')
             if g.query_selector('#noppa'): g.click('#noppa')

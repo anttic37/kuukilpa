@@ -3,7 +3,7 @@
 from ht import *
 import random
 random.seed(7)
-OSTA='''()=>{const q=s=>[...document.querySelectorAll(s)],c=P();for(const k of['tan','hu','r5','r4','r3','r2','r1','atl','exp','mer','ran','tit','gem','pu1','dm','sur','apo','stn','lm','pu2']){const b=document.querySelector(`[data-buy=${k}]:not(:disabled)`);if(b&&c.cash>PR[k][2]+8){b.click();break}}
+OSTA='''()=>{const q=s=>[...document.querySelectorAll(s)],c=P();document.querySelector('[data-pad]:not(:disabled)')?.click();for(const k of['tan','hu','r5','r4','r3','r2','r1','atl','exp','mer','ran','tit','gem','pu1','dm','sur','apo','stn','lm','pu2']){const b=document.querySelector(`[data-buy=${k}]:not(:disabled)`);if(b&&c.cash>PR[k][2]+8){b.click();break}}
  if(P().as.length<4)document.querySelector('[data-hire]:not(:disabled)')?.click();for(const k in P().h){const a=q(`[data-t=${k}]:not(:disabled)`);a[a.length-1]?.click()}for(let i=0;i<P().as.length;i++)document.querySelector(`[data-tr="${i}"]:not(:disabled)`)?.click()}'''
 PARAS="(()=>{const c=MI.filter(m=>!why(P(),m)).map(m=>{const o=P().sel;P().sel=m.crew?best(P(),m.crew):[];const r=[m.id,tot(P(),m)*(5+gain(m))];P().sel=o;return r}).sort((a,b)=>b[1]-a[1]);return c[0]&&c[0][1]>3?c[0][0]:null})()"
 def peli(g,E,kuvat):
@@ -23,7 +23,7 @@ def peli(g,E,kuvat):
             if kuvat and t in(0,6,14,22,30,44,58) and t not in V:
                 V.add(t);g.wait_for_timeout(700);g.screenshot(path=f'/tmp/kes_{t:02d}.png')
                 pien+=g.evaluate("[...document.querySelectorAll('#kes3 .kn')].filter(b=>b.style.display!=='none').map(b=>b.getBoundingClientRect()).filter(r=>r.right>document.querySelector('#ks').getBoundingClientRect().right+1).map(r=>[r.left,r.right])")
-            for k in('halli','paja','asema','astro'):
+            for k in('halli','paja','asema','astro','alustat'):
                 if not g.query_selector(f'.kp [data-kb={k}]'): continue
                 g.click(f'.kp [data-kb={k}]');assert g.evaluate("document.activeElement.id")=='kpois','kohdistus';g.evaluate(OSTA);g.click('#kpois')
             if g.query_selector('#noppa'): g.click('#noppa')
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     g=page(b,1600,900);g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
     print('peli 1600',peli(g,g.E,True),g.E[:5])
     # 2. tallennus ja lataus, vaihto listaan ja takaisin
-    g.goto('http://localhost:8123/index.html');g.click('#uusi');g.click('#tvohi');g.click('.kp [data-kb=halli]');g.click('[data-buy=atl]');g.click('#kpois');g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_atl,Keskus._s.tyot.p_atl,S.p[0].ks.p_atl]"))
+    g.goto('http://localhost:8123/index.html');g.click('#uusi');g.click('#tvohi');g.click('.kp [data-kb=halli]');g.click('[data-buy=atl]');g.click('#kpois');g.click('.kp [data-kb=alustat]');g.click('[data-pad=atl]');assert g.evaluate("Keskus._s.tyot.p_atl")==1,'työmaa';g.click('#kpois');g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_atl,Keskus._s.tyot.p_atl,S.p[0].ks.p_atl]"))
     g.reload();g.click('#jatka');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.naky.p_atl")==1
     g.evaluate("document.querySelector('#nklis').click()");assert g.query_selector('#a1') and not g.query_selector('#ks');g.click('#nkkes');assert g.query_selector('#ks');print('lista ja takaisin ok')
     # napautus mallissa avaa rakennuksen

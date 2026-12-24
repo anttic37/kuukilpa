@@ -6,7 +6,7 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 
 ## Rakenne
 - `peli/index.html`: moottori (`/*ENGINE*/`–`/*UI*/`) ja käyttöliittymä. Tila `S`, pelaaja `P()`, vastustaja `O()`, ohjelmat `PR`, tavoitteet `GO`, lennot `MI`, jatko Kuun jälkeen `RA`/`RX`.
-- `tv.js` + `tv/`: tv-uutiset kierroksen alussa. Osat tekee `uutiset()` (index.html). Uutistenlukija: `luk_*.jpg`, suun asennot `suu_*.jpg` (7 kuvaa: 6 suuta, räpäytys).
+- `tv.js` + `tv/`: tv-uutiset kierroksen alussa. Osat tekee `uutiset()` (index.html). Uutistenlukija: `luk_*.jpg`, suun asennot `suu_*.jpg` (7 kuvaa: 6 suuta, räpäytys). Grafiikkaosien taustat `bg_*.jpg`.
 - `katso.js`, `valvomo.js`: 3D-kohtaukset ja lennonjohtosali. `valvomo.js` kootaan: `tee_valvomo.py` + `valvomo_osa.js` + `v2/index.html`.
 - `hangaari.js`, `mallit.js`, `m/`: 3D-hangaari ja kaikki mallit.
 - `gnmt/`, `puvut/`, `studio/`: ihmiset. GNM Body -tiedosto `gnm_body.npz` (79 Mt) ei ole repossa; pyydä Antilta, jos kasvoja pitää tehdä uusiksi. Polku on `gnmt/lib.py`:ssä.
@@ -30,6 +30,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Uusi rakennus on vuoron työmaana ja nousee seuraavan vuoron alussa (`p.ks`). Rakennus avaa oman osansa vuoronäkymästä oikeaan laitaan. Lista jää vaihtoehdoksi (aloitussivun valinta; `ui2.py` ja `tvt.py` käyttävät listaa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
+- Laukaisualustat ostetaan (`AL`, `pad(p,k)`, tila `p.al[raketti]={lv,t,ed}`): joka raketille oma, rakentaminen vie vuoron. Vaiheet: 1 alusta, 2 huoltotorni (laukaisu +3 %), 3 suojaus (räjähdys ei tuhoa alustaa). Tuhoutuneen alustan korjaus tulee saman raketin seuraavan lennon hintaan. Hinnat ovat arvioita; muutoksen jälkeen aja `node sim2.js false`.
 
 ## Kuvapalvelu
 - `tee_kuva.py`: `tee(ulos, kehote, ref=[viitekuvat])`, malli gpt-image-2. Avain on ympäristön Network secrets -kohdassa (isäntä api.openai.com); koodi lähettää vain paikkamerkin. Läpinäkyvää taustaa malli ei tue: tee tasaiselle taustalle ja irrota.
