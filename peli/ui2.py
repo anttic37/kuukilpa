@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+import ht  # käynnistää paikallisen palvelimen: tiedostosta avattuna selain hukkaa välillä tallennuksen uudelleenlatauksessa
 import random
 random.seed(4)
 def play(g,kav,E,shots,maxs=2500):
@@ -40,7 +41,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,kav in((390,False),(1100,True)):
         c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');c.add_init_script("try{localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
-        g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('file:///home/claude/testi/index.html')
+        g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('http://localhost:8123/index.html')
         # nopeutetaan ajastimia testissä
         g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
         if w==390: g.screenshot(path='/tmp/u_alku.png')
