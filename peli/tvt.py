@@ -4,7 +4,7 @@ from PIL import Image
 with sync_playwright() as p:
     b=p.chromium.launch();E=[]
     def uusi(w,h,rm='no-preference'):
-        c=b.new_context(viewport={'width':w,'height':h},reduced_motion=rm);g=c.new_page();g.on('pageerror',lambda e:E.append(str(e)));g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('http://localhost:8123/index.html');return g
+        c=b.new_context(viewport={'width':w,'height':h},reduced_motion=rm);c.add_init_script("try{localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();g.on('pageerror',lambda e:E.append(str(e)));g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('http://localhost:8123/index.html');return g
     g=uusi(390,800);n=[0]
     def k(): g.screenshot(path=f'/tmp/s{n[0]}.png');n[0]+=1
     ov=lambda:g.evaluate("document.documentElement.scrollWidth-innerWidth")

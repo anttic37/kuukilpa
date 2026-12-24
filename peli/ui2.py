@@ -39,7 +39,7 @@ def play(g,kav,E,shots,maxs=2500):
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,kav in((390,False),(1100,True)):
-        c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
+        c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');c.add_init_script("try{localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
         g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('file:///home/claude/testi/index.html')
         # nopeutetaan ajastimia testissä
         g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")

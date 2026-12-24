@@ -1,0 +1,385 @@
+/* Avaruuskeskus: pelin päänäkymä. Pyöreä 3D-pienoismalli, joka kasvaa pelin mukana, kummallekin maalle oma.
+   Keskus.liita(el, tila, {valitse, nimet}), Keskus.kohde(id), Keskus.irti()
+   tila = { maa:'us'|'su', osat:{id:{lv,tyo}}, rak:{atl,tit,stn}, tuho, kivet, nay:[], autot, kuussa }
+   Mitat metreinä. Rakettien ja hallien koot ovat oikeat, etäisyydet on puristettu pienoismalliin (arvio).
+   Maasto: m/maa_{us,su}.jpg, jos on, ja sen päälle tiet ja kentät koodilla. */
+window.Keskus = (() => {
+const CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/', R = 340, PI = Math.PI, sin = Math.sin, cos = Math.cos;
+const load = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.charset = 'utf-8'; s.onload = ok; s.onerror = () => { s.remove(); no(Error(u)); }; document.head.append(s); });
+let T, rnd, scene, cam, ctl, el, raf = 0, dirty = true, MAT, o = {}, tila = null, maa = null, maailma, ositus = {}, lisat = {}, kasvit, levy, gtex, gcv, kuu, kuuvalo, kuulippu, rengas, aurinko, kohde = null, lento = null, anim = [], nimet = [], maakuva = {}, savut = [];
+const nahty = {}, hidas = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CSS = `#kes3{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;background:radial-gradient(ellipse at 50% 42%,#2b5c68,#0f2c34 78%)}#kes3 canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;outline:0}
+#kes3 .km{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;color:#b3cbc8}
+#kes3 .kn{position:absolute;left:0;top:0;min-height:44px;min-width:44px;padding:0;background:none!important;border:0;display:grid;place-items:center;transform-origin:0 0;will-change:transform;cursor:pointer;color:#eef3ea}
+#kes3 .kn span{background:#0f2c34e0;border-radius:5px;padding:3px 8px;font:600 16px/1.15 'Sofia Sans Condensed','Arial Narrow',sans-serif;white-space:nowrap;box-shadow:0 0 0 1px #2c5963}#kes3 .kn.ty span{box-shadow:0 0 0 1px #ffd866}#kes3 .kn:hover span,#kes3 .kn:focus-visible span{background:#eef3ea;color:#0f2c34}#kes3.yksi .kn{display:none}`;
+
+/* ---------- geometrian kasaaja: yksi verkko, värit kärjissä ---------- */
+const lin = h => new T.Color(h).convertSRGBToLinear();
+function Kasa() {
+  const P = [], N = [], C = [], st = []; let M = new T.Matrix4();
+  const put = (g, col) => { if (g.index) { const q = g.toNonIndexed(); g.dispose(); g = q; } g.applyMatrix4(M); const p = g.attributes.position.array, n = g.attributes.normal.array, c = lin(col); for (let i = 0; i < p.length; i++) { P.push(p[i]); N.push(n[i]); } for (let i = 0; i < p.length; i += 3) C.push(c.r, c.g, c.b); g.dispose(); return A; };
+  const A = {
+    box(x, y, z, w, h, d, col, ry) { const g = new T.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y + h / 2, z); return put(g, col); },
+    cyl(x, y, z, r0, r1, h, col, seg = 16) { const g = new T.CylinderGeometry(r1, r0, h, seg); g.translate(x, y + h / 2, z); return put(g, col); },
+    pallo(x, y, z, r, col, seg = 16) { const g = new T.SphereGeometry(r, seg, Math.max(6, seg * .6 | 0)); g.translate(x, y, z); return put(g, col); },
+    kupu(x, y, z, r, h, col, seg = 20) { const g = new T.SphereGeometry(r, seg, 8, 0, 2 * PI, 0, PI / 2); g.scale(1, h / r, 1); g.computeVertexNormals(); g.translate(x, y, z); return put(g, col); },
+    // harjakatto: harja z-akselin suuntaan
+    harja(x, y, z, w, h, d, col, ry) { const a = w / 2, b = d / 2, v = [[-a, 0, b], [a, 0, b], [0, h, b], [a, 0, -b], [-a, 0, -b], [0, h, -b], [a, 0, b], [a, 0, -b], [0, h, -b], [a, 0, b], [0, h, -b], [0, h, b], [-a, 0, -b], [-a, 0, b], [0, h, b], [-a, 0, -b], [0, h, b], [0, h, -b]].flat(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); if (ry) g.rotateY(ry); g.translate(x, y, z); return put(g, col); },
+    // kaarikatto: kaari x-suunnassa, pituus z
+    kaari(x, y, z, w, h, d, col, ry) { const g = new T.CylinderGeometry(1, 1, d, 20, 1, false, -PI / 2, PI); g.rotateX(-PI / 2); g.scale(w / 2, h, 1); g.computeVertexNormals(); if (ry) g.rotateY(ry); g.translate(x, y, z); return put(g, col); },
+    palkki(a, b, w, col, w2) { const va = new T.Vector3(...a), vb = new T.Vector3(...b), d = vb.clone().sub(va), l = d.length(), g = new T.BoxGeometry(w, l, w2 || w); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return put(g, col); },
+    putki(a, b, r0, r1, col, seg = 12) { const va = new T.Vector3(...a), vb = new T.Vector3(...b), d = vb.clone().sub(va), l = d.length(), g = new T.CylinderGeometry(r1, r0, l, seg); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return put(g, col); },
+    // ristikkotorni: neljä pylvästä, vaakakehät ja vinot
+    ristikko(x, y, z, w, d, h, col, n, t) { n ||= Math.max(2, Math.round(h / Math.max(w, d) / 1.1)); t ||= Math.max(.35, Math.min(w, d) * .07); const a = w / 2, b = d / 2, q = [[-a, -b], [a, -b], [a, b], [-a, b]]; for (const [u, v] of q) A.box(x + u, y, z + v, t * 1.4, h, t * 1.4, col); for (let i = 0; i <= n; i++) { const yy = y + h * i / n; for (let j = 0; j < 4; j++) { const [u, v] = q[j], [u2, v2] = q[(j + 1) % 4]; A.palkki([x + u, yy, z + v], [x + u2, yy, z + v2], t, col); if (i < n) { const y2 = y + h * (i + 1) / n; (i + j) % 2 ? A.palkki([x + u, yy, z + v], [x + u2, y2, z + v2], t * .8, col) : A.palkki([x + u2, yy, z + v2], [x + u, y2, z + v], t * .8, col); } } } return A; },
+    lathe(x, y, z, pts, col, seg = 18) { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg); g.translate(x, y, z); return put(g, col); },
+    at(x, y, z, ry, f) { st.push(M); M = M.clone().multiply(new T.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z)); f(A); M = st.pop(); return A; },
+    kallista(x, y, z, rx, rz, f) { st.push(M); M = M.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, 0, rz)).setPosition(x, y, z)); f(A); M = st.pop(); return A; },
+    mesh() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const m = new T.Mesh(g, MAT); m.castShadow = m.receiveShadow = true; return m; },
+    get n() { return P.length; }
+  };
+  return A;
+}
+
+/* ---------- värit ---------- */
+const V = { val: 0xeeeee6, vaa: 0xd9d6cb, har: 0xa9aaa6, tum: 0x5b6165, mus: 0x2c2f33, ikk: 0x2b4656, bet: 0xbdb8aa, pun: 0xc5402c, ora: 0xd9762b, kel: 0xe2b93b, sin: 0x2f5f8f, ter: 0xc9ccd0, vih: 0x56795a, khaki: 0x8d977f, tii: 0xa6634a, okra: 0xd3b77c, hie: 0xc8ab78, puu: 0x6a4a34, ruo: 0x5d8c4c, tvi: 0x3f6a3d, lip: 0xb3261e };
+
+/* ---------- raketit: oikeat mitat (korkeus, halkaisija), muodot yksinkertaistettu ---------- */
+const RAK = {
+  us: {
+    // Mercury-Atlas: 29 m, runko 3,05 m
+    atl(k) { k.cyl(0, 0, 0, 2.45, 1.52, 3.4, V.ter).cyl(0, 3.4, 0, 1.52, 1.52, 16.6, V.ter).cyl(0, 20, 0, 1.52, .95, 2.6, V.ter).cyl(0, 22.6, 0, .95, .95, .5, V.mus).cyl(0, 23.1, 0, .95, .32, 2.2, V.mus).cyl(0, 25.3, 0, .32, .25, .9, V.mus).cyl(0, 26.2, 0, .1, .1, 2, V.pun, 6).cyl(0, 28, 0, .28, .12, 1, V.pun, 8); for (const s of [-1, 1]) k.cyl(s * 1.6, -.9, 0, .75, .35, 1.2, V.tum, 10); k.cyl(0, -.7, 0, .6, .3, 1, V.tum, 10); },
+    // Gemini-Titan II: 33 m, runko 3,05 m
+    tit(k) { k.cyl(0, 0, 0, 1.52, 1.52, 19.3, V.ter).cyl(0, 19.3, 0, 1.52, 1.52, 2.4, V.mus).cyl(0, 21.7, 0, 1.52, 1.52, 5.6, V.ter).cyl(0, 27.3, 0, 1.52, 1.15, 2.3, V.val).cyl(0, 29.6, 0, 1.15, .42, 2.5, V.mus).cyl(0, 32.1, 0, .42, .36, .9, V.mus); for (const s of [-1, 1]) k.cyl(s * .75, -1.2, 0, .7, .35, 1.4, V.tum, 10); },
+    // Saturn V: 110,6 m, 10,1 m
+    stn(k) { k.cyl(0, 0, 0, 5.03, 5.03, 42, V.val, 28).cyl(0, 0, 0, 5.08, 5.08, 3.2, V.mus, 28).cyl(0, 18, 0, 5.08, 5.08, 6, V.mus, 28).cyl(0, 36.5, 0, 5.08, 5.08, 5.5, V.mus, 28).cyl(0, 42, 0, 5.03, 5.03, 24.9, V.val, 28).cyl(0, 61.5, 0, 5.07, 5.07, 1.2, V.mus, 28).cyl(0, 66.9, 0, 5.03, 3.3, 5.8, V.val, 28).cyl(0, 72.7, 0, 3.3, 3.3, 12.2, V.val, 24).cyl(0, 84, 0, 3.33, 3.33, .9, V.mus, 24).cyl(0, 84.9, 0, 3.3, 1.95, 8.5, V.val, 24).cyl(0, 93.4, 0, 1.95, 1.95, 4, V.ter, 20).cyl(0, 97.4, 0, 1.95, .35, 3.4, V.ter, 20).cyl(0, 100.8, 0, .12, .12, 5.5, V.har, 6).cyl(0, 106.3, 0, .33, .33, 3.3, V.val, 8).cyl(0, 109.6, 0, .33, .05, 1, V.val, 8); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.cyl(5.1, 0, 0, 1.9, .4, 7.5, V.val, 10).box(6.6, .2, 0, 3.2, 4.2, .3, V.mus).cyl(3.3, -2.6, 0, 1.75, .9, 2.8, V.tum, 12)); k.cyl(0, -2.6, 0, 1.75, .9, 2.8, V.tum, 12); },
+    // sukkula: kiertoratalentäjä 37,2 m, siipien kärkiväli 23,8 m
+    sukkula(k) { sukkula(k, V.val); }
+  },
+  su: {
+    // Vostok-kantoraketti 8K72K: 38,4 m, juuri 10,3 m
+    atl(k) { const c = V.khaki; k.cyl(0, 0, 0, 1.03, 1.03, 14, c).cyl(0, 14, 0, 1.03, 1.48, 5.5, c).cyl(0, 19.5, 0, 1.48, 1.3, 8.5, c).cyl(0, 28, 0, 1.1, 1.1, 1.2, V.mus, 8).cyl(0, 29.2, 0, 1.3, 1.3, 2.6, c).cyl(0, 31.8, 0, 1.35, 1.35, 3.6, V.vaa).cyl(0, 35.4, 0, 1.35, .25, 3, V.vaa); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.putki([3.05, 0, 0], [1.55, 19.6, 0], 1.34, .22, c, 14).cyl(3.05, -1, 0, .9, .6, 1, V.tum, 8)); k.cyl(0, -1, 0, .8, .6, 1, V.tum, 8); },
+    // Proton-K ja L1: 57 m, 4,1 m, juuri 7,4 m
+    tit(k) { k.cyl(0, 0, 0, 2.05, 2.05, 21, V.val, 22).cyl(0, 21, 0, 2, 2, 1.6, V.mus, 12).cyl(0, 22.6, 0, 2.05, 2.05, 14, V.val, 22).cyl(0, 36.6, 0, 2, 2, 1, V.mus, 12).cyl(0, 37.6, 0, 2.05, 2.05, 6.4, V.val, 22).cyl(0, 44, 0, 2.05, 1.85, 2, V.har, 22).cyl(0, 46, 0, 1.85, 1.85, 4.5, V.val, 20).cyl(0, 50.5, 0, 1.85, .5, 3, V.val, 20).cyl(0, 53.5, 0, .12, .12, 2.2, V.har, 6).cyl(0, 55.7, 0, .3, .05, 1.3, V.val, 8); for (let i = 0; i < 6; i++) k.at(0, 0, 0, i * PI / 3, k => k.cyl(2.9, 0, 0, .82, .82, 18, V.vaa, 12).cyl(2.9, 18, 0, .82, .2, 2, V.vaa, 12).cyl(2.9, -1.2, 0, .7, .4, 1.2, V.tum, 8)); },
+    // N1-L3: 105 m, juuri 17 m
+    stn(k) { const a = V.har, b = V.val; k.cyl(0, 0, 0, 8.45, 5.4, 30, a, 32).cyl(0, 30, 0, 5.2, 5.2, 2.4, V.mus, 16).cyl(0, 32.4, 0, 5.4, 3.8, 19, b, 28).cyl(0, 51.4, 0, 3.6, 3.6, 2, V.mus, 14).cyl(0, 53.4, 0, 3.8, 2.95, 11.5, a, 24).cyl(0, 64.9, 0, 2.8, 2.8, 1.4, V.mus, 12).cyl(0, 66.3, 0, 2.95, 2.95, 9, b, 22).cyl(0, 75.3, 0, 2.95, 2.2, 6, b, 22).cyl(0, 81.3, 0, 2.2, 2.2, 10, b, 20).cyl(0, 91.3, 0, 2.2, 1.1, 5, b, 20).cyl(0, 96.3, 0, .14, .14, 5, V.har, 6).cyl(0, 101.3, 0, .4, .05, 3.7, b, 8).cyl(0, -1.5, 0, 7.6, 7.6, 1.5, V.tum, 30); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.box(9.2, 1, 0, 2.2, 3, .25, V.tum)); },
+    sukkula(k) { sukkula(k, V.vaa); }
+  }
+};
+function sukkula(k, c) { // nokka +z, pituus 37 m
+  k.at(0, 3.6, 0, 0, k => { const g = (a, b, r0, r1, col) => k.putki([0, 0, a], [0, 0, b], r0, r1, col, 16); g(-16, 10, 2.6, 2.6, c); g(10, 16, 2.6, 1.7, c); g(16, 19.5, 1.7, .5, V.mus); k.box(0, -2.4, -3, 5.4, .5, 26, V.mus); k.box(0, 1.6, 12.6, 3.2, 1, 3, V.mus); for (const s of [-1, 1]) { k.palkki([s * 2.4, -2, 8], [s * 11.5, -2, -13], 1, c, 5).box(s * 6.6, -2.4, -11, 10.4, .7, 9, c).box(s * 6.6, -2.75, -11, 10.4, .3, 9, V.mus); g(-19.5, -16, 1.2, .9, V.tum); } k.box(0, 2.2, -12.5, .5, 8.5, 6.5, c).box(0, 2.2, -15.5, .6, 7, 1.6, V.mus); for (const [x, y] of [[0, 1.3], [-1.5, -.9], [1.5, -.9]]) k.putki([x, y, -18.2], [x, y, -16], 1.1, .7, V.tum, 10); k.cyl(0, -3.6, 12, .5, .5, 1.3, V.mus, 8); for (const s of [-1, 1]) k.cyl(s * 3.2, -3.6, -8, .6, .6, 1.3, V.mus, 8); });
+}
+
+/* ---------- pienet apurit ---------- */
+// laatikkotalo: katto, ikkunanauhat
+const talo = (k, x, z, w, h, d, col, q = {}) => { k.box(x, 0, z, w, h, d, col).box(x, h, z, w + .8, .7, d + .8, q.katto || V.har); if (q.ikk !== 0) for (let y = q.y0 || 2.6; y < h - 1.6; y += q.dy || 3.6) k.box(x, y, z, w + .25, q.ih || 1.5, d + .25, q.ikkv || V.ikk); if (q.ovi) k.box(x + (q.ovi[0] || 0), 0, z + d / 2 + .15, q.ovi[1] || 4, q.ovi[2] || 3, .4, V.tum); return k; };
+const lippu = (k, x, z, h, m, puoli) => { k.cyl(x, 0, z, .22, .14, h, V.val, 6).pallo(x, h, z, .3, V.kel, 6); const y = puoli ? h * .5 : h - 3.4; if (m === 'us') { k.box(x + 2.6, y, z, 5, 3, .15, V.val).box(x + 2.6, y + 2.3, z, 5, .7, .16, V.lip).box(x + 2.6, y + .9, z, 5, .7, .16, V.lip).box(x + 2.6, y - .2, z, 5, .5, .16, V.lip).box(x + 1.1, y + 1.5, z, 2, 1.5, .18, V.sin); } else { k.box(x + 2.6, y, z, 5, 3, .15, V.lip).box(x + 1, y + 2, z, .9, .6, .18, V.kel); } };
+const auto = (k, x, z, ry, col) => k.at(x, 0, z, ry, k => k.box(0, .3, 0, 1.9, .8, 4.4, col).box(0, 1.1, -.2, 1.7, .7, 2.2, V.ikk));
+const AV = [0xb8402f, 0x3f6f8f, 0xe8e4d6, 0x2f3a3f, 0xd8b23c, 0x7f9a8a, 0x8a5a3c];
+const lautanen = (k, x, z, r, h, ry = .5) => { k.cyl(x, 0, z, r * .34, r * .22, h * .55, V.val, 10).box(x, h * .55, z, r * .5, r * .3, r * .5, V.har); k.kallista(x, h * .55 + r * .25, z, -.7, 0, k => k.at(0, 0, 0, ry, k => { k.lathe(0, 0, 0, [[.01, 0], [r * .5, r * .08], [r * .8, r * .22], [r, r * .38]], V.val, 20).lathe(0, 0, 0, [[r, r * .38], [r * .8, r * .2], [r * .5, r * .06], [.01, -.02]], V.vaa, 20); for (let i = 0; i < 3; i++) k.palkki([cos(i * 2.1) * r * .6, r * .14, sin(i * 2.1) * r * .6], [0, r * .75, 0], r * .03, V.har); k.cyl(0, r * .7, 0, r * .07, r * .05, r * .12, V.har, 8); })); };
+const nosturi = k => { k.box(0, 0, 0, 5, .8, 5, V.bet).ristikko(0, .8, 0, 1.8, 1.8, 38, V.kel, 12, .22).box(0, 38.8, 0, 2.6, 2.4, 2.6, V.kel); };
+const puomi = k => { k.ristikko(0, 0, 0, 1.2, 1.2, 0.01, V.kel, 1, .2); k.palkki([0, 1.2, 0], [26, 1.2, 0], .7, V.kel).palkki([0, 1.2, 0], [-9, 1.2, 0], .9, V.kel).box(-8, -.6, 0, 3, 2.2, 2, V.har).palkki([0, 6, 0], [24, 1.6, 0], .2, V.tum).palkki([0, 6, 0], [-8, 1.6, 0], .2, V.tum).box(0, 1.2, 0, .8, 5, .8, V.kel).palkki([17, 1, 0], [17, -13, 0], .14, V.tum).box(17, -14.2, 0, 1, 1.2, 1, V.mus); };
+const sailio = (k, x, z, r, col = V.val) => { k.pallo(x, r * 1.15, z, r, col, 18); for (let i = 0; i < 6; i++) k.palkki([x + cos(i) * r * .8, 0, z + sin(i) * r * .8], [x + cos(i) * r * .75, r * .9, z + sin(i) * r * .75], r * .08, V.har); };
+
+/* ---------- osat: paikka [x, z, kierto], säde, tasot, maan maalaus ---------- */
+const OSAT = { us: {}, su: {} };
+{
+  const U = OSAT.us, S = OSAT.su, tie = (g, P, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const kentta = (g, x, z, w, d, c) => { g.fillStyle = c; g.fillRect(x - w / 2, z - d / 2, w, d); }, ymp = (g, x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
+  const BET = '#c9c4b6', ASF = '#565b5e', SBET = '#b7b09f', ruudut = (g, x, z, w, d, n) => { g.strokeStyle = '#ffffff55'; g.lineWidth = .25; g.beginPath(); for (let i = 0; i <= n; i++) { const xx = x - w / 2 + w * i / n; g.moveTo(xx, z - d / 2); g.lineTo(xx, z + d / 2); } g.stroke(); };
+  const parkki = (k, n, x0, z0, m) => { for (let i = 0; i < n; i++) auto(k, x0 + (i % 7) * 3.4, z0 + (i / 7 | 0) * 7, 0, m === 'su' ? [0x2f3a3f, 0x6d7f6a, 0xd9d5c8, 0x7d2f26][i % 4] : AV[(i * 3) % 7]); };
+
+  /* ===== Yhdysvallat: rannikko, vihreä, valkoiset hallit ===== */
+  U.johto = { p: [-190, -25, 0], r: 46, n: [30, -22], lv: [
+    k => { talo(k, 0, 0, 38, 8.5, 13, V.val, { ovi: [0, 5, 3.4] }); lippu(k, -14, 16, 16, 'us'); },
+    k => { talo(k, -26, -6, 14, 16, 46, V.val, { ovi: 0 }); k.box(-26, 16.7, -18, 6, 2.6, 8, V.har); },
+    k => { talo(k, 8, -24, 22, 34, 20, V.val, { katto: V.sin }); k.box(8, 34.7, -24, 8, 3, 8, V.har).cyl(8, 37.7, -24, .25, .1, 12, V.pun, 6); }],
+    maa(g, lv) { kentta(g, 4, 22, 54, 20, ASF); ruudut(g, 4, 22, 48, 16, 14); kentta(g, 0, 9.5, 12, 5, BET); },
+    lisa: { autot: { avain: t => t.autot, tee: (k, t) => parkki(k, t.autot, -18, 18.5, 'us') } } };
+  U.halli = { p: [-100, -185, 0], r: 78, n: [-66, 40], lv: [
+    k => { k.box(-40, 0, 34, 34, 11, 44, V.vaa).kaari(-40, 11, 34, 34, 7, 44, V.ter).box(-40, 0, 56.2, 22, 10, .5, V.tum); },
+    k => { talo(k, 30, 36, 64, 30, 42, V.val, { dy: 9, y0: 20, ih: 1 }); k.box(62.2, 0, 36, .5, 24, 20, V.tum); },
+    k => { k.box(0, 0, -18, 104, 160, 66, V.val).box(0, 160, -18, 106, 1.5, 68, V.har).box(0, 0, -18, 104.6, 10, 66.6, V.har); for (const z of [-34, -2]) k.box(52.2, 0, z, .6, 139, 22, V.tum).box(52.5, 139, z, .6, 3, 24, V.har); for (const z of [-34, -2]) k.box(-52.2, 0, z, .6, 139, 22, V.tum); k.box(30, 161.5, -18, 14, 5, 14, V.har).box(52.4, 96, 21, .5, 30, 18, V.sin).box(52.5, 110, 21, .5, 3, 18, V.lip).box(52.5, 102, 21, .5, 3, 18, V.val); }],
+    maa(g, lv) { kentta(g, -40, 66, 40, 20, BET); if (lv > 1) kentta(g, 78, 30, 30, 60, BET); if (lv > 2) { kentta(g, 70, -18, 40, 76, BET); kentta(g, 0, 26, 120, 22, BET); } } };
+  U.paja = { p: [-80, -12, 0], r: 48, n: [34, -24], lv: [
+    k => talo(k, -14, 4, 40, 10, 22, V.val, { ovi: [0, 5, 3.4] }),
+    k => { talo(k, 22, -4, 30, 24, 38, V.val, { dy: 10, y0: 15, ih: .9 }); k.box(22, 0, 15.2, 14, 16, .5, V.tum); },
+    k => { talo(k, -14, -22, 44, 18, 14, V.val); k.cyl(42, 0, -18, 3, 3, 30, V.val, 10).cyl(42, 30, -18, 3.4, 3.4, 1, V.pun, 10); }],
+    maa(g, lv) { kentta(g, 0, 24, 70, 16, ASF); ruudut(g, 0, 24, 60, 12, 16); if (lv > 1) kentta(g, 22, 22, 22, 14, BET); },
+    lisa: { autot: { avain: t => Math.min(10, t.autot), tee: (k, t) => parkki(k, Math.min(10, t.autot), -26, 21, 'us') } } };
+  U.astro = { p: [-175, 95, 0], r: 44, n: [-30, -24], lv: [
+    k => { talo(k, 0, 0, 26, 7, 12, V.vaa, { katto: V.tii, ovi: [0, 3, 3] }); },
+    k => { k.box(-22, 0, -24, 24, 9, 34, V.val).kaari(-22, 9, -24, 24, 6, 34, V.sin); k.box(14, 0, 22, 18, .5, 9, V.sin).box(14, .5, 22, 16.6, .1, 7.6, 0x6fc3d6); },
+    k => { k.cyl(20, 0, -22, 15, 15, 9, V.val, 28).kupu(20, 9, -22, 15, 5, V.ter, 28).box(20, 0, -6.8, 5, 4, .5, V.tum); }],
+    maa(g, lv) { kentta(g, 0, 10, 30, 8, BET); if (lv > 1) kentta(g, 14, 22, 24, 14, BET); if (lv > 2) ymp(g, 20, -22, 19, BET); } };
+  U.valvomo = { p: [32, -118, 0], r: 42, n: [-30, 20], lv: [
+    k => { k.kupu(-16, 0, 10, 11, 8, V.bet, 20).box(-16, 0, 20, 5, 4, 4, V.bet).box(-16, 0, 22.1, 2.4, 3, .3, V.tum).cyl(-22, 5, 6, .12, .12, 9, V.har, 5); },
+    k => { talo(k, 12, 6, 34, 15, 26, V.val, { ikk: 0, ovi: [0, 5, 3.4] }); k.box(12, 6, 19.2, 30, 1.2, .4, V.ikk); k.cyl(24, 15.7, 0, .15, .1, 12, V.har, 5); },
+    k => { talo(k, 10, -22, 50, 19, 18, V.val, { dy: 4.5 }); k.box(10, 19.7, -22, 44, 4, 8, V.har); }],
+    maa(g, lv) { ymp(g, -16, 10, 16, BET); if (lv > 1) { kentta(g, 12, 26, 40, 12, ASF); ruudut(g, 12, 26, 36, 9, 10); } } };
+  U.antenni = { p: [84, -112, 0], r: 22, lv: [k => lautanen(k, 0, 0, 13, 18, .6)], maa(g) { ymp(g, 0, 0, 12, BET); } };
+  U.museo = { p: [-80, 190, 0], r: 46, n: [-30, -26], lv: [
+    k => { k.cyl(0, 0, 0, 13, 13, 6, 0x9fc0cc, 24).cyl(0, 6, 0, 15.5, 15.5, .9, V.val, 24).cyl(0, 6.9, 0, 6, 5, 1.6, V.val, 16); for (let i = 0; i < 12; i++) k.box(cos(i * PI / 6) * 13, 0, sin(i * PI / 6) * 13, .6, 6, .6, V.val, -i * PI / 6); lippu(k, 22, 22, 16, 'us'); }],
+    maa(g) { ymp(g, 0, 0, 19, BET); g.fillStyle = BET; g.beginPath(); g.ellipse(10, -4, 44, 30, 0, -.9, 1.5); g.lineTo(0, 0); g.fill(); },
+    lisa: { nay: { avain: t => t.nay.join(), tee: (k, t) => nayttely(k, t, 'us') } } };
+  U.hangaari = { p: [60, 150, 0], r: 40, n: [30, -22], lv: [
+    k => { k.box(0, 0, 0, 46, 12, 34, 0xcfd8c8).harja(0, 12, 0, 48, 7, 36, V.har, PI / 2).box(0, 0, 17.2, 34, 10.5, .5, V.tum); for (let i = -3; i < 4; i++) k.box(i * 4.6, 0, 17.5, .25, 10.5, .2, V.har); k.box(-27, 0, 4, 8, 6, 20, 0xcfd8c8).box(-27, 6, 4, 8.6, .5, 20.6, V.har); }],
+    maa(g) { kentta(g, 0, 30, 58, 26, BET); ruudut(g, 0, 30, 58, 26, 6); } };
+  U.asema = { p: [-150, 240, 0], r: 46, n: [34, -20], lv: [
+    k => { talo(k, 0, 0, 60, 26, 34, V.val, { dy: 11, y0: 17, ih: 1, katto: V.sin }); k.box(0, 7, 0, 60.4, 2.2, 34.4, V.sin).box(-12, 0, 17.2, 18, 18, .5, V.tum).box(22, 0, 17.2, 8, 5, .5, V.ikk); talo(k, 40, 6, 18, 9, 22, V.val); }],
+    maa(g) { kentta(g, 4, 28, 80, 20, BET); } };
+  U.mat = { p: [52, 32, 0], r: 34, n: [-26, -18], lv: [
+    k => { for (let i = -2; i < 3; i++) for (const z of [-12, 12]) k.box(i * 9, 0, z, .7, 14, .7, V.pun); for (let i = -2; i < 3; i++) k.palkki([i * 9, 14, -12], [i * 9, 14, 12], .6, V.pun); for (const z of [-12, 12]) k.palkki([-18, 14, z], [18, 14, z], .6, V.pun); k.box(0, 0, 0, 40, .6, 28, V.bet); },
+    k => { k.box(0, 0, 0, 38, 13.5, 25, V.vaa); for (let i = -2; i < 2; i++) k.at(i * 9.5 + 4.75, 13.5, 0, 0, k => k.harja(0, 0, 0, 9.5, 3.2, 25, V.sin, 0)); k.cyl(24, 0, -6, 1.3, 1, 26, V.har, 10).cyl(24, 26, -6, 1.2, 1.2, 1.2, V.pun, 10).cyl(-25, 0, 6, 3.2, 3.2, 9, V.val, 14).kupu(-25, 9, 6, 3.2, 2, V.val, 14); }],
+    maa(g) { kentta(g, 0, 2, 54, 40, BET); } };
+  U.tankit = { p: [100, -22, 0], r: 26, n: [-18, 14], lv: [k => { for (const z of [-7, 7]) k.at(0, 4.2, z, 0, k => k.putki([-11, 0, 0], [11, 0, 0], 3.6, 3.6, V.val, 16).pallo(-11, 0, 0, 3.6, V.val, 12).pallo(11, 0, 0, 3.6, V.val, 12)).box(-7, 0, z, 1.4, 2.4, 6, V.bet).box(7, 0, z, 1.4, 2.4, 6, V.bet); sailio(k, 15, 16, 4.5); k.palkki([-14, 1, -7], [-14, 1, 16], .5, V.har).palkki([-14, 1, 16], [15, 1, 16], .5, V.har); }],
+    maa(g) { kentta(g, 2, 3, 44, 40, BET); } };
+  U.hu = { p: [30, -280, 0], r: 44, n: [-34, 22], lv: [
+    k => { sailio(k, -20, 0, 9); sailio(k, 4, -8, 9); k.box(22, 0, 10, 12, 5, 8, V.vaa); },
+    k => { sailio(k, 26, -12, 9); sailio(k, -8, 18, 7); sailio(k, 14, 16, 7, 0xdfe7ea); for (const x of [-30, -24]) k.cyl(x, 0, 22, 2.4, 2.4, 17, V.val, 12).kupu(x, 17, 22, 2.4, 2, V.val, 12); k.palkki([-20, 1.2, 0], [26, 1.2, -12], .6, V.har).palkki([4, 1.2, -8], [14, 1.2, 16], .6, V.har).ristikko(34, 0, 12, 2.4, 2.4, 22, V.pun, 6).palkki([34, 22, 12], [34, 28, 12], .2, V.pun); }],
+    maa(g) { g.fillStyle = BET; g.beginPath(); g.ellipse(0, 4, 44, 30, 0, 0, 7); g.fill(); g.strokeStyle = '#8f8a7c'; g.lineWidth = 1; g.stroke(); } };
+  U.kiito = { p: [-285, 5, 0], r: 0, sade: 30, n: [22, 96], lv: [
+    k => { k.box(2, 0, 90, 4, 2.6, 7, V.kel).box(2, 2.6, 91, 3, 1.6, 3, V.kel).box(-6, 0, 60, 3.4, 2.4, 6, V.ora).cyl(-6, .2, 56.6, 1.3, 1.3, 3.2, V.tum, 10); for (let i = 0; i < 5; i++) k.cyl(-10 + i * 5, 0, 40, .5, .1, 1.2, V.ora, 6); },
+    k => { k.at(0, 0, 96, PI, k => RAK.us.sukkula(k)); k.box(20, 0, 60, 10, 5, 14, V.val).box(20, 5, 60, 10.6, .5, 14.6, V.har); k.ristikko(20, 0, 20, 3, 3, 14, V.pun, 4).box(20, 14, 20, 5, 3, 5, V.val).box(20, 14.6, 20, 5.2, 1.4, 5.2, V.ikk); }],
+    maa(g, lv) { const a = lv > 1 ? -138 : 30; g.fillStyle = '#b3aa98'; g.fillRect(-16, a - 4, 32, 146 - a + 8); g.fillStyle = '#4c5154'; g.fillRect(-12, a, 24, 142 - a); g.strokeStyle = '#f2f2ec'; g.lineWidth = .7; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(0, a + 8); g.lineTo(0, 136); g.stroke(); g.setLineDash([]); g.fillStyle = '#f2f2ec'; for (let i = -4; i < 5; i++) { g.fillRect(i * 2.4 - .6, 128, 1.2, 9); if (lv > 1) g.fillRect(i * 2.4 - .6, -134, 1.2, 9); } if (lv > 1) { g.fillStyle = BET; g.fillRect(12, 40, 22, 40); } } };
+  U.rect = { p: [92, 266, 0], r: 54, n: [-40, -34], lv: [
+    k => rectenna(k, 0, .45), k => rectenna(k, .45, 1)],
+    maa(g, lv) { g.fillStyle = '#6f8a5e'; g.beginPath(); g.ellipse(0, 0, 56, 44, 0, 0, 7); g.fill(); g.fillStyle = '#3f4f47'; g.beginPath(); g.ellipse(0, 0, 52, 40, 0, PI / 2, lv > 1 ? PI * 2.5 : PI / 2 + PI * 2 * .45); g.lineTo(0, 0); g.fill(); } };
+  U.kivi = { p: [-112, 62, 0], r: 16, lv: [], maa(g) { ymp(g, 0, 0, 11, BET); ymp(g, 0, 0, 8.5, '#8fa58a'); }, lisa: { kivet: { avain: t => t.kivet, tee: (k, t) => muisto(k, t.kivet, 'us') } } };
+  U.majakka = { p: [203, 186, 0], r: 12, lv: [k => { for (let i = 0; i < 5; i++) k.cyl(0, i * 8, 0, 3.6 - i * .4, 3.2 - i * .4, 8, i % 2 ? V.mus : V.val, 14); k.cyl(0, 40, 0, 2.6, 2.6, .6, V.mus, 14).cyl(0, 40.6, 0, 1.5, 1.5, 3, 0xf4e7a0, 10).cyl(0, 43.6, 0, 2, .2, 2, V.mus, 10); k.box(8, 0, 6, 8, 4, 6, V.val).harja(8, 4, 6, 9, 2.4, 7, V.tii, PI / 2); }], maa(g) { ymp(g, 0, 0, 8, '#d9cfa9'); } };
+  // alustat
+  U.p_atl = { p: [175, 70, 0], r: 34, n: [-26, 20], lv: [k => { k.box(0, 0, 0, 12, 4, 9, V.bet).box(-14, 0, 0, 16, 2, 6, V.bet).palkki([-22, 0, 0], [-8, 4, 0], 6, V.bet, 1).box(9, 0, 0, 6, 1.5, 7, V.tum).kupu(-34, 0, -22, 8, 5.5, V.bet, 16); }],
+    maa(g) { ymp(g, 0, 0, 27, BET); kentta(g, -20, 0, 30, 9, BET); tie(g, [[6, 0], [26, 0]], 6, '#3a3d3f'); tie(g, [[0, -14], [0, -24]], 2.6, '#77706a'); },
+    lisa: { torni: { avain: t => t.tuho === 'atl' ? 'x' : 'o', tee: (k, t) => t.tuho === 'atl' ? raunio(k, 30, V.pun, 6) : k.ristikko(0, 0, -19, 7, 7, 34, V.pun, 9).box(0, 34, -19, 8, 2, 8, V.pun).box(0, 0, -19, 9, 1.2, 9, V.tum).ristikko(5, 4, 3.6, 1.2, 1.2, 25, V.har, 10, .16).palkki([5, 26, 3.6], [1.4, 24, .6], .3, V.har) },
+      rak: { avain: t => t.tuho !== 'atl' && t.rak.atl ? 1 : '', pop: 1, tee: k => k.at(0, 5.2, 0, 0, RAK.us.atl) } } };
+  U.p_tit = { p: [170, -60, 0], r: 34, n: [-26, -20], lv: [k => { k.box(0, 0, 0, 13, 4.5, 11, V.bet).box(0, 0, 14, 8, 2, 20, V.bet).box(-11, 0, 0, 9, 1.5, 7, V.tum); k.box(-30, 0, 20, 12, 4, 8, V.bet).box(-30, 4, 20, 12.5, .4, 8.5, V.har); }],
+    maa(g) { ymp(g, 0, 0, 27, BET); kentta(g, 0, 18, 12, 30, BET); tie(g, [[-6, 0], [-26, 0]], 6, '#3a3d3f'); },
+    lisa: { torni: { avain: t => t.tuho === 'tit' ? 'x' : 'o', tee: (k, t) => t.tuho === 'tit' ? raunio(k, 34, V.val, 7) : (() => { for (let i = 0; i < 6; i++) k.ristikko(0, 4.5 + i * 6.2, 7, 6, 5, 6.2, i % 2 ? V.val : V.pun, 2, .3); k.box(0, 41.7, 6, 7, 2, 7, V.pun).ristikko(-5.5, 4.5, -3, 1.6, 1.6, 29, V.har, 10, .18).palkki([-5.5, 30, -3], [-1.6, 28, -.6], .3, V.har); })() },
+      rak: { avain: t => t.tuho !== 'tit' && t.rak.tit ? 1 : '', pop: 1, tee: k => k.at(0, 5.9, 0, 0, RAK.us.tit) } } };
+  U.p_stn = { p: [122, -218, 0], r: 62, n: [44, 36], lv: [k => { k.cyl(0, 0, 0, 56, 36, 12, V.bet, 8); k.box(0, 0, 0, 16, 12.2, 110, V.tum).box(0, 12, -9, 36, .4, 50, 0xa7a294); sailio(k, -46, 46, 8); sailio(k, 44, 48, 6.5, 0xdfe7ea); k.ristikko(48, 0, -44, 3, 3, 150, V.har, 26, .3).cyl(48, 150, -44, .2, .05, 14, V.har, 5); }],
+    maa(g) { ymp(g, 0, 0, 62, '#bdb39a'); tie(g, [[0, -60], [0, 62]], 16, '#4a4743'); },
+    lisa: { torni: { avain: t => t.tuho === 'stn' ? 'x' : 'o', tee: (k, t) => t.tuho === 'stn' ? k.at(0, 12, -14, 0, k => raunio(k, 60, V.pun, 12)) : k.at(0, 12, 0, 0, k => { k.box(0, 0, -8, 40, 8, 48, V.har).box(0, 8, -8, 40.6, .5, 48.6, V.tum); for (const [x, z] of [[-16, -28], [16, -28], [-16, 12], [16, 12]]) k.box(x, -12, z, 5, 12, 5, V.tum); k.ristikko(0, 8.5, -22, 11, 11, 108, V.pun, 18, .55); for (let i = 0; i < 9; i++) k.box(0, 8.5 + 9 + i * 11, -22, 12, .8, 12, V.har).palkki([0, 8.5 + 12 + i * 11, -16.5], [0, 8.5 + 12 + i * 11, -5 - (i > 5 ? 2.5 : 0)], 1.6, V.pun, 2.4); k.box(0, 116.5, -22, 9, 4, 9, V.pun).palkki([0, 120.5, -22], [0, 126, 4], 1.4, V.pun).palkki([0, 120.5, -22], [0, 124, -34], 1.4, V.pun).cyl(0, 120.5, -22, .2, .1, 14, V.har, 5); }) },
+      rak: { avain: t => t.tuho !== 'stn' && t.rak.stn ? 1 : '', pop: 1, tee: k => k.at(0, 23.6, 0, 0, RAK.us.stn) } } };
+  U.tontti = { p: [172, 0, 0], r: 22, lv: [k => { for (const [x, z] of [[-14, -10], [14, -10], [-14, 10], [14, 10]]) k.cyl(x, 0, z, .18, .18, 2.2, V.pun, 5).box(x + .7, 1.5, z, 1.4, .7, .1, V.ora); k.box(0, 0, 0, 5, 2.4, 3, V.vaa).box(0, 2.4, 0, 5.4, .3, 3.4, V.har); auto(k, 9, 4, .4, 0x3f6f8f); }], maa(g) { kentta(g, 0, 0, 30, 22, '#cdbb8e'); } };
+  U.tiet = { runko: [[[-20, 340], [-20, 110], [-20, -60], [-55, -118]], [[-20, 20], [-205, 20]], [[-20, -60], [132, -60]]],
+    johto: [[[-190, 20], [-190, 6]]], paja: [[[-80, 20], [-80, 12]]], astro: [[[-150, 20], [-150, 70], [-170, 80]]], museo: [[[-20, 190], [-58, 190]]], hangaari: [[[-20, 178], [60, 178]]], asema: [[[-20, 268], [-146, 268]]], mat: [[[-20, 60], [52, 60], [52, 52]]], valvomo: [[[-20, -60], [20, -88]]], antenni: [[[60, -60], [84, -96]]], tankit: [[[100, -60], [100, -44]]],
+    p_tit: [[[132, -60], [146, -60]]], p_atl: [[[132, -60], [132, 70], [150, 70]]], p_stn: [[[132, -60], [132, -150]]], hu: [[[60, -210], [40, -250]]], kiito: [[[-205, 20], [-262, 20]]], rect: [[[60, 178], [80, 216]]], kivi: [[[-112, 20], [-112, 52]]], majakka: [[[132, 70], [132, 150], [196, 180]]], tontti: [[[132, -60], [132, 0], [156, 0]]],
+    erik: { p_stn: g => { const P = [[-45, -203], [30, -203], [70, -215], [118, -216]]; tie(g, P, 34, '#cbbd97'); tie(g, P, 9, '#789a5e'); } } };
+
+  /* ===== Neuvostoliitto: aro, hiekka, betoni, rautatie ===== */
+  const KEL = 0xd9c58e, HAR = 0xbfbcae, PAN = 0xcfc8b4;
+  S.johto = { p: [-178, 140, 0], r: 46, n: [30, -24], lv: [
+    k => { k.box(0, 0, 0, 34, 8, 12, KEL).harja(0, 8, 0, 14, 4, 36, V.tii, PI / 2); for (let y = 2.4; y < 7; y += 3.2) k.box(0, y, 0, 34.25, 1.4, 12.25, V.ikk); for (let i = -2; i < 3; i++) k.cyl(i * 2.6, 0, 6.8, .4, .4, 6.5, V.val, 8); k.box(0, 6.5, 6.8, 13, 1.2, 1.6, V.val); lippu(k, -14, 16, 15, 'su'); },
+    k => { talo(k, -28, -4, 13, 15, 46, PAN, { dy: 3.1 }); },
+    k => { talo(k, 6, -24, 26, 30, 18, KEL, { dy: 3.4 }); k.box(6, 30.7, -24, 12, 8, 10, KEL).box(6, 38.7, -24, 6, 6, 6, KEL).cyl(6, 44.7, -24, 1.6, .15, 12, KEL, 8).pallo(6, 57.2, -24, .9, V.lip, 8); }],
+    maa(g) { kentta(g, 2, 22, 50, 18, SBET); ruudut(g, 2, 22, 50, 18, 10); },
+    lisa: { autot: { avain: t => Math.round(t.autot * .6), tee: (k, t) => parkki(k, Math.round(t.autot * .6), -14, 19, 'su') } } };
+  S.halli = { p: [-60, -22, 0], r: 82, n: [70, 30], lv: [
+    k => { k.box(40, 0, 0, 52, 14, 24, 0xb9a98c).harja(40, 14, 0, 25, 5, 53, V.tum, PI / 2).box(66.2, 0, 0, .5, 11, 9, V.tum); for (let i = 0; i < 6; i++) k.box(18 + i * 8.6, 6, 0, 3, 5, 24.3, V.ikk); },
+    k => { k.box(-22, 0, 0, 72, 24, 34, PAN).box(-22, 24, 0, 73, 1, 35, V.har).box(-22, 16, 0, 72.3, 4, 34.3, V.ikk).box(-22, 25, 0, 60, 3, 10, PAN).box(-22, 25.6, 0, 60.3, 1.6, 10.3, V.ikk).box(14.2, 0, 8, .5, 18, 12, V.tum); },
+    k => { k.box(-108, 0, -6, 96, 58, 52, PAN).box(-108, 58, -6, 97, 1.2, 53, V.har); for (const y of [20, 38]) k.box(-108, y, -6, 96.3, 5, 52.3, V.ikk); k.box(-108, 0, 30, 96, 16, 22, 0xb9b3a2).box(-108, 16, 30, 97, .8, 23, V.har).box(-156.2, 0, -6, .5, 44, 30, V.tum).box(-108, 59.2, -6, 70, 5, 12, PAN).box(-108, 60.4, -6, 70.3, 2.4, 12.3, V.ikk); }],
+    maa(g, lv) { kentta(g, 44, 18, 60, 12, SBET); if (lv > 1) kentta(g, -22, 24, 78, 14, SBET); if (lv > 2) kentta(g, -168, -6, 26, 60, SBET); } };
+  S.paja = { p: [-60, 66, 0], r: 44, n: [-34, -8], lv: [
+    k => talo(k, -12, 0, 38, 9, 18, PAN, { ovi: [0, 5, 3.2] }),
+    k => { k.box(24, 0, -4, 28, 22, 30, PAN).box(24, 22, -4, 29, .8, 31, V.har).box(24, 14, -4, 28.3, 4, 30.3, V.ikk).box(24, 0, 11.2, 12, 14, .5, V.tum); },
+    k => { talo(k, -14, 20, 42, 16, 14, KEL, { dy: 3.3 }); k.cyl(40, 0, 18, 1.6, 1.2, 28, 0xa6634a, 10); }],
+    maa(g) { kentta(g, 0, 8, 76, 44, SBET); ruudut(g, 0, 8, 76, 44, 9); } };
+  S.astro = { p: [-88, 204, 0], r: 44, n: [30, -26], lv: [
+    k => { k.box(0, 0, 0, 16, 5, 11, 0x7fa086).harja(0, 5, 0, 13, 4, 18, V.tii, PI / 2).box(0, 0, 5.7, 2.2, 3, .3, V.val).box(-5, 2, 5.7, 2.4, 1.6, .2, V.val).box(5, 2, 5.7, 2.4, 1.6, .2, V.val); },
+    k => { talo(k, -26, -8, 40, 12, 13, KEL, { dy: 3.4 }); k.box(-26, 0, -1.2, 8, 4, 1.6, V.val); },
+    k => { k.cyl(22, 0, -20, 14, 14, 11, PAN, 24).cyl(22, 11, -20, 14.6, 13, 2.4, V.har, 24).box(22, 6, -20, 28.4, 2, 6, V.ikk).box(22, 0, -5.8, 5, 4, .5, V.tum); }],
+    maa(g, lv) { kentta(g, 0, 10, 26, 8, SBET); if (lv > 2) ymp(g, 22, -20, 18, SBET); } };
+  S.valvomo = { p: [72, 104, 0], r: 42, n: [-30, -22], lv: [
+    k => { k.kupu(-14, 0, 8, 14, 5, 0xb9a36f, 16).box(-14, 0, 18, 8, 4, 8, V.bet).box(-14, 0, 22.1, 3, 3, .3, V.tum); for (const x of [-18, -10]) k.cyl(x, 4, 6, .25, .25, 4, V.tum, 6).box(x, 8, 6, 1, .6, .6, V.tum); },
+    k => { talo(k, 14, 4, 30, 9, 16, PAN, { ovi: [0, 4, 3] }); k.ristikko(26, 9.7, 0, 1.6, 1.6, 22, V.pun, 8, .16); for (let i = 0; i < 3; i++) k.palkki([23, 22 + i * 3.4, 0], [29, 22 + i * 3.4, 0], .14, V.har); },
+    k => { talo(k, 12, -20, 44, 15, 14, KEL, { dy: 3.4 }); }],
+    maa(g, lv) { ymp(g, -14, 8, 17, '#b9a877'); if (lv > 1) kentta(g, 14, 16, 36, 8, SBET); } };
+  S.antenni = { p: [2, -112, 0], r: 22, lv: [k => lautanen(k, 0, 0, 13, 18, 2.4)], maa(g) { ymp(g, 0, 0, 12, SBET); } };
+  S.museo = { p: [-236, 44, 0], r: 46, n: [26, 28], lv: [
+    k => { k.box(0, 0, 0, 26, 7, 14, KEL).harja(0, 7, 0, 16, 4.4, 28, V.vih, PI / 2); for (let i = -2; i < 3; i++) k.cyl(i * 3, 0, 8, .45, .45, 6.4, V.val, 8); k.box(0, 6.4, 8, 15, 1, 2, V.val); lippu(k, -18, 18, 15, 'su'); }],
+    maa(g) { kentta(g, 8, 16, 56, 26, SBET); ruudut(g, 8, 16, 56, 26, 8); },
+    lisa: { nay: { avain: t => t.nay.join(), tee: (k, t) => nayttely(k, t, 'su') } } };
+  S.hangaari = { p: [36, 236, 0], r: 40, n: [-32, -20], lv: [
+    k => { k.kaari(0, 0, 0, 44, 15, 36, 0x9aa79a, 0).box(0, 0, 18.1, 28, 10.5, .4, V.tum); for (let i = -4; i < 5; i++) k.kaari(0, 0, i * 4, 44.5, 15.2, .5, 0x7d8a80, 0); k.box(28, 0, 0, 10, 5, 16, PAN).box(28, 5, 0, 10.6, .5, 16.6, V.har); }],
+    maa(g) { kentta(g, 0, 30, 54, 26, SBET); ruudut(g, 0, 30, 54, 26, 6); } };
+  S.asema = { p: [-236, -92, 0], r: 46, n: [34, 24], lv: [
+    k => { k.box(0, 0, 0, 56, 28, 36, PAN).box(0, 28, 0, 57, 1, 37, V.har).box(0, 18, 0, 56.3, 5, 36.3, V.ikk).box(0, 7, 0, 56.4, 2, 36.4, V.lip).box(10, 0, 18.2, 18, 18, .5, V.tum); talo(k, -38, 8, 16, 9, 20, KEL); }],
+    maa(g) { kentta(g, 0, 28, 80, 20, SBET); } };
+  S.mat = { p: [22, 128, 0], r: 32, n: [-24, 18], lv: [
+    U.mat.lv[0],
+    k => { k.box(0, 0, 0, 38, 13.5, 25, PAN); for (let i = -2; i < 2; i++) k.at(i * 9.5 + 4.75, 13.5, 0, 0, k => k.harja(0, 0, 0, 9.5, 3.2, 25, V.tum, 0)); k.cyl(24, 0, -6, 1.5, 1.1, 30, 0xa6634a, 10).cyl(-25, 0, 6, 3.2, 3.2, 9, V.har, 14).kupu(-25, 9, 6, 3.2, 2, V.har, 14); }],
+    maa(g) { kentta(g, 0, 2, 54, 40, SBET); } };
+  S.tankit = { p: [150, -84, 0], r: 26, n: [-18, 16], lv: [k => { for (const z of [-7, 7]) k.at(0, 4, z, 0, k => k.putki([-11, 0, 0], [11, 0, 0], 3.4, 3.4, HAR, 16).pallo(-11, 0, 0, 3.4, HAR, 12).pallo(11, 0, 0, 3.4, HAR, 12)).box(-7, 0, z, 1.4, 2.2, 6, V.bet).box(7, 0, z, 1.4, 2.2, 6, V.bet); for (let i = 0; i < 3; i++) k.at(-16 + i * 9, 0, 17, 0, k => k.box(0, 1, 0, 8, 2.6, 2.8, V.vih).cyl(0, 1.4, 0, 1.3, 1.3, .01, V.vih).putki([-3.6, 2.6, 0], [3.6, 2.6, 0], 1.5, 1.5, 0x6d7a6f, 10)); }],
+    maa(g) { kentta(g, 0, 3, 44, 40, SBET); } };
+  S.hu = { p: [232, -122, 0], r: 44, n: [-34, 22], lv: [
+    k => { sailio(k, -20, 0, 9, HAR); sailio(k, 4, -8, 9, HAR); k.box(22, 0, 10, 12, 5, 8, PAN); },
+    k => { sailio(k, 26, -12, 9, HAR); sailio(k, -8, 18, 7, HAR); sailio(k, 14, 16, 7, V.val); for (const x of [-30, -24]) k.cyl(x, 0, 22, 2.4, 2.4, 17, HAR, 12).kupu(x, 17, 22, 2.4, 2, HAR, 12); k.palkki([-20, 1.2, 0], [26, 1.2, -12], .6, V.tum).palkki([4, 1.2, -8], [14, 1.2, 16], .6, V.tum).ristikko(34, 0, 12, 2.4, 2.4, 22, V.pun, 6); }],
+    maa(g) { g.fillStyle = SBET; g.beginPath(); g.ellipse(0, 4, 44, 30, 0, 0, 7); g.fill(); } };
+  S.kiito = { p: [-292, 0, 0], r: 0, sade: 30, n: [22, 96], lv: [
+    U.kiito.lv[0],
+    k => { k.at(0, 0, 96, PI, k => RAK.su.sukkula(k)); k.box(20, 0, 60, 12, 6, 16, PAN).box(20, 6, 60, 12.6, .5, 16.6, V.har); k.box(20, 0, 20, 5, 12, 5, PAN).box(20, 12, 20, 7, 3, 7, PAN).box(20, 12.6, 20, 7.2, 1.4, 7.2, V.ikk); }],
+    maa(g, lv) { const a = lv > 1 ? -140 : 30; g.fillStyle = '#b8ad95'; g.fillRect(-15, a - 3, 30, 146 - a + 6); g.strokeStyle = '#8c8475'; g.lineWidth = .3; g.beginPath(); for (let z = a; z < 143; z += 6) { g.moveTo(-15, z); g.lineTo(15, z); } g.moveTo(0, a); g.lineTo(0, 143); g.stroke(); g.fillStyle = '#f2f2ec'; for (let i = -4; i < 5; i++) { g.fillRect(i * 2.4 - .6, 128, 1.2, 9); if (lv > 1) g.fillRect(i * 2.4 - .6, -134, 1.2, 9); } if (lv > 1) { g.fillStyle = SBET; g.fillRect(12, 40, 24, 40); } } };
+  S.rect = { p: [212, 196, 0], r: 54, n: [-40, -34], lv: [k => rectenna(k, 0, .45), k => rectenna(k, .45, 1)], maa(g, lv) { g.fillStyle = '#b79f6f'; g.beginPath(); g.ellipse(0, 0, 56, 44, 0, 0, 7); g.fill(); g.fillStyle = '#4a4a40'; g.beginPath(); g.ellipse(0, 0, 52, 40, 0, PI / 2, lv > 1 ? PI * 2.5 : PI / 2 + PI * 2 * .45); g.lineTo(0, 0); g.fill(); } };
+  S.kivi = { p: [-122, 104, 0], r: 16, lv: [], maa(g) { ymp(g, 0, 0, 11, SBET); }, lisa: { kivet: { avain: t => t.kivet, tee: (k, t) => muisto(k, t.kivet, 'su') } } };
+  S.vesitorni = { p: [-200, 222, 0], r: 12, lv: [k => { k.ristikko(0, 0, 0, 6, 6, 20, V.tum, 5, .3).cyl(0, 20, 0, 4.6, 5.6, 7, 0xa9a08a, 12).cyl(0, 27, 0, 5.8, .3, 3, 0x8c3b2c, 12); for (let i = 0; i < 7; i++) k.at(-40 + i * 9, 0, 34 + (i % 2) * 5, 0, k => k.cyl(0, 0, 0, .3, .2, 3, V.puu, 5).cyl(0, 2.4, 0, 1.6, .2, 9, 0x6f8f4f, 7)); }], maa() { } };
+  // Gagarinin alusta: tulppaani ja liekkikuilu
+  S.p_atl = { p: [168, 40, 0], r: 46, n: [-30, -34], lv: [k => { k.box(-22, 0, 0, 44, 9, 16, V.bet).palkki([-64, 0, 0], [-44, 9, 0], 9, V.bet, 16).box(8, 0, 0, 22, 9, 30, V.bet).box(8, 9, 0, 22, .5, 30, 0xa9a394); k.palkki([19, 9, 0], [62, .3, 0], 1, 0x9b9482, 30).box(40, 0, -15.5, 44, 7, 1, V.bet).box(40, 0, 15.5, 44, 7, 1, V.bet); for (const z of [-34, 34]) k.ristikko(-6, 0, z, 2, 2, 60, V.har, 14, .2).cyl(-6, 60, z, .15, .04, 9, V.har, 5); k.kupu(-70, 0, 28, 10, 4, 0xb9a36f, 14); }],
+    maa(g) { kentta(g, -6, 0, 86, 22, SBET); g.fillStyle = '#6f6a5e'; g.beginPath(); g.moveTo(18, -15); g.lineTo(64, -22); g.lineTo(64, 22); g.lineTo(18, 15); g.fill(); g.fillStyle = '#3b3833'; g.beginPath(); g.ellipse(34, 0, 14, 11, 0, 0, 7); g.fill(); },
+    lisa: { torni: { avain: t => t.tuho === 'atl' ? 'x' : 'o', tee: (k, t) => t.tuho === 'atl' ? k.at(12, 9, 0, 0, k => raunio(k, 30, V.vih, 8)) : k.at(12, 9, 0, 0, k => { for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => { k.palkki([9.5, 0, 0], [2.6, 19, 0], 1.5, V.vih, 2.6).palkki([9.5, 0, 1.6], [2.6, 19, 0], .4, V.vih).palkki([9.5, 0, -1.6], [2.6, 19, 0], .4, V.vih).box(9.5, 0, 0, 3.4, 1.6, 4.4, V.tum).box(2.9, 18.6, 0, 1.6, 1.2, 3.6, V.vih); }); k.ristikko(-6.4, 0, 0, 2.2, 2.2, 31, V.vih, 9, .22).palkki([-6.4, 30, 0], [-1.5, 31, 0], .4, V.vih).ristikko(0, 0, 7.4, 1.8, 1.8, 16, V.vih, 5, .2); }) },
+      rak: { avain: t => t.tuho !== 'atl' && t.rak.atl ? 1 : '', pop: 1, tee: k => k.at(12, 10.4, 0, 0, RAK.su.atl) } } };
+  S.p_tit = { p: [90, -200, 0], r: 44, n: [36, 26], lv: [k => { k.box(0, 0, 0, 22, 5, 22, V.bet).box(0, 5, 0, 12, .4, 12, V.tum); for (const [x, z] of [[-30, -30], [30, 30]]) k.ristikko(x, 0, z, 3, 3, 96, V.har, 18, .28).cyl(x, 96, z, .2, .05, 10, V.har, 5); k.box(-34, 0, 22, 12, 5, 9, V.bet); }],
+    maa(g) { ymp(g, 0, 0, 34, SBET); for (const a of [.6, 2.7, 4.8]) { g.save(); g.rotate(a); g.fillStyle = '#5b574d'; g.fillRect(8, -5, 38, 10); g.restore(); } },
+    lisa: { torni: { avain: t => t.tuho === 'tit' ? 'x' : 'o', tee: (k, t) => t.tuho === 'tit' ? k.at(0, 5, -16, 0, k => raunio(k, 50, 0x8fa3ad, 10)) : k.at(0, 0, -19, 0, k => { k.box(0, 0, 0, 20, 4, 14, V.tum).ristikko(-6.5, 4, 0, 6, 12, 58, 0x8fa3ad, 9, .4).ristikko(6.5, 4, 0, 6, 12, 58, 0x8fa3ad, 9, .4); for (let i = 1; i < 6; i++) k.box(0, 4 + i * 10.5, 4, 19, .7, 16, V.har); k.box(0, 62, 0, 20, 3, 13, 0x8fa3ad).palkki([0, 65, 0], [0, 68, 16], 1.2, V.kel); }) },
+      rak: { avain: t => t.tuho !== 'tit' && t.rak.tit ? 1 : '', pop: 1, tee: k => k.at(0, 6.6, 0, 0, RAK.su.tit) } } };
+  S.p_stn = { p: [-128, -186, 0], r: 60, n: [46, 40], lv: [k => { k.cyl(0, 0, 0, 30, 26, 6, V.bet, 24).cyl(0, 6, 0, 11, 11, .5, V.tum, 24); for (const [x, z] of [[-44, -44], [44, -44], [-44, 44], [44, 44]]) k.ristikko(x, 0, z, 3.4, 3.4, 150, V.har, 24, .3).cyl(x, 150, z, .2, .05, 14, V.har, 5); k.box(46, 0, 0, 10, 5, 14, V.bet); }],
+    maa(g) { ymp(g, 0, 0, 52, SBET); for (const a of [PI / 2, PI / 2 + 2.094, PI / 2 + 4.189]) { g.save(); g.rotate(a); g.fillStyle = '#5b574d'; g.beginPath(); g.moveTo(10, -7); g.lineTo(56, -11); g.lineTo(56, 11); g.lineTo(10, 7); g.fill(); g.restore(); } },
+    lisa: { torni: { avain: t => t.tuho === 'stn' ? 'x' : 'o', tee: (k, t) => t.tuho === 'stn' ? k.at(-20, 6, -8, 0, k => raunio(k, 70, 0x9aa79a, 14)) : k.at(-24, 0, -10, .4, k => { k.box(0, 0, 0, 22, 6, 22, V.tum).ristikko(0, 6, 0, 16, 16, 118, 0x9aa79a, 14, .6); for (let i = 1; i < 10; i++) k.box(5, 6 + i * 12, 3, 20, .8, 16, V.har); k.box(0, 124, 0, 18, 5, 18, 0x9aa79a).palkki([0, 129, 0], [16, 134, 6], 1.4, V.kel); }) },
+      rak: { avain: t => t.tuho !== 'stn' && t.rak.stn ? 1 : '', pop: 1, tee: k => k.at(0, 8, 0, 0, RAK.su.stn) } } };
+  S.tontti = { p: [150, -20, 0], r: 22, lv: [k => { for (const [x, z] of [[-14, -10], [14, -10], [-14, 10], [14, 10]]) k.cyl(x, 0, z, .18, .18, 2.2, V.pun, 5); k.box(0, 0, 0, 6, 2.6, 3, 0x7fa086).harja(0, 2.6, 0, 3.4, 1, 6.4, V.tum, PI / 2); auto(k, 9, 4, .4, 0x6d7f6a); }], maa(g) { kentta(g, 0, 0, 30, 22, '#c4a86f'); } };
+  const rata = (g, P) => { tie(g, P, 6.4, '#a89878'); g.setLineDash([.9, 1.7]); tie(g, P, 4.4, '#5f5142'); g.setLineDash([]); tie(g, P, 2.6, '#3b3632'); tie(g, P, 1.8, '#a89878'); };
+  S.tiet = { runko: [[[-130, 340], [-130, 150], [-60, 96], [-60, 4]], [[-130, 150], [-160, 150]]],
+    johto: [[[-160, 150], [-176, 158]]], astro: [[[-130, 214], [-96, 214]]], museo: [[[-130, 150], [-200, 76], [-224, 62]]], hangaari: [[[-130, 268], [36, 268]]], valvomo: [[[-60, 96], [50, 112]]], asema: [[[-130, 150], [-196, 20], [-232, -62]]], mat: [[[-60, 96], [20, 150]]], kivi: [[[-130, 118], [-122, 112]]], kiito: [[[-224, 62], [-268, 50]]], rect: [[[50, 112], [170, 180]]], hu: [[[150, -62], [200, -110]]], tankit: [[[92, -22], [150, -62]]], antenni: [[[-10, -40], [0, -98]]], vesitorni: [[[-160, 150], [-196, 214]]],
+    erik: { runko: g => rata(g, [[-8, -22], [92, -22]]), halli: (g, lv) => { if (lv > 1) rata(g, [[-74, 4], [-74, 52]]); }, p_atl: g => rata(g, [[92, -22], [112, -14], [124, 40], [168, 40]]), p_tit: g => rata(g, [[60, -22], [78, -60], [86, -180]]), p_stn: g => { rata(g, [[-226, -28], [-226, -150], [-190, -186], [-150, -186]]); rata(g, [[-218, -28], [-218, -146], [-186, -178], [-150, -178]]); }, tontti: g => rata(g, [[92, -22], [136, -20]]), paja: g => rata(g, [[-8, -22], [10, 10], [-30, 62]]) } };
+}
+// vastaanotinkenttä: ruudukko vinoja verkkopaneeleita, osuus a..b
+function rectenna(k, a, b) { let n = 0; const P = []; for (let z = -36; z <= 36; z += 6) for (let x = -48; x <= 48; x += 6) if ((x / 50) ** 2 + (z / 38) ** 2 < 1) P.push([x, z]); P.sort((p, q) => Math.atan2(p[0], p[1]) - Math.atan2(q[0], q[1])); P.slice(P.length * a | 0, P.length * b | 0).forEach(([x, z]) => { k.box(x, 0, z, .3, 2.6, .3, V.har).palkki([x, 1.4, z - 2], [x, 3.6, z + 2], .25, 0x8c7a3a, 5.4); }); if (b >= 1) k.box(0, 0, 0, 6, 4, 5, V.val).box(0, 4, 0, 6.4, .4, 5.4, V.har); }
+// museon piha: näyttelyesine jokaisesta saavutuksesta
+function nayttely(k, t, m) { const us = m === 'us', on = g => t.nay.includes(g), jal = (x, z, r = 2.2) => k.cyl(x, 0, z, r, r, 1.2, V.bet, 12), P = us ? [[26, -16], [36, -2], [38, 14], [28, 26], [14, 32]] : [[-12, 22], [2, 24], [16, 24], [30, 22], [22, 8]];
+  if (on('sat')) { const [x, z] = P[0]; jal(x, z); k.cyl(x, 1.2, z, .15, .15, 5, V.har, 6); if (us) k.kallista(x, 7, z, .5, .3, k => k.cyl(0, -1, 0, .28, .28, 2, V.ter, 10).cyl(0, 1, 0, .28, .05, .6, V.mus, 10)); else { k.pallo(x, 7, z, 1, V.ter, 14); for (let i = 0; i < 4; i++) k.palkki([x, 7, z], [x + cos(i * 1.57 + .5) * 3, 5.2, z + sin(i * 1.57 + .5) * 3], .08, V.ter); } }
+  if (on('orb')) { const [x, z] = P[1]; jal(x, z, 2.6); if (us) k.cyl(x, 1.2, z, .95, .35, 2.4, V.mus, 14).cyl(x, 3.6, z, .35, .28, .8, V.mus, 10); else k.cyl(x, 1.2, z, 1.2, 1, .8, V.har, 12).pallo(x, 3.2, z, 1.25, V.ter, 16); }
+  if (on('pin')) { const [x, z] = P[2]; jal(x, z, 2.6); k.cyl(x, 2.2, z, .7, .7, 1.2, V.ter, 10).cyl(x, 3.4, z, .1, .1, 2, V.har, 5).box(x, 5.2, z, 2, .1, 1.4, V.sin); for (let i = 0; i < 3; i++) k.palkki([x, 2.4, z], [x + cos(i * 2.1) * 1.9, 1.25, z + sin(i * 2.1) * 1.9], .14, V.har); }
+  if (on('kav')) { const [x, z] = P[3]; jal(x, z, 1.8); k.cyl(x, 1.2, z, .32, .25, .95, V.val, 8).cyl(x, 2.15, z, .42, .36, .8, V.val, 8).pallo(x, 3.25, z, .34, V.val, 10).box(x, 3.25, z + .25, .4, .3, .2, V.kel); }
+  if (on('las')) { const [x, z] = P[4]; jal(x, z, 3.4); k.cyl(x, 2.4, z, 1.7, 1.7, 1.3, V.kel, 8).cyl(x, 3.7, z, 1.3, 1.1, 1.6, V.ter, 10); for (let i = 0; i < 4; i++) k.palkki([x + cos(i * 1.57 + .8) * 1.5, 2.8, z + sin(i * 1.57 + .8) * 1.5], [x + cos(i * 1.57 + .8) * 3, 1.25, z + sin(i * 1.57 + .8) * 3], .16, V.kel); k.cyl(x + 4.6, 0, z + 2, .08, .08, 4, V.val, 5).box(x + 5.5, 3, z + 2, 1.8, 1.1, .08, us ? V.sin : V.lip); }
+}
+// muistokivi: hillitty, lippu puolitangossa
+function muisto(k, n, m) { if (!n) return; for (let i = 0; i < Math.min(n, 5); i++) { const a = (i - (Math.min(n, 5) - 1) / 2) * .62; k.at(sin(a) * 6, 0, -cos(a) * 6 + 2, -a, k => k.box(0, 0, 0, 2.6, .5, 1.4, 0x8b8d8c).box(0, .5, 0, 1.9, 3.6, .7, 0x4b4f52)); } lippu(k, 0, 5.5, 13, m, 1); }
+// tuhoutunut alusta: kaatunut, palanut torni ja romua
+function raunio(k, h, col, w) { const c = new T.Color(col).lerp(new T.Color(0x1d1c1b), .72).getHex(); k.kallista(0, 0, -w * 1.6, .95, .18, k => k.ristikko(0, 0, 0, w, w, h * .55, c, 5)); k.ristikko(w * .2, 0, -w * 2.4, w, w, h * .16, c, 2); for (let i = 0; i < 9; i++) k.box(cos(i * 2.4) * (4 + i * 1.5), 0, sin(i * 2.4) * (4 + i * 1.5), 1 + i % 3, .6 + i % 2, 2.2, i % 2 ? c : 0x2a2826, i); return k; }
+
+/* ---------- maasto ---------- */
+let sd = 11; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, sr = s => { sd = s; };
+const ranta = z => 232 + 15 * sin(z / 78) + 5 * sin(z / 23 + 1), joki = x => 296 + 16 * sin(x / 95 + .6);
+const vedessa = (m, x, z) => m === 'us' ? x > ranta(z) - 16 : z > joki(x) - 26;
+// luonto: tämä on myös kuvageneraattorin viitekuva (Keskus.viite)
+function luonto(g, m) {
+  sr(m === 'us' ? 5 : 9);
+  if (m === 'us') { g.fillStyle = '#5f8f4e'; g.fillRect(-R, -R, 2 * R, 2 * R); for (let i = 0; i < 2600; i++) { g.fillStyle = ['#557f47', '#6b9a57', '#4c7742', '#7aa35f'][i % 4] + '55'; g.beginPath(); g.ellipse(rn() * 2 * R - R, rn() * 2 * R - R, 3 + rn() * 14, 2 + rn() * 8, rn() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 9; i++) { g.fillStyle = '#3f7f8f'; const x = rn() * 380 - 300, z = rn() * 600 - 300; if (Math.hypot(x + 60, z) < 250 && 0) { g.beginPath(); g.ellipse(x, z, 8 + rn() * 14, 5 + rn() * 7, rn() * 3, 0, 7); g.fill(); } }
+    const P = []; for (let z = -R; z <= R; z += 6) P.push([ranta(z), z]); g.strokeStyle = '#e6dab0'; g.lineWidth = 34; g.lineJoin = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+    const gr = g.createLinearGradient(225, 0, R, 0); gr.addColorStop(0, '#3d93a8'); gr.addColorStop(.25, '#2b7d98'); gr.addColorStop(1, '#1d6383'); g.fillStyle = gr; g.beginPath(); g.moveTo(R + 5, -R); P.forEach(p => g.lineTo(p[0] + 6, p[1])); g.lineTo(R + 5, R); g.fill();
+    g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.6; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0] + 6, p[1]) : g.moveTo(p[0] + 6, p[1])); g.stroke(); g.strokeStyle = '#ffffff40'; g.lineWidth = 1; for (const d of [16, 30, 48]) { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0] + 6 + d + 3 * sin(p[1] / 17 + d), p[1]) : g.moveTo(p[0] + 6 + d, p[1])); g.stroke(); }
+  } else { g.fillStyle = '#c9ad7a'; g.fillRect(-R, -R, 2 * R, 2 * R); for (let i = 0; i < 2600; i++) { g.fillStyle = ['#bb9c66', '#d6bf8e', '#b39460', '#cfb583'][i % 4] + '66'; g.beginPath(); g.ellipse(rn() * 2 * R - R, rn() * 2 * R - R, 4 + rn() * 18, 2 + rn() * 7, rn() * .5, 0, 7); g.fill(); }
+    for (let i = 0; i < 7; i++) { g.fillStyle = '#e6dcc355'; g.beginPath(); g.ellipse(rn() * 2 * R - R, rn() * 2 * R - R, 20 + rn() * 30, 10 + rn() * 16, rn() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = '#8a8a5599'; g.beginPath(); g.arc(rn() * 2 * R - R, rn() * 2 * R - R, .6 + rn() * 1.2, 0, 7); g.fill(); }
+    const P = []; for (let x = -R; x <= R; x += 6) P.push([x, joki(x)]); const s = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }; s(64, '#a9a871'); s(48, '#8ea260'); s(30, '#d8c9a0'); s(22, '#5f93a6'); s(12, '#4f8298'); }
+}
+function maalaa() {
+  const g = gcv.getContext('2d'), W = gcv.width, s = W / (2 * R), D = OSAT[maa], lv = id => naky[id] || 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); const im = maakuva[maa];
+  if (im && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, W, W); else { g.setTransform(s, 0, 0, s, W / 2, W / 2); luonto(g, maa); }
+  g.setTransform(s, 0, 0, s, W / 2, W / 2);
+  const us = maa === 'us', tv = us ? '#50565a' : '#aaa391', tie = (P, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const Tt = D.tiet, on = id => id === 'runko' || lv(id) > 0 || tyot[id]; for (const id in Tt) if (id !== 'erik' && on(id)) for (const P of Tt[id]) { tie(P, id === 'runko' ? 8.4 : 6.6, us ? '#8a8c84' : '#93886f'); tie(P, id === 'runko' ? 7 : 5.2, tv); if (us) { g.setLineDash([3, 4]); tie(P, .35, '#e9e4c8'); g.setLineDash([]); } }
+  for (const id in Tt.erik) if (on(id)) Tt.erik[id](g, lv(id));
+  for (const id in D) { const q = D[id]; if (!q.p || !q.maa) continue; const l = lv(id); if (!l && !tyot[id]) continue; g.save(); g.translate(q.p[0], q.p[1]); g.rotate(-q.p[2]); if (l) q.maa(g, l); else { g.fillStyle = us ? '#c9b98c' : '#bfa56f'; g.beginPath(); g.arc(0, 0, Math.min(q.r || q.sade, 30), 0, 7); g.fill(); } g.restore(); }
+  if (tila.tuho) { const q = D['p_' + tila.tuho]; if (q) { const gr = g.createRadialGradient(q.p[0], q.p[1], 4, q.p[0], q.p[1], q.r * .95); gr.addColorStop(0, '#120f0cdd'); gr.addColorStop(.6, '#1a1612aa'); gr.addColorStop(1, '#1a161200'); g.fillStyle = gr; g.beginPath(); g.arc(q.p[0], q.p[1], q.r, 0, 7); g.fill(); } }
+  gtex.needsUpdate = true;
+}
+// kasvit: palmuja ja pensaita, arolla saksaulia; ei rakennusten, teiden tai veden päälle
+function kasvita() {
+  if (kasvit) { kasvit.geometry.dispose(); maailma.remove(kasvit); } const k = Kasa(), D = OSAT[maa], us = maa === 'us', est = [], seg = [];
+  for (const id in D) { const q = D[id]; if (q.p && ((naky[id] || 0) > 0 || tyot[id])) { if (q.r) est.push([q.p[0], q.p[1], q.r]); else for (let z = -140; z <= 140; z += 28) est.push([q.p[0], q.p[1] + z, q.sade]); } }
+  for (const id in D.tiet) if (id !== 'erik' && (id === 'runko' || (naky[id] || 0) > 0 || tyot[id])) for (const P of D.tiet[id]) for (let i = 1; i < P.length; i++) seg.push([P[i - 1], P[i]]);
+  if (us && naky.p_stn) seg.push([[-45, -203], [30, -203]], [[30, -203], [118, -216]]); if (!us) { seg.push([[-8, -22], [92, -22]]); if (naky.p_atl) seg.push([[92, -22], [124, 40]], [[124, 40], [168, 40]]); if (naky.p_tit) seg.push([[60, -22], [86, -180]]); if (naky.p_stn) seg.push([[-222, -28], [-222, -150]], [[-222, -150], [-150, -182]]); }
+  const dseg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
+  sr(us ? 77 : 31); const N = us ? 520 : 240;
+  for (let i = 0; i < N; i++) { const a = rn() * 7, r = Math.sqrt(rn()) * (R - 8), x = cos(a) * r, z = sin(a) * r, t = rn(), s = .8 + rn() * .7; if (vedessa(maa, x, z) || est.some(e => Math.hypot(x - e[0], z - e[1]) < e[2] + 5) || seg.some(q => dseg(x, z, q[0], q[1]) < 11)) continue;
+    if (us) { if (t < .4) { k.cyl(x, 0, z, .35 * s, .22 * s, 7 * s, V.puu, 5); for (let j = 0; j < 5; j++) k.palkki([x, 7 * s, z], [x + cos(j * 1.26 + a) * 3.4 * s, 6.3 * s, z + sin(j * 1.26 + a) * 3.4 * s], .9 * s, j % 2 ? 0x4f8a45 : 0x3f7a3d, .2); } else if (t < .75) k.pallo(x, 1.2 * s, z, 2.6 * s, [0x3f6f3a, 0x4c8044, 0x35622f][i % 3], 6); else { k.cyl(x, 0, z, .3, .25, 3 * s, V.puu, 5).pallo(x, 5 * s, z, 3.2 * s, 0x3c7038, 6); } }
+    else { if (t < .8) k.pallo(x, .5 * s, z, 1.7 * s, [0x8a8a52, 0x9a9460, 0x7a7d4a][i % 3], 5); else k.box(x, 0, z, 2.4 * s, 1 * s, 1.8 * s, 0xa9966a, a); } }
+  if (!k.n) return (kasvit = null); kasvit = k.mesh(); kasvit.userData.koriste = 1; maailma.add(kasvit);
+}
+
+/* ---------- näkymä ---------- */
+let naky = {}, tyot = {};
+function alusta3() {
+  T = THREE; rnd = new T.WebGLRenderer({ antialias: true, alpha: true }); rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.outputEncoding = T.sRGBEncoding; rnd.toneMapping = T.ACESFilmicToneMapping; rnd.toneMappingExposure = 1; rnd.shadowMap.enabled = true; rnd.shadowMap.type = T.PCFSoftShadowMap; rnd.setClearColor(0, 0); rnd.domElement.setAttribute('aria-hidden', 'true'); el.prepend(rnd.domElement);
+  scene = new T.Scene(); MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: .04 });
+  scene.add(new T.HemisphereLight(0xdfeeff, 0x6f6a55, .5)); aurinko = new T.DirectionalLight(0xfff1dc, 1.1); aurinko.position.set(-330, 520, 380); aurinko.castShadow = true; aurinko.shadow.mapSize.set(2048, 2048); const c = aurinko.shadow.camera; c.left = c.bottom = -R - 20; c.right = c.top = R + 20; c.near = 100; c.far = 1300; aurinko.shadow.bias = -.0006; aurinko.shadow.normalBias = .6; scene.add(aurinko, aurinko.target);
+  cam = new T.PerspectiveCamera(30, 1, 5, 6000); scene.add(cam); ctl = new T.OrbitControls(cam, rnd.domElement); ctl.enableDamping = true; ctl.dampingFactor = .12; ctl.enablePan = false; ctl.minPolarAngle = .35; ctl.maxPolarAngle = 1.36; ctl.rotateSpeed = .7; ctl.zoomSpeed = .8; ctl.addEventListener('change', () => dirty = true); ctl.addEventListener('start', () => { lento = null; }); rnd.domElement.style.touchAction = 'pan-y';
+  // levy
+  gcv = document.createElement('canvas'); gcv.width = gcv.height = 2048; gtex = new T.CanvasTexture(gcv); gtex.encoding = T.sRGBEncoding; gtex.anisotropy = 8;
+  const top = new T.Mesh(new T.CircleGeometry(R, 96), new T.MeshStandardMaterial({ map: gtex, roughness: .95, metalness: 0 })); top.rotation.x = -PI / 2; top.receiveShadow = true; top.userData.maa = 1;
+  const reuna = new T.Mesh(new T.CylinderGeometry(R, R - 6, 26, 96, 1, true), new T.MeshStandardMaterial({ color: lin(0x3a2f26), roughness: .9 })); reuna.position.y = -13; const pohja = new T.Mesh(new T.CylinderGeometry(R + 5, R + 5, 5, 96), new T.MeshStandardMaterial({ color: lin(0x1b3f48), roughness: .6 })); pohja.position.y = -28.5; pohja.receiveShadow = true;
+  levy = new T.Group(); levy.add(top, reuna, pohja); scene.add(levy);
+  // Kuu: tavoite on aina näkyvissä
+  kuu = new T.Group(); const kc = document.createElement('canvas'); kc.width = 256; kc.height = 128; { const g = kc.getContext('2d'); g.fillStyle = '#cfcdc4'; g.fillRect(0, 0, 256, 128); sr(3); for (let i = 0; i < 26; i++) { g.fillStyle = ['#a9a8a2', '#b9b7b0', '#9c9b96'][i % 3] + 'cc'; g.beginPath(); g.ellipse(rn() * 256, 20 + rn() * 90, 5 + rn() * 22, 4 + rn() * 14, rn() * 3, 0, 7); g.fill(); } for (let i = 0; i < 40; i++) { g.strokeStyle = '#ffffff55'; g.beginPath(); g.arc(rn() * 256, rn() * 128, 1 + rn() * 4, 0, 7); g.stroke(); } }
+  const kt = new T.CanvasTexture(kc); kt.encoding = T.sRGBEncoding; const km = new T.Mesh(new T.SphereGeometry(1, 40, 24), new T.MeshStandardMaterial({ map: kt, roughness: 1 })); km.rotation.y = -1.9; kuu.add(km);
+  kuuvalo = new T.Mesh(new T.SphereGeometry(.05, 10, 8), new T.MeshBasicMaterial({ color: 0xffe9a6 })); kuuvalo.position.set(.28, .18, .945); const halo = new T.Mesh(new T.SphereGeometry(.13, 12, 8), new T.MeshBasicMaterial({ color: 0xffd866, transparent: true, opacity: .35, depthWrite: false })); kuuvalo.add(halo); kuu.add(kuuvalo);
+  kuulippu = new T.Mesh(new T.SphereGeometry(.03, 8, 6), new T.MeshBasicMaterial({ color: 0xff7a55 })); kuulippu.position.set(-.16, .12, .98); kuu.add(kuulippu);
+  rengas = new T.Mesh(new T.TorusGeometry(1, .12, 10, 64), new T.MeshStandardMaterial({ color: lin(0xdfe4e6), roughness: .45, metalness: .5 })); rengas.rotation.set(1.15, .5, 0); const napa = new T.Mesh(new T.CylinderGeometry(.09, .09, .5, 10), rengas.material); napa.rotation.x = PI / 2; rengas.add(napa); for (let i = 0; i < 3; i++) { const p = new T.Mesh(new T.CylinderGeometry(.025, .025, 2, 6), rengas.material); p.rotation.z = i * PI / 3; rengas.add(p); }
+  cam.add(kuu, rengas); const kl = new T.DirectionalLight(0xffffff, 0); cam.add(kl);
+  new ResizeObserver(koko).observe(el); osoitin();
+}
+function koko() { if (!rnd || !el.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; rnd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const v = Math.tan(cam.fov * PI / 360), d = 60, s = Math.min(1, cam.aspect) * d * v; kuu.position.set(v * cam.aspect * d - s * .3, v * d - s * .3, -d); kuu.scale.setScalar(s * .17); rengas.position.set(v * cam.aspect * d - s * .78, v * d - s * .2, -d); rengas.scale.setScalar(s * .1); if (!kohde && !lento) yleis(true); dirty = true; }
+const etais = () => { const v = Math.tan(cam.fov * PI / 360); return Math.max((R + 12) / (v * cam.aspect), (R * .72 + 60) / v); };
+function yleis(heti) { const D = etais(), suunta = new T.Vector3(maa === 'su' ? .62 : -.62, cam.aspect < .8 ? 1.9 : cam.aspect < 1.1 ? 1.25 : .78, 1).normalize(); ctl.minDistance = 90; ctl.maxDistance = D * 1.25; lenna(new T.Vector3(0, 18, 12), new T.Vector3(0, 18, 12).addScaledVector(suunta, D), heti); }
+function lenna(t, p, heti) { if (heti || hidas()) { ctl.target.copy(t); cam.position.copy(p); ctl.update(); lento = null; dirty = true; return; } lento = { t0: performance.now(), a: [ctl.target.clone(), cam.position.clone()], b: [t, p] }; }
+function kohdista(heti) { if (!rnd || !maailma) return; el.classList.toggle('yksi', !!kohde); const g = kohde && (ositus[kohde] || ositus[{ alustat: ['p_stn', 'p_tit', 'p_atl', 'tontti'].find(i => ositus[i]?.visible !== false && (naky[i] || tyot[i])) }[kohde]]); if (!g) return yleis(heti); const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), v = Math.tan(cam.fov * PI / 360), r = Math.max(s.x, s.z) * .5 + 16, D = Math.max(r / (v * Math.min(cam.aspect, 1.3)) * 1.5, (s.y * .8 + 30) / v, 250), d = cam.position.clone().sub(ctl.target); d.y = d.length() * .5; d.setLength(1); d.x *= .86; d.z *= .86; d.normalize(); c.y = s.y * .42; ctl.minDistance = 40; lenna(c, c.clone().addScaledVector(d, D), heti); }
+
+// rakentaa tai päivittää maailman tilan mukaan
+function sovita(uusi) {
+  const m = tila.maa, D = OSAT[m];
+  if (m !== maa || !maailma) { if (maailma) { scene.remove(maailma); maailma.traverse(q => { if (q.isMesh) q.geometry.dispose(); }); } maa = m; maailma = new T.Group(); scene.add(maailma); ositus = {}; lisat = {}; kasvit = null; naky = {}; tyot = {}; savut = []; anim = anim.filter(a => !a.osa); uusi = true; if (maakuva[m] === undefined) { const im = new Image(); maakuva[m] = im; im.onload = () => { if (maa === m && tila) { maalaa(); dirty = true; } }; im.onerror = () => { maakuva[m] = null; }; im.src = `m/maa_${m}.jpg`; } }
+  const ennen = uusi ? (nahty[m] || null) : naky, tul = {}, ty = {}; let muut = uusi, viive = 0; const osat = { ...tila.osat }; for (const id of ['majakka', 'vesitorni']) if (D[id]) osat[id] = { lv: 1 }; if (!['p_atl', 'p_tit', 'p_stn'].some(i => osat[i]?.lv || osat[i]?.tyo)) osat.tontti = { lv: 1 }; osat.kivi = { lv: 0 };
+  for (const id in D) { const q = D[id]; if (!q.p) continue; const w = osat[id] || { lv: 0 }, lv = Math.min(w.lv || 0, q.lv.length), on = lv > 0 || w.tyo || q.lisa && id === 'kivi'; let g = ositus[id];
+    if (!on) { if (g) { maailma.remove(g); g.traverse(x => x.isMesh && x.geometry.dispose()); delete ositus[id]; delete lisat[id]; muut = true; } continue; }
+    if (!g) { g = ositus[id] = new T.Group(); g.position.set(q.p[0], 0, q.p[1]); g.rotation.y = q.p[2]; g.userData = { id, lv: 0 }; maailma.add(g); }
+    if (g.userData.lv > lv) { [...g.children].forEach(c => { if (c.userData.taso) { g.remove(c); c.geometry.dispose(); } }); g.userData.lv = 0; muut = true; }
+    const vanha = ennen ? Math.min(ennen[id] || 0, lv) : lv;
+    for (let L = g.userData.lv + 1; L <= lv; L++) { const k = Kasa(); q.lv[L - 1](k); const me = k.mesh(); me.userData.taso = L; g.add(me); if (L > vanha && !hidas()) { nouse(me, viive); viive += 260; } muut = true; } g.userData.lv = lv; tul[id] = lv;
+    // työmaa: nosturi
+    const tm = !!w.tyo || (q.kesken && lv === 1); if (w.tyo) ty[id] = 1; if (tm && !g.userData.nos) { const a = q.n || [q.r * .6, q.r * .5], n = new T.Group(), k = Kasa(), k2 = Kasa(); nosturi(k); puomi(k2); const p = k2.mesh(); p.position.y = 37.6; p.userData.puomi = 1; n.add(k.mesh(), p); if (!lv) { const k3 = Kasa(); for (let i = 0; i < 4; i++) k3.box(cos(i * 1.57) * 7 - a[0] * .5, 0, sin(i * 1.57) * 7 - a[1] * .5, 5, 1.6, 3, i % 2 ? V.bet : V.puu, i); k3.box(-a[0] * .5, 0, -a[1] * .5, 16, .5, 12, V.bet); n.add(k3.mesh()); } n.position.set(a[0], 0, a[1]); n.userData.kulma = id.length; g.add(n); g.userData.nos = n; muut = true; } else if (!tm && g.userData.nos) { const n = g.userData.nos; g.remove(n); n.traverse(x => x.isMesh && x.geometry.dispose()); g.userData.nos = null; muut = true; }
+    // lisät: tilasta suoraan riippuvat (raketti alustalla, tuhottu torni, näyttely, autot, kivet)
+    if (q.lisa && (lv > 0 || id === 'kivi')) { const L = lisat[id] ??= {}; for (const n in q.lisa) { const d = q.lisa[n], av = String(d.avain(tila)), o = L[n]; if (o && o.av === av) continue; if (o?.me) { g.remove(o.me); o.me.geometry.dispose(); } let me = null; if (av && av !== '0') { const k = Kasa(); d.tee(k, tila); if (k.n) { me = k.mesh(); g.add(me); if (!hidas() && (o ? o.av !== av && (d.pop || !o.me) : !uusi || (ennen && (ennen[id] || 0) < lv))) d.pop ? ponnahda(me) : nouse(me, viive); } } L[n] = { av, me }; muut = true; } }
+  }
+  const s0 = JSON.stringify([naky, tyot, tila.tuho]); naky = tul; tyot = ty; nahty[m] = { ...tul };
+  if (uusi || s0 !== JSON.stringify([naky, tyot, tila.tuho])) { maalaa(); kasvita(); }
+  // savu tuhotulta alustalta
+  savut.forEach(s => maailma.remove(s)); savut = []; if (tila.tuho && ositus['p_' + tila.tuho]) { const p = D['p_' + tila.tuho].p, mm = new T.MeshBasicMaterial({ color: 0x2a2623, transparent: true, opacity: .5, depthWrite: false }); for (let i = 0; i < 6; i++) { const s = new T.Mesh(new T.SphereGeometry(1, 8, 6), mm.clone()); s.userData = { x: p[0] + (i % 3 - 1) * 5, z: p[1] - 10 + (i % 2) * 6, f: i / 6 }; savut.push(s); maailma.add(s); } savu(0); }
+  // taivas
+  const lvk = tila.osat.kuu?.lv || 0, lvr = tila.osat.rengas?.lv || 0; kuuvalo.visible = lvk > 1; kuulippu.visible = !!tila.kuussa && lvk < 2; rengas.visible = lvr > 0; if (rengas.userData.lv !== lvr) { rengas.userData.lv = lvr; rengas.geometry.dispose(); rengas.geometry = new T.TorusGeometry(1, .12, 10, 64, lvr > 1 ? 2 * PI : 2.3); rengas.children.forEach((c, i) => c.visible = lvr > 1 || i === 0); }
+  merkit(); dirty = true; return muut;
+}
+const helppo = k => 1 - (1 - k) ** 3;
+function nouse(me, viive) { me.scale.y = .001; me.visible = false; anim.push({ osa: 1, t0: performance.now() + viive, d: 900, f: k => { me.visible = true; me.scale.y = Math.max(.001, helppo(k)); } }); }
+function ponnahda(me) { me.scale.setScalar(.001); anim.push({ osa: 1, t0: performance.now() + 150, d: 600, f: k => { const s = k < .7 ? helppo(k / .7) * 1.06 : 1.06 - .06 * (k - .7) / .3; me.scale.setScalar(Math.max(.001, s)); } }); }
+function savu(t) { savut.forEach(s => { const k = (t / 5200 + s.userData.f) % 1; s.position.set(s.userData.x + k * 14, 6 + k * 62, s.userData.z + k * 5); s.scale.setScalar(4 + k * 13); s.material.opacity = .55 * (1 - k) * Math.min(1, k * 6); }); }
+
+/* ---------- nimilaput ja osoitin ---------- */
+const ANK = { alustat: ['p_stn', 'p_tit', 'p_atl', 'tontti'] };
+function merkit() { el.querySelectorAll('.kn').forEach(n => n.remove()); nimet = []; const N = o.nimet || {}; for (const id in N) { const ids = ANK[id] || [id], g = ids.map(i => ositus[i]).filter(Boolean); if (!g.length) continue; const b = document.createElement('button'); b.className = 'kn' + (ids.some(i => tyot[i]) ? ' ty' : ''); b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.dataset.kn = id; b.innerHTML = `<span>${N[id]}</span>`; el.append(b); const bx = new T.Box3().setFromObject(g[0]), c = bx.getCenter(new T.Vector3()); nimet.push({ id, b, p: new T.Vector3(c.x, Math.min(bx.max.y, 70) + 5, c.z), w: 0 }); } }
+function asettele() { const W = el.clientWidth, H = el.clientHeight, v = new T.Vector3(), put = []; cam.updateMatrixWorld(); for (const n of nimet) { v.copy(n.p).project(cam); n.x = (v.x + 1) / 2 * W; n.y = (1 - v.y) / 2 * H; n.on = v.z < 1 && n.x > -20 && n.x < W + 20 && n.y > 0 && n.y < H + 30; } for (const n of [...nimet].sort((a, b) => a.y - b.y)) { n.b.style.display = n.on ? '' : 'none'; if (!n.on) continue; n.w ||= n.b.offsetWidth; const w = n.w, a = Math.max(2, Math.min(W - w - 2, n.x - w / 2)); let y = Math.max(2, n.y - 40), hit; for (let i = 0; i < 6 && (hit = put.find(q => a < q[0] + q[2] + 2 && a + w + 2 > q[0] && Math.abs(q[1] - y) < 30)); i++) y = hit[1] + 31; put.push([a, y, w]); n.b.style.transform = `translate(${a.toFixed(1)}px,${y.toFixed(1)}px)`; } }
+function osoitin() { const c = rnd.domElement; let alku = null; c.addEventListener('pointerdown', e => { alku = [e.clientX, e.clientY]; }); c.addEventListener('pointerup', e => { if (!alku || Math.hypot(e.clientX - alku[0], e.clientY - alku[1]) > 7) return; alku = null; const r = c.getBoundingClientRect(), q = new T.Raycaster(); q.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, cam); const h = q.intersectObjects(maailma.children, true).find(h => !h.object.userData.koriste && !h.object.material.transparent); if (!h) return; let g = h.object; while (g.parent && g.parent !== maailma) g = g.parent; const id = g.userData.id; if (!id) return; const kb = id.startsWith('p_') || id === 'tontti' ? 'alustat' : id; if ((o.nimet || {})[kb]) o.valitse?.(kb); else o.vihje?.(id); });
+  el.addEventListener('click', e => { const b = e.target.closest('.kn'); if (b) o.valitse?.(b.dataset.kn); }); }
+
+function silmukka(t) {
+  raf = requestAnimationFrame(silmukka); if (!el.isConnected || document.hidden) return; let liike = false;
+  if (lento) { const k = Math.min(1, (t - lento.t0) / 750), s = k * k * (3 - 2 * k); ctl.target.lerpVectors(lento.a[0], lento.b[0], s); cam.position.lerpVectors(lento.a[1], lento.b[1], s); if (k >= 1) lento = null; liike = true; }
+  if (anim.length) { anim = anim.filter(a => { const k = (t - a.t0) / a.d; if (k < 0) return true; a.f(Math.min(1, k)); return k < 1; }); liike = true; }
+  if (!hidas()) { for (const id in ositus) { const n = ositus[id].userData.nos; if (n) { n.children[1].rotation.y = n.userData.kulma + sin(t / 2600 + n.userData.kulma) * 1.1; liike = true; } } if (savut.length) { savu(t); liike = true; } }
+  ctl.update(); if (liike) dirty = true; if (dirty) { dirty = false; rnd.render(scene, cam); asettele(); }
+}
+
+/* ---------- rajapinta ---------- */
+let kir; const kirjastot = () => kir ??= (async () => { if (!window.THREE) await load(CDN + 'build/three.min.js'); if (!THREE.OrbitControls) await load(CDN + 'examples/js/controls/OrbitControls.js'); })().catch(e => { kir = null; throw e; });
+let valmis = false, virhe = false;
+function liita(isanta, t, opt = {}) {
+  o = opt; tila = t; if (!el) { const c = document.createElement('style'); c.textContent = CSS; document.head.append(c); el = document.createElement('div'); el.id = 'kes3'; el.innerHTML = '<div class="km">Avataan avaruuskeskusta…</div>'; }
+  if (el.parentNode !== isanta) isanta.append(el);
+  if (!valmis) { if (virhe) return; kirjastot().then(() => { if (valmis) return; try { alusta3(); } catch (e) { throw e; } valmis = true; el.querySelector('.km').remove(); koko(); sovita(true); kohdista(true); if (!raf) silmukka(performance.now()); }).catch(e => { console.error(e); virhe = true; const m = el.querySelector('.km'); if (m) m.textContent = 'Kolmiulotteista näkymää ei saatu auki. Rakennukset löytyvät alla olevasta listasta.'; }); return; }
+  koko(); sovita(false); if (!raf) silmukka(performance.now());
+}
+function kohdeF(id, heti) { if (kohde === (id || null) && !heti) return; kohde = id || null; if (valmis) kohdista(heti); }
+function irti() { cancelAnimationFrame(raf); raf = 0; }
+// koodilla tehty viitekuva maastosta kuvageneraattorille
+function viite(m, W = 1024) { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), s = W / (2 * R); g.setTransform(s, 0, 0, s, W / 2, W / 2); luonto(g, m); return c.toDataURL('image/png'); }
+return { liita, kohde: kohdeF, irti, viite, OSAT, get _s() { return { scene, cam, ctl, rnd, naky, tyot, ositus, anim, valmis, virhe, kohde, nimet, maailma }; }, _p() { dirty = true; } };
+})();

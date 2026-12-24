@@ -22,7 +22,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
 - Mallit vastaavat oikeita laitteita ja suunnitelmia. Omat arviot merkitään sanalla "arvio".
 - Ei kopioida alkuperäisen pelin grafiikkaa. Miehistön kuolema näytetään hillitysti (lippu puolitangossa).
-- Puhelin ensin: 390 px leveys, napit vähintään 44 px. Lisenssit: `peli/LISENSSIT.txt`.
+- PC-peli: suunnittele ja testaa PC-resoluutioille (1280x720 ja 1920x1080). Puhelinasettelua ei hiota. Lisenssit: `peli/LISENSSIT.txt`.
 - API-avaimia ei koskaan koodiin, repoon tai chattiin.
 
 ## Seuraava työ: avaruuskeskus pelin päänäkymäksi
