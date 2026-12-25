@@ -5,7 +5,7 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 `./aseta.sh` linkittää polut ja asentaa three.js r147:n ja testityökalut. Peli on kansiossa `peli/` ja toimii staattisena sivuna (Netlify: julkaise `peli/`).
 
 ## Rakenne
-- `peli/index.html`: moottori (`/*ENGINE*/`–`/*UI*/`) ja käyttöliittymä. Tila `S`, pelaaja `P()`, vastustaja `O()`, ohjelmat `PR`, tavoitteet `GO`, lennot `MI`, jatko Kuun jälkeen `RA`/`RX`.
+- `peli/index.html`: moottori (`/*ENGINE*/`–`/*UI*/`) ja käyttöliittymä. Tila `S`, pelaaja `P()`, vastustaja `O()`, ohjelmat `PR`, tavoitteet `GO`, lennot `MI`, jatko Kuun jälkeen `RA`/`RX`, kaukolennot `PL`. Ks. Säännöt.
 - `tv.js` + `tv/`: tv-uutiset kierroksen alussa. Osat tekee `uutiset()` (index.html). Lentojen kuva tulee suorana 3D-kohtauksista: nimet kuten `l_atl_us`, `x_su`, `ran_us` ovat otoksia (`Katso.otos(nimi)`, `Katso.kuvaa(...)`, taulukko `otosmaar` katso.js:ssä), ei kuvatiedostoja. Uutistenlukija: `luk_*.jpg`, suun asennot `suu_*.jpg` (7 kuvaa: 6 suuta, räpäytys). Grafiikkaosien taustat `bg_*.jpg`. Itse televisio on valokuva `tv_{a,b,c}.jpg` (kolme aikakautta); kuvaputken muoto `tvm_*.png`, lasin heijastukset `tvh_*.jpg`, ruudun paikka `RUUTU` tv.js:ssä.
 - `katso.js`, `valvomo.js`: 3D-kohtaukset ja lennonjohtosali. Pelin oikea laukaisu näkyy valvomossa: `valvoPeli()` (index.html) antaa vaiheet ja otokset (`otosV`), `Katso.peli({...tila})` näyttää ne salin ruuduilla laukaisunäkymän vasemmassa laidassa. Aloitussivulta voi valita pelkän mittarin; lista käyttää aina sitä. Testi: uutisten testitilan nappi "Laukaise valvomossa". `valvomo.js` kootaan: `tee_valvomo.py` + `valvomo_osa.js` + `v2/index.html`.
 - `hangaari.js`, `mallit.js`, `m/`: 3D-hangaari ja kaikki mallit. Kun mallin muoto muuttuu, aja `python3 tee_ao.py <id>` (laskee varjostuksen `m/ao/<id>.bin` uudelleen).
@@ -14,8 +14,8 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 
 ## Testit (kansiossa peli/)
 Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
-- `node utest.js` uutiset tuhansista peleistä, `node sim2.js false` pelin tasapaino (noin 50/50)
-- `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi (lista), `python3 kes.py` avaruuskeskus ja laukaisu valvomossa, `kv.py` ja `kx.py` valvomo
+- `node utest.js` uutiset tuhansista peleistä, `node sim2.js 700` pelin tasapaino (W noin 50/50, RY = reitit; `node sim2.js 300 lor,suo` pakottaa reitit)
+- `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi (lista), `python3 kes.py` avaruuskeskus ja laukaisu valvomossa, `kv.py` ja `kx.py` valvomo, `lennot.py 0|1|2` jokainen lento testitilassa. `ui2.py` ja `kes.py` pelaavat `pelaa.py`:n avulla
 
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
@@ -24,6 +24,14 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Ei kopioida alkuperäisen pelin grafiikkaa. Miehistön kuolema näytetään hillitysti (lippu puolitangossa).
 - PC-peli: suunnittele ja testaa PC-resoluutioille (1280x720 ja 1920x1080). Puhelinasettelua ei hiota. Lisenssit: `peli/LISENSSIT.txt`.
 - API-avaimia ei koskaan koodiin, repoon tai chattiin.
+
+## Säännöt (moottori)
+- Suunnittelu ja laukaisupaikka kuten alkuperäisessä: kolme alustaa (`p.pads`, lisäalusta 20 M, tuhoutunut korjataan), lento varataan kaudeksi eteenpäin (`p.fut` → `p.now`), kiirehtiminen 3 M ja −3 %/kk (`ki`), samalla kaudella aiempi kuukausi on ensimmäinen, yhteislento (`two`) vie kaksi alustaa.
+- Lennon vaiheessa `R` on lennon raketti ja `A` alus. `valinta(p,m)` etsii parhaan yhdistelmän: raketin luokka `RL`, aluksen vaatima luokka `AP`. Uusi laite: rivi `PR`:ään, edeltäjät `EH`, tekniikan siirtyminen `SI`, kuva `HG`/`PKI` (`m/pikku.webp`), otos katso.js:n `HGM`/`RKM`, paikka puussa (`X`, funktio `puuS`).
+- Reitit Kuuhun (`rt`): `lor` kuumoduuli, `suo` jättiraketti, `tan` tankkaus, `kak` kaksi laukaisua. Kuun jälkeen lisäksi Venus, Mars ja Saturnus.
+- Pitkät lennot: kestoportaat `DU` (viikko – 6 vuotta), väliin jätetty porras −5 %. Vaiheen neljäs luku on odotus vuoroina: lento jää matkalle (`p.fly`) ja jatkuu kauden alussa.
+- Astronautit: kuusi hakijaa kaudessa, 5 M kukin, kaksi lukua (`o` ohjaus, `k` kunto). Kasvot `m/kasvot_{us,su}.webp`, järjestys sama kuin `NM`. Pidetään yksinkertaisena.
+- Muiden kuin alkuperäisen pelin laitteiden hinnat ja varmuudet ovat arvioita.
 
 ## Avaruuskeskus (päänäkymä)
 - `keskus.js`: 3D-maisema kummallekin maalle, horisonttiin asti (`Keskus.liita(el,tila,opt)`, osat taulukossa `OSAT.us/su`). Tilan tekee `kTila(c)` (index.html): rakennusten tasot, alustat, työmaat, tuhoutunut alusta, muistokivet, Kuun jälkeiset osat.
@@ -34,7 +42,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Laaja maasto `m/laaja_{us,su}.jpg` (2,7 km, keskellä sama ranta tai joki kuin lähimaastossa) ja taivas `m/taivas_{us,su}.jpg` (horisontti kuvan alareunassa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
-- Laukaisualustat ostetaan (`AL`, `pad(p,k)`, tila `p.al[raketti]={lv,t,ed}`): joka raketille oma, rakentaminen vie vuoron. Vaiheet: 1 alusta, 2 huoltotorni (laukaisu +3 %), 3 suojaus (räjähdys ei tuhoa alustaa). Tuhoutuneen alustan korjaus tulee saman raketin seuraavan lennon hintaan. Hinnat ovat arvioita; muutoksen jälkeen aja `node sim2.js false`.
+- Alustat A, B ja C ovat paikoilla `p_atl`, `p_tit` ja `p_stn`; torni ja raketti vaihtuvat lennon mukaan (`tila.alu=[{r,x}]`).
 
 ## Kuvapalvelu
 - `tee_kuva.py`: `tee(ulos, kehote, ref=[viitekuvat])`, malli gpt-image-2. Avain on ympäristön Network secrets -kohdassa (isäntä api.openai.com); koodi lähettää vain paikkamerkin. Läpinäkyvää taustaa malli ei tue: tee tasaiselle taustalle ja irrota.
@@ -43,4 +51,4 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 
 ## Sen jälkeen ehdolla
 - Lennon vaiheille omia otoksia: paluu ilmakehään, laskuvarjot, telakointi kahdella aluksella (nyt alus radalla).
-- Kävelevät hahmot, hiljaisten kierrosten lyhyemmät uutiset, testaus oikealla puhelimella.
+- Vakoilu, valintatapahtumat ja vaikeustasot. Kävelevät hahmot, hiljaisten kierrosten lyhyemmät uutiset, testaus oikealla puhelimella.

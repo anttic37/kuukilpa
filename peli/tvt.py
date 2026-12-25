@@ -21,7 +21,7 @@ with sync_playwright() as p:
     lah('orb','dead',0,1961);g.evaluate("TV._t(1,3)");k();g.click('#tvohi')
     lah('r1','ok',1,1975);g.evaluate("TV._t(1,6)");g.wait_for_timeout(300);g.evaluate("TV._t(1,6)");k();g.click('#tvohi')
     for _ in range(6): g.click('#ttarvo');g.wait_for_timeout(80);L=g.evaluate("TV._s.J.length");[g.click('#tvseur') for _ in range(L)];assert g.query_selector('#ttm'),'ei palannut'
-    assert g.evaluate("localStorage.getItem('kuukilpa1')") is None;g.click('#ttulos')
+    assert g.evaluate("localStorage.getItem('kuukilpa2')") is None;g.click('#ttulos')
     # oikea peli: lähetys joka kierroksen alussa, itsestään eteneminen
     g.click('#uusi');assert g.query_selector('#tv');g.click('#tvohi');assert g.query_selector('#a1')
     g.click('#ohi');g.wait_for_selector('#tv canvas');g.wait_for_function("TV._s.i>=1",timeout=15000);print('eteni itsestään');g.reload();g.click('#jatka');assert g.query_selector('#tv'),'lähetys katosi latauksessa';O.append(ov())

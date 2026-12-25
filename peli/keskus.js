@@ -1,6 +1,6 @@
 /* Avaruuskeskus: pelin päänäkymä. Pyöreä 3D-pienoismalli, joka kasvaa pelin mukana, kummallekin maalle oma.
    Keskus.liita(el, tila, {valitse, nimet}), Keskus.kohde(id), Keskus.irti()
-   tila = { maa:'us'|'su', osat:{id:{lv,tyo}}, rak:{atl,tit,stn}, tuho, haudat:[{v, u, n:[nimet]}], nay:[], autot, kuussa }
+   tila = { maa:'us'|'su', osat:{id:{lv,tyo}}, alu:[{r: raketti, x: tuhoutunut}], haudat:[{v, u, n:[nimet]}], nay:[], autot, kuussa }
    Mitat metreinä. Rakettien ja hallien koot ovat oikeat, etäisyydet on puristettu pienoismalliin (arvio).
    Maasto: m/maa_{us,su}.jpg, jos on, ja sen päälle tiet ja kentät koodilla. */
 window.Keskus = (() => {
@@ -62,6 +62,11 @@ const RAK = {
     tit(k) { k.cyl(0, 0, 0, 1.52, 1.52, 19.3, V.ter).cyl(0, 19.3, 0, 1.52, 1.52, 2.4, V.mus).cyl(0, 21.7, 0, 1.52, 1.52, 5.6, V.ter).cyl(0, 27.3, 0, 1.52, 1.15, 2.3, V.val).cyl(0, 29.6, 0, 1.15, .42, 2.5, V.mus).cyl(0, 32.1, 0, .42, .36, .9, V.mus); for (const s of [-1, 1]) k.cyl(s * .75, -1.2, 0, .7, .35, 1.4, V.tum, 10); },
     // Saturn V: 110,6 m, 10,1 m
     stn(k) { k.cyl(0, 0, 0, 5.03, 5.03, 42, V.val, 28).cyl(0, 0, 0, 5.08, 5.08, 3.2, V.mus, 28).cyl(0, 18, 0, 5.08, 5.08, 6, V.mus, 28).cyl(0, 36.5, 0, 5.08, 5.08, 5.5, V.mus, 28).cyl(0, 42, 0, 5.03, 5.03, 24.9, V.val, 28).cyl(0, 61.5, 0, 5.07, 5.07, 1.2, V.mus, 28).cyl(0, 66.9, 0, 5.03, 3.3, 5.8, V.val, 28).cyl(0, 72.7, 0, 3.3, 3.3, 12.2, V.val, 24).cyl(0, 84, 0, 3.33, 3.33, .9, V.mus, 24).cyl(0, 84.9, 0, 3.3, 1.95, 8.5, V.val, 24).cyl(0, 93.4, 0, 1.95, 1.95, 4, V.ter, 20).cyl(0, 97.4, 0, 1.95, .35, 3.4, V.ter, 20).cyl(0, 100.8, 0, .12, .12, 5.5, V.har, 6).cyl(0, 106.3, 0, .33, .33, 3.3, V.val, 8).cyl(0, 109.6, 0, .33, .05, 1, V.val, 8); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.cyl(5.1, 0, 0, 1.9, .4, 7.5, V.val, 10).box(6.6, .2, 0, 3.2, 4.2, .3, V.mus).cyl(3.3, -2.6, 0, 1.75, .9, 2.8, V.tum, 12)); k.cyl(0, -2.6, 0, 1.75, .9, 2.8, V.tum, 12); },
+    nov(k) { k.suurenna(1.14, RAK.us.stn); },
+    // sukkula pystyssä: säiliö 47 m, kiinteät apuraketit
+    suk(k) { k.cyl(0, 2, -6, 4.2, 4.2, 34, 0xb5562c, 24).cyl(0, 36, -6, 4.2, .4, 12, 0xb5562c, 24); for (const s of [-1, 1]) k.cyl(s * 6.2, 0, -6, 1.85, 1.85, 40, V.val, 16).cyl(s * 6.2, 40, -6, 1.85, .3, 5, V.val, 16); k.kallista(0, 19, 2.6, -PI / 2, 0, k => k.at(0, 0, 0, 0, k => sukkula(k, V.val))); },
+    // ROMBUS: 76 m, kahdeksan vetysäiliötä
+    uus(k) { k.cyl(0, 3, 0, 12, 11, 20, 0xe8e6dc, 32).cyl(0, 23, 0, 11, 1.5, 48, 0xe8e6dc, 32); for (let i = 0; i < 8; i++) k.at(0, 0, 0, i * PI / 4, k => k.cyl(13.5, 5, 0, 3, 3, 24, 0xc9a94e, 14).kupu(13.5, 29, 0, 3, 3, 0xc9a94e, 14)); k.cyl(0, 0, 0, 11, 12, 3, V.tum, 32); },
     // sukkula: kiertoratalentäjä 37,2 m, siipien kärkiväli 23,8 m
     sukkula(k) { sukkula(k, V.val); }
   },
@@ -72,6 +77,9 @@ const RAK = {
     tit(k) { k.cyl(0, 0, 0, 2.05, 2.05, 21, V.val, 22).cyl(0, 21, 0, 2, 2, 1.6, V.mus, 12).cyl(0, 22.6, 0, 2.05, 2.05, 14, V.val, 22).cyl(0, 36.6, 0, 2, 2, 1, V.mus, 12).cyl(0, 37.6, 0, 2.05, 2.05, 6.4, V.val, 22).cyl(0, 44, 0, 2.05, 1.85, 2, V.har, 22).cyl(0, 46, 0, 1.85, 1.85, 4.5, V.val, 20).cyl(0, 50.5, 0, 1.85, .5, 3, V.val, 20).cyl(0, 53.5, 0, .12, .12, 2.2, V.har, 6).cyl(0, 55.7, 0, .3, .05, 1.3, V.val, 8); for (let i = 0; i < 6; i++) k.at(0, 0, 0, i * PI / 3, k => k.cyl(2.9, 0, 0, .82, .82, 18, V.vaa, 12).cyl(2.9, 18, 0, .82, .2, 2, V.vaa, 12).cyl(2.9, -1.2, 0, .7, .4, 1.2, V.tum, 8)); },
     // N1-L3: 105 m, juuri 17 m
     stn(k) { const a = V.har, b = V.val; k.cyl(0, 0, 0, 8.45, 5.4, 30, a, 32).cyl(0, 30, 0, 5.2, 5.2, 2.4, V.mus, 16).cyl(0, 32.4, 0, 5.4, 3.8, 19, b, 28).cyl(0, 51.4, 0, 3.6, 3.6, 2, V.mus, 14).cyl(0, 53.4, 0, 3.8, 2.95, 11.5, a, 24).cyl(0, 64.9, 0, 2.8, 2.8, 1.4, V.mus, 12).cyl(0, 66.3, 0, 2.95, 2.95, 9, b, 22).cyl(0, 75.3, 0, 2.95, 2.2, 6, b, 22).cyl(0, 81.3, 0, 2.2, 2.2, 10, b, 20).cyl(0, 91.3, 0, 2.2, 1.1, 5, b, 20).cyl(0, 96.3, 0, .14, .14, 5, V.har, 6).cyl(0, 101.3, 0, .4, .05, 3.7, b, 8).cyl(0, -1.5, 0, 7.6, 7.6, 1.5, V.tum, 30); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.box(9.2, 1, 0, 2.2, 3, .25, V.tum)); },
+    nov(k) { k.cyl(0, 0, 0, 2.1, 2.1, 52, V.val, 18).cyl(0, 52, 0, 3.4, 3, 14, 0x9fbfd2, 18).cyl(0, 66, 0, 3, .3, 9, 0x9fbfd2, 18); for (let i = 0; i < 6; i++) k.at(0, 0, 0, i * PI / 3, k => k.cyl(5, 0, 0, 2.1, 2.1, 34, V.val, 14).cyl(5, 34, 0, 2.1, .4, 9, V.val, 14).cyl(5, -1.6, 0, 1.6, 1, 1.6, V.tum, 10)); },
+    suk(k) { k.cyl(0, 0, -6, 3.9, 3.9, 46, V.val, 24).cyl(0, 46, -6, 3.9, .3, 12, V.val, 24); for (const [x, z] of [[-5.6, -4], [5.6, -4], [-5.6, -9], [5.6, -9]]) k.cyl(x, 0, z, 1.95, 1.95, 34, V.har, 16).cyl(x, 34, z, 1.95, .3, 5, V.har, 16); k.kallista(0, 19, 2.6, -PI / 2, 0, k => k.at(0, 0, 0, 0, k => sukkula(k, V.vaa))); },
+    uus(k) { k.cyl(0, 0, 0, 3.9, 3.9, 44, V.val, 24).cyl(0, 44, 0, 3.9, .4, 14, V.val, 24); for (let i = 0; i < 4; i++) k.at(0, 0, 0, i * PI / 2 + PI / 4, k => k.cyl(6.4, 0, 0, 2.4, 2.4, 32, 0xc9ced2, 16).cyl(6.4, 32, 0, 2.4, .5, 6, 0xc9ced2, 16).box(8.8, 6, 0, 2.6, 9, .4, V.lip)); },
     sukkula(k) { sukkula(k, V.vaa); }
   }
 };
@@ -262,6 +270,11 @@ const OSAT = { us: {}, su: {} };
     johto: [[[-160, 150], [-176, 158]]], astro: [[[-130, 214], [-96, 214]]], museo: [[[-130, 150], [-200, 76], [-224, 62]]], hangaari: [[[-130, 268], [36, 268]]], valvomo: [[[-60, 96], [50, 112]]], asema: [[[-130, 150], [-196, 20], [-232, -62]]], mat: [[[-60, 96], [20, 150]]], kivi: [[[36, 268], [100, 268], [126, 246]]], kiito: [[[-224, 62], [-268, 50]]], rect: [[[50, 112], [170, 180]]], hu: [[[150, -62], [200, -110]]], tankit: [[[92, -22], [150, -62]]], antenni: [[[-10, -40], [0, -98]]], vesitorni: [[[-160, 150], [-196, 214]]],
     erik: { runko: g => rata(g, [[-8, -22], [92, -22]]), halli: (g, lv) => { if (lv > 1) rata(g, [[-74, 4], [-74, 52]]); }, p_atl: g => rata(g, [[92, -22], [112, -14], [124, 40], [168, 40]]), p_tit: g => rata(g, [[60, -22], [78, -60], [86, -180]]), p_stn: g => { rata(g, [[-226, -28], [-226, -150], [-190, -186], [-150, -186]]); rata(g, [[-218, -28], [-218, -146], [-186, -178], [-150, -178]]); }, tontti: g => rata(g, [[92, -22], [136, -20]]), paja: g => rata(g, [[-8, -22], [10, 10], [-30, 62]]) } };
 }
+// alustat A, B ja C: torni ja raketti vaihtuvat lennon mukaan, alustan runko pysyy. Siirto = [x, y] oman tornin nollakohtaan
+{ const LK = { nov: 'stn', suk: 'stn', uus: 'stn' }, SI = { us: { p_atl: [0, 4], p_tit: [0, 4.5], p_stn: [0, 12] }, su: { p_atl: [12, 9], p_tit: [0, 5], p_stn: [0, 6] } }, YR = { us: { p_atl: [0, 5.2], p_tit: [0, 5.9], p_stn: [0, 23.6] }, su: { p_atl: [12, 10.4], p_tit: [0, 6.6], p_stn: [0, 8] } };
+  for (const m of ['us', 'su']) { const D = OSAT[m], IDS = ['p_atl', 'p_tit', 'p_stn'], TOR = Object.fromEntries(IDS.map(i => [i.slice(2), D[i].lisa.torni.tee])); IDS.forEach((id, i) => { const oma = id.slice(2), lk = t => { const r = t.alu?.[i]?.r; return LK[r] || r || oma; }, ero = (t, A) => { const a = 'p_' + lk(t); return [A[m][id][0] - A[m][a][0], A[m][id][1] - A[m][a][1]]; };
+    D[id].lisa = { torni: { avain: t => t.alu?.[i]?.x ? 'x' : lk(t), tee: (k, t) => { if (t.alu?.[i]?.x) return TOR[oma](k, { tuho: oma }); const c = lk(t), [x, y] = ero(t, SI); if (t.alu[i].r === 'uus' && m === 'us') return k; k.at(x, y, 0, 0, k => TOR[c](k, { tuho: null })); } },
+      rak: { avain: t => t.alu?.[i]?.x ? '' : t.alu?.[i]?.r || '', pop: 1, tee: (k, t) => { const c = 'p_' + lk(t), r = t.alu[i].r, y = YR[m][c][1] + SI[m][id][1] - SI[m][c][1]; k.at(SI[m][id][0], r === 'uus' && m === 'us' ? SI[m][id][1] : y, 0, 0, RAK[m][r]); } } }; }); } }
 // vastaanotinkenttä: ruudukko vinoja verkkopaneeleita, osuus a..b
 function rectenna(k, a, b) { let n = 0; const P = []; for (let z = -36; z <= 36; z += 6) for (let x = -48; x <= 48; x += 6) if ((x / 50) ** 2 + (z / 38) ** 2 < 1) P.push([x, z]); P.sort((p, q) => Math.atan2(p[0], p[1]) - Math.atan2(q[0], q[1])); P.slice(P.length * a | 0, P.length * b | 0).forEach(([x, z]) => { k.box(x, 0, z, .3, 2.6, .3, V.har).palkki([x, 1.4, z + 2], [x, 3.6, z - 2], 5.4, 0x6f7480, .22); }); if (b >= 1) k.box(0, 0, 0, 6, 4, 5, V.val).box(0, 4, 0, 6.4, .4, 5.4, V.har); }
 // museon piha: näyttelyesine jokaisesta saavutuksesta
@@ -334,7 +347,7 @@ function maalaa() {
   for (const id in D) { const q = D[id]; if (!q.p || !q.maa) continue; const l = lv(id); if (!l && !tyot[id]) continue; g.save(); g.translate(q.p[0], q.p[1]); g.rotate(-q.p[2]); if (l) q.maa(g, l); else { g.fillStyle = us ? '#c9b98c' : '#bfa56f'; g.beginPath(); g.arc(0, 0, Math.min(q.r || q.sade, 30), 0, 7); g.fill(); } g.restore(); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = g.createPattern(kohina(), 'repeat'); g.fillRect(0, 0, W, W); g.globalCompositeOperation = 'source-over';
   g0.setTransform(1, 0, 0, 1, 0, 0); g0.save(); g0.shadowColor = 'rgba(40,33,22,.55)'; g0.shadowBlur = W / 300; g0.globalAlpha = .95; g0.drawImage(lcv, 0, 0); g0.restore(); g0.setTransform(s, 0, 0, s, W / 2, W / 2); { const g = g0;
-  if (tila.tuho) { const q = D['p_' + tila.tuho]; if (q) { const gr = g.createRadialGradient(q.p[0], q.p[1], 4, q.p[0], q.p[1], q.r * .95); gr.addColorStop(0, '#120f0cdd'); gr.addColorStop(.6, '#1a1612aa'); gr.addColorStop(1, '#1a161200'); g.fillStyle = gr; g.beginPath(); g.arc(q.p[0], q.p[1], q.r, 0, 7); g.fill(); } } }
+  if (tuhoId()) { const q = D['p_' + tuhoId()]; if (q) { const gr = g.createRadialGradient(q.p[0], q.p[1], 4, q.p[0], q.p[1], q.r * .95); gr.addColorStop(0, '#120f0cdd'); gr.addColorStop(.6, '#1a1612aa'); gr.addColorStop(1, '#1a161200'); g.fillStyle = gr; g.beginPath(); g.arc(q.p[0], q.p[1], q.r, 0, 7); g.fill(); } } }
   // reunat häipyvät laajaan maastoon
   g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalCompositeOperation = 'destination-in'; for (const [a, b] of [[W, 0], [0, W]]) { const q = g0.createLinearGradient(0, 0, a, b); q.addColorStop(0, '#0000'); q.addColorStop(.09, '#000'); q.addColorStop(.91, '#000'); q.addColorStop(1, '#0000'); g0.fillStyle = q; g0.fillRect(0, 0, W, W); } g0.globalCompositeOperation = 'source-over';
   { const g = lcv2.getContext('2d'), L = laajak[maa], s2 = 2048 / 2720; g.setTransform(1, 0, 0, 1, 0, 0); if (L && L.complete && L.naturalWidth) g.drawImage(L, 0, 0, 2048, 2048); else { g.fillStyle = us ? '#66743c' : '#a99468'; g.fillRect(0, 0, 2048, 2048); if (us) { g.fillStyle = '#0f527c'; g.fillRect(1205, 0, 843, 2048); } } g.setTransform(s2, 0, 0, s2, 1024, 1024); const tie2 = (P, w, c) => { g.strokeStyle = c; g.lineWidth = Math.max(1.4, w); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }; for (const P of Tt.runko) for (const p of [P[0], P[P.length - 1]]) if (Math.abs(p[1]) === R) tiev(tie2, [[p[0], p[1] - Math.sign(p[1]) * 70], [p[0], Math.sign(p[1]) * 1360]], 1); otex.needsUpdate = true; }
@@ -427,16 +440,16 @@ function sovita(uusi) {
     // lisät: tilasta suoraan riippuvat (raketti alustalla, tuhottu torni, näyttely, autot, kivet)
     if (id === 'kivi') hautanimet(g); if (q.lisa && lv > 0) { const L = lisat[id] ??= {}; for (const n in q.lisa) { const d = q.lisa[n], av = String(d.avain(tila)), o = L[n]; if (o && o.av === av) continue; if (o?.me) { g.remove(o.me); o.me.geometry.dispose(); } let me = null; if (av && av !== '0') { const k = Kasa(); d.tee(k, tila); if (k.n) { me = k.mesh(); g.add(me); if (!hidas() && (o ? o.av !== av && (d.pop || !o.me) : !uusi || (ennen && (ennen[id] || 0) < lv))) d.pop ? ponnahda(me) : nouse(me, viive); } } L[n] = { av, me }; muut = true; } }
   }
-  const s0 = JSON.stringify([naky, tyot, tila.tuho]); naky = tul; tyot = ty; nahty[m] = { ...tul };
+  const s0 = JSON.stringify([naky, tyot, tuhoId()]); naky = tul; tyot = ty; nahty[m] = { ...tul };
   if (asteU || !tayteR) { tayta(!uusi); muut = true; } if (!kohde && (uusi || a0 !== aste)) yleis(uusi);
-  if (asteU || s0 !== JSON.stringify([naky, tyot, tila.tuho])) { maalaa(); kasvita(); } varjo();
+  if (asteU || s0 !== JSON.stringify([naky, tyot, tuhoId()])) { maalaa(); kasvita(); } varjo();
   // savu tuhotulta alustalta
-  savut.forEach(s => maailma.remove(s)); savut = []; if (tila.tuho && ositus['p_' + tila.tuho]) { const p = D['p_' + tila.tuho].p, mm = new T.MeshBasicMaterial({ color: 0x2a2623, transparent: true, opacity: .5, depthWrite: false }); for (let i = 0; i < 6; i++) { const s = new T.Mesh(new T.SphereGeometry(1, 8, 6), mm.clone()); s.userData = { x: p[0] + (i % 3 - 1) * 5, z: p[1] - 10 + (i % 2) * 6, f: i / 6 }; savut.push(s); maailma.add(s); } savu(0); }
+  savut.forEach(s => maailma.remove(s)); savut = []; if (tuhoId() && ositus['p_' + tuhoId()]) { const p = D['p_' + tuhoId()].p, mm = new T.MeshBasicMaterial({ color: 0x2a2623, transparent: true, opacity: .5, depthWrite: false }); for (let i = 0; i < 6; i++) { const s = new T.Mesh(new T.SphereGeometry(1, 8, 6), mm.clone()); s.userData = { x: p[0] + (i % 3 - 1) * 5, z: p[1] - 10 + (i % 2) * 6, f: i / 6 }; savut.push(s); maailma.add(s); } savu(0); }
   // taivas
   const lvk = tila.osat.kuu?.lv || 0, lvr = tila.osat.rengas?.lv || 0; kuuvalo.visible = lvk > 1; kuulippu.visible = !!tila.kuussa && lvk < 2; rengas.visible = lvr > 0; if (rengas.userData.lv !== lvr) { rengas.userData.lv = lvr; rengas.geometry.dispose(); rengas.geometry = new T.TorusGeometry(1, .12, 10, 64, lvr > 1 ? 2 * PI : 2.3); rengas.children.forEach((c, i) => c.visible = lvr > 1 || i === 0); }
   merkit(); dirty = true; return muut;
 }
-const varjo = () => { if (rnd) rnd.shadowMap.needsUpdate = true; dirty = true; };
+const tuhoId = () => ['atl', 'tit', 'stn'].find((k, i) => tila.alu?.[i]?.x) || null, varjo = () => { if (rnd) rnd.shadowMap.needsUpdate = true; dirty = true; };
 // laaja maasto, meri, usva ja taivas maan mukaan
 function maisema(m) {
   const us = m === 'us', B = 1360, X = us ? [-7 * B, B, 7 * B] : [-7 * B, 0, 7 * B], g = new T.PlaneGeometry(2, 14 * B, 2, 1), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = X[i % 3]; p.setX(i, x); u.setXY(i, us && x >= B ? .9995 : (x + B) / (2 * B), (p.getY(i) + B) / (2 * B)); } laaja.geometry.dispose(); laaja.geometry = g; g.computeBoundingSphere();

@@ -2,10 +2,8 @@
 # Kuvat: /tmp/kes_*.png
 from ht import *
 import random
+from pelaa import *
 random.seed(7)
-OSTA='''()=>{const q=s=>[...document.querySelectorAll(s)],c=P();document.querySelector('[data-pad]:not(:disabled)')?.click();for(const k of['tan','hu','r5','r4','r3','r2','r1','atl','exp','mer','ran','tit','gem','pu1','dm','sur','apo','stn','lm','pu2']){const b=document.querySelector(`[data-buy=${k}]:not(:disabled)`);if(b&&c.cash>PR[k][2]+8){b.click();break}}
- if(P().as.length<4)document.querySelector('[data-hire]:not(:disabled)')?.click();for(const k in P().h){const a=q(`[data-t=${k}]:not(:disabled)`);a[a.length-1]?.click()}for(let i=0;i<P().as.length;i++)document.querySelector(`[data-tr="${i}"]:not(:disabled)`)?.click()}'''
-PARAS="(()=>{const c=MI.filter(m=>!why(P(),m)).map(m=>{const o=P().sel;P().sel=m.crew?best(P(),m.crew):[];const r=[m.id,tot(P(),m)*(5+gain(m))];P().sel=o;return r}).sort((a,b)=>b[1]-a[1]);return c[0]&&c[0][1]>3?c[0][0]:null})()"
 def peli(g,E,kuvat):
     g.click('#uusi');n=0;V=set();ov=0;pien=[]
     while n<2500:
@@ -23,19 +21,14 @@ def peli(g,E,kuvat):
             if kuvat and t in(0,6,14,22,30,44,58) and t not in V:
                 V.add(t);g.wait_for_timeout(700);g.screenshot(path=f'/tmp/kes_{t:02d}.png')
                 pien+=g.evaluate("[...document.querySelectorAll('#kes3 .kn')].filter(b=>b.style.display!=='none').map(b=>b.getBoundingClientRect()).filter(r=>r.right>document.querySelector('#ks').getBoundingClientRect().right+1).map(r=>[r.left,r.right])")
-            for k in('halli','paja','asema','astro','alustat'):
+            for k in('halli','paja','asema','astro'):
                 if not g.query_selector(f'.kp [data-kb={k}]'): continue
                 g.click(f'.kp [data-kb={k}]');assert g.evaluate("document.activeElement.id")=='kpois','kohdistus';g.evaluate(OSTA);g.click('#kpois')
             if g.query_selector('#noppa'): g.click('#noppa')
-            i=g.evaluate(PARAS)
-            if i:
-                g.click('.kp [data-kb=alustat]');g.click(f'[data-m={i}]')
-                if kuvat and 'l' not in V and t>8: V.add('l');g.wait_for_timeout(900);g.screenshot(path='/tmp/kes_lento.png')
-                g.click('#laukaise')
-            else: g.click('#ohi')
-        elif ph=='laukaisugo': g.wait_for_function("S.ph!=='laukaisu'||S.L.st!=='go'",timeout=60000)
-        elif ph=='laukaisuvika': g.click('#kor' if random.random()<.5 and g.query_selector('#kor') else '#pel')
-        elif ph=='laukaisuend': g.click('#ohi')
+            g.click('.kp [data-kb=alustat]');g.evaluate(OSTA);varaa(g)
+            if kuvat and 'l' not in V and t>8: V.add('l');g.wait_for_timeout(900);g.screenshot(path='/tmp/kes_lento.png')
+            g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
+        elif ph.startswith('laukaisu'): laukaisu(g,ph)
         elif ph=='vaihto': g.click('#valmis')
         if g.evaluate("S&&P().cash<0"): E.append('miinus')
     return ph,n,ov,pien,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length,Object.keys(S.p[0].ks||{}).length]")
@@ -52,8 +45,8 @@ with sync_playwright() as p:
     g=page(b,1600,900);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
     print('peli 1600',peli(g,g.E,True),g.E[:5])
     # 2. tallennus ja lataus, vaihto listaan ja takaisin
-    g.goto('http://localhost:8123/index.html');g.click('#uusi');g.click('#tvohi');g.click('.kp [data-kb=halli]');g.click('[data-buy=atl]');g.click('#kpois');g.click('.kp [data-kb=alustat]');g.click('[data-pad=atl]');assert g.evaluate("Keskus._s.tyot.p_atl")==1,'työmaa';g.click('#kpois');g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_atl,Keskus._s.tyot.p_atl,S.p[0].ks.p_atl]"))
-    g.reload();g.click('#jatka');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.naky.p_atl")==1
+    g.goto('http://localhost:8123/index.html');g.click('#uusi');g.click('#tvohi');g.evaluate("P().cash=80;draw()");g.click('.kp [data-kb=alustat]');g.click('[data-osta="1"]');assert g.evaluate("Keskus._s.tyot.p_tit")==1,'työmaa';g.click('#kpois');g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_tit,Keskus._s.tyot.p_tit]"))
+    g.reload();g.click('#jatka');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.naky.p_tit")==1
     g.evaluate("document.querySelector('#nklis').click()");assert g.query_selector('#a1') and not g.query_selector('#ks');g.click('#nkkes');assert g.query_selector('#ks');print('lista ja takaisin ok')
     # napautus mallissa avaa rakennuksen
     g.wait_for_timeout(600);g.evaluate("document.querySelector('#kes3 .kn[data-kn=johto]').click()");assert g.evaluate("document.querySelector('.kp h2').textContent")=='Johto';g.click('#kpois')
@@ -75,7 +68,7 @@ with sync_playwright() as p:
     q=g.evaluate('''()=>{let n=0,v=0;const S0=S;for(let i=0;i<40;i++){newGame({kaveri:true});let j=0;while(S.ph!=='loppu'&&j++<200){ai();endTurn()}for(const c of[0,1])for(const h of haudat(c)){n++;if(h.n.length!==MM[h.m].crew||h.n.some(x=>!x))v++}}S=S0;return[n,v]}''');print('kuolemat, puutteet',q);assert q[0]>5 and q[1]==0,q
     g.click('[data-kt="kaikki:2"]');g.wait_for_timeout(1500);assert g.evaluate("!!Keskus._s.ositus.kivi?.children.some(c=>c.userData.nimet)&&!!document.querySelector('.kn[data-kn=kivi]')"),'hautausmaa puuttuu'
     g.click('[data-kt="kaikki:0"]')
-    print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa1')") is not None
+    print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa2')") is not None
     # 4. 1280x720, kaksinpeli
     g=page(b,1280,720);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
     print('peli 1280 kaksin',peli(g,g.E,False),g.E[:5]);g.screenshot(path='/tmp/kes_lev.png')
