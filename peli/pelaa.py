@@ -10,7 +10,10 @@ def varaa(g):
         if not g.query_selector(f'[data-va="{i}"]'): continue
         klik(g,f'[data-va="{i}"]');m=g.evaluate(VALITSE)
         klik(g,f'.ms [data-m="{m}"]' if m else f'[data-va="{i}"]')
+    g.evaluate('''()=>{const L=[...document.querySelectorAll('[data-rah^="n:"]')];if(L.length&&P().cash>60){document.querySelector('[data-ostar]:not(:disabled)')?.click();const N=[...document.querySelectorAll('[data-rah^="n:"]')];N[N.length-1].click()}}''')
 def laukaisu(g,ph):
     if ph=='laukaisugo': g.wait_for_function("S.ph!=='laukaisu'||S.L.st!=='go'",timeout=90000)
     elif ph=='laukaisuvika': g.click('#kor' if random.random()<.5 and g.query_selector('#kor') else '#pel')
     elif ph in('laukaisuend','laukaisumatka'): g.click('#jono')
+def rahti(g):
+    g.evaluate("document.querySelector('#sarn')?.click()");g.click('#jono')

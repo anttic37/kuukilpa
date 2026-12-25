@@ -29,6 +29,7 @@ def peli(g,E,kuvat):
             if kuvat and 'l' not in V and t>8: V.add('l');g.wait_for_timeout(900);g.screenshot(path='/tmp/kes_lento.png')
             g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
+        elif ph.startswith('sarja'): rahti(g)
         elif ph=='vaihto': g.click('#valmis')
         if g.evaluate("S&&P().cash<0"): E.append('miinus')
     return ph,n,ov,pien,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length,Object.keys(S.p[0].ks||{}).length]")

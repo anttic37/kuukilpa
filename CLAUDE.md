@@ -30,6 +30,9 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Lennon vaiheessa `R` on lennon raketti ja `A` alus. `valinta(p,m)` etsii parhaan yhdistelmän: raketin luokka `RL`, aluksen vaatima luokka `AP`. Uusi laite: rivi `PR`:ään, edeltäjät `EH`, tekniikan siirtyminen `SI`, kuva `HG`/`PKI` (`m/pikku.webp`), otos katso.js:n `HGM`/`RKM`, paikka puussa (`X`, funktio `puuS`).
 - Reitit Kuuhun (`rt`): `lor` kuumoduuli, `suo` jättiraketti, `tan` tankkaus, `kak` kaksi laukaisua. Kuun jälkeen lisäksi Venus, Mars ja Saturnus.
 - Pitkät lennot: kestoportaat `DU` (viikko – 6 vuotta), väliin jätetty porras −5 %. Vaiheen neljäs luku on odotus vuoroina: lento jää matkalle (`p.fly`) ja jatkuu kauden alussa.
+- Alku: pelaajalla on valmiina pikkuraketti `red` ja ensimmäinen lento varattuna. Sillä lentävät mittauslento, eläin, satelliitti ja hyppy avaruuden rajalle.
+- Luotaimet (`lu`, tavoitteet `LU`): Kuun kulkija ja näyte, kaikki planeetat, tähtiluotain `tah` (15 vuotta, sitten `TAH` mainetta joka kausi). Luotain edeltä helpottaa ihmisten kaukolentoa (`ed`). Välietapin maine tulee heti (`end:'via'`).
+- Rahtilennot: rakennelmat `RX` ja kaukoalukset `PL` kootaan osista (`KMO`, siirtokunta 40). Sarja varataan kaudeksi eteenpäin (`p.sarF` → `p.sar`), lähtee funktiossa `sarja(p)` rahtialustoilta (`p.rp`, enintään 7, rikki `p.rr`) ja vapailta alustoilta A–C. `KER` = lentoja alustaa kohti kaudessa. 3D: `Keskus.sarja(i,ok,raketti)`, testitilan nappi "Laukaise 24 rahtilentoa".
 - Astronautit: kuusi hakijaa kaudessa, 5 M kukin, kaksi lukua (`o` ohjaus, `k` kunto). Kasvot `m/kasvot_{us,su}.webp`, järjestys sama kuin `NM`. Pidetään yksinkertaisena.
 - Muiden kuin alkuperäisen pelin laitteiden hinnat ja varmuudet ovat arvioita.
 
@@ -39,6 +42,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Viisi kehitysvaihetta (`keskus_rak.js`): hökkelikylä, tukikohta, kuuohjelma, sukkula-aika, tulevaisuus. Vaiheen päättää `kAste(p)` (index.html, tila `osat.aste`), ja se vaihtaa tiet, tonttien täytteen (`TAY`), liikenteen ja maamerkit (`MERKIT`). Päärakennuksista (`RA`) on viisi versiota, jotka korvaavat toisensa. Kasaajan pinnat: `ma(0)` maali, `ma(1)` lasi, `ma(2)` valo. Vaihe 5 on arvio. Testitilassa jokaiselle vaiheelle on oma nappi.
 - Hautausmaa (`hautausmaa()`, osa `kivi`): tulee ensimmäisestä kuolemasta, jokaiselle oma nimikivi. Tiedot `p.hau=[{t,m,n}]`, luku `haudat(c)`. Testitila: "Onnettomuuden jälkeen".
 - Realismi: pintojen kuluma ja saumat tulevat `MAT`-materiaalin varjostimesta, kasvit valokuvista `m/puut_{us,su}.webp` (taulukko `PUUT`), teiden lika `kohina()`.
+- Planeettojen kuvat lentokohtauksissa: `v/{merkurius,venus,mars,jupiter,saturnus,uranus,neptunus}.jpg`, taulukko `PLAN` katso.js:ssä; luotainten otokset `LUOT`.
 - Laaja maasto `m/laaja_{us,su}.jpg` (2,7 km, keskellä sama ranta tai joki kuin lähimaastossa) ja taivas `m/taivas_{us,su}.jpg` (horisontti kuvan alareunassa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
