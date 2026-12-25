@@ -66,6 +66,11 @@ with sync_playwright() as p:
             if i in(8,24,N-1): g.wait_for_timeout(1500);g.screenshot(path=f'/tmp/kes_t{c}_{i:02d}.png')
         for k in(1,2): g.click(f'[data-kt="kaikki:{k}"]');g.wait_for_timeout(1500);g.screenshot(path=f'/tmp/kes_t{c}_k{k}.png')
         g.click('[data-kt="kaikki:0"]')
+    # viisi kehitysvaihetta: rakennus vaihtuu, täyte ja liikenne tulevat mukaan
+    for v in range(1,6):
+        g.click(f'[data-kt="v:{v}"]');g.wait_for_timeout(1500);q=g.evaluate("[Keskus._s.naky.johto,Keskus._s.naky.halli,Keskus._s.ositus.johto.children.filter(c=>c.userData.taso).length,Keskus._s.maailma.children.some(c=>c.userData.koriste&&c.children.length>1)]");assert q==[v,v,1,True],q
+        g.screenshot(path=f'/tmp/kes_v{v}.png')
+    g.click('[data-kt="v:0"]')
     print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa1')") is not None
     # 4. 1280x720, kaksinpeli
     g=page(b,1280,720);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')

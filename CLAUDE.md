@@ -26,9 +26,11 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - API-avaimia ei koskaan koodiin, repoon tai chattiin.
 
 ## Avaruuskeskus (päänäkymä)
-- `keskus.js`: pyöreä 3D-pienoismalli kummallekin maalle (`Keskus.liita(el,tila,opt)`, osat taulukossa `OSAT.us/su`). Tilan tekee `kTila(c)` (index.html): rakennusten tasot, alustat, työmaat, tuhoutunut alusta, muistokivet, Kuun jälkeiset osat.
+- `keskus.js`: 3D-maisema kummallekin maalle, horisonttiin asti (`Keskus.liita(el,tila,opt)`, osat taulukossa `OSAT.us/su`). Tilan tekee `kTila(c)` (index.html): rakennusten tasot, alustat, työmaat, tuhoutunut alusta, muistokivet, Kuun jälkeiset osat.
 - Uusi rakennus on vuoron työmaana ja nousee seuraavan vuoron alussa (`p.ks`). Rakennus avaa oman osansa vuoronäkymästä oikeaan laitaan. Lista jää vaihtoehdoksi (aloitussivun valinta; `ui2.py` ja `tvt.py` käyttävät listaa).
+- Viisi kehitysvaihetta (`keskus_rak.js`): hökkelikylä, tukikohta, kuuohjelma, sukkula-aika, tulevaisuus. Vaiheen päättää `kAste(p)` (index.html, tila `osat.aste`), ja se vaihtaa tiet, tonttien täytteen (`TAY`), liikenteen ja maamerkit (`MERKIT`). Päärakennuksista (`RA`) on viisi versiota, jotka korvaavat toisensa. Kasaajan pinnat: `ma(0)` maali, `ma(1)` lasi, `ma(2)` valo. Vaihe 5 on arvio. Testitilassa jokaiselle vaiheelle on oma nappi.
 - Realismi: pintojen kuluma ja saumat tulevat `MAT`-materiaalin varjostimesta, kasvit valokuvista `m/puut_{us,su}.webp` (taulukko `PUUT`), teiden lika `kohina()`.
+- Laaja maasto `m/laaja_{us,su}.jpg` (2,7 km, keskellä sama ranta tai joki kuin lähimaastossa) ja taivas `m/taivas_{us,su}.jpg` (horisontti kuvan alareunassa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
 - Laukaisualustat ostetaan (`AL`, `pad(p,k)`, tila `p.al[raketti]={lv,t,ed}`): joka raketille oma, rakentaminen vie vuoron. Vaiheet: 1 alusta, 2 huoltotorni (laukaisu +3 %), 3 suojaus (räjähdys ei tuhoa alustaa). Tuhoutuneen alustan korjaus tulee saman raketin seuraavan lennon hintaan. Hinnat ovat arvioita; muutoksen jälkeen aja `node sim2.js false`.
