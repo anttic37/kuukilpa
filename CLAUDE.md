@@ -43,6 +43,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Hautausmaa (`hautausmaa()`, osa `kivi`): tulee ensimmäisestä kuolemasta, jokaiselle oma nimikivi. Tiedot `p.hau=[{t,m,n}]`, luku `haudat(c)`. Testitila: "Onnettomuuden jälkeen".
 - Realismi: pintojen kuluma ja saumat tulevat `MAT`-materiaalin varjostimesta, kasvit valokuvista `m/puut_{us,su}.webp` (taulukko `PUUT`), teiden lika `kohina()`.
 - Planeettojen kuvat lentokohtauksissa: `v/{merkurius,venus,mars,jupiter,saturnus,uranus,neptunus}.jpg`, taulukko `PLAN` katso.js:ssä; luotainten otokset `LUOT`.
+- Keskuksen raketit ja sukkulat ovat hangaarin malleja kevennettyinä: `m/rak_{us,su}.bin`, tekee `python3 tee_lod.py [us|su]`. Aja se, kun raketin malli muuttuu. Omia keksittyjä raketteja ei piirretä.
 - Laaja maasto `m/laaja_{us,su}.jpg` (2,7 km, keskellä sama ranta tai joki kuin lähimaastossa) ja taivas `m/taivas_{us,su}.jpg` (horisontti kuvan alareunassa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
