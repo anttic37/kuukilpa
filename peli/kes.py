@@ -71,6 +71,10 @@ with sync_playwright() as p:
         g.click(f'[data-kt="v:{v}"]');g.wait_for_timeout(1500);q=g.evaluate("[Keskus._s.naky.johto,Keskus._s.naky.halli,Keskus._s.ositus.johto.children.filter(c=>c.userData.taso).length,Keskus._s.maailma.children.some(c=>c.userData.koriste&&c.children.length>1)]");assert q==[v,v,1,True],q
         g.screenshot(path=f'/tmp/kes_v{v}.png')
     g.click('[data-kt="v:0"]')
+    # hautausmaa: tietokoneiden peleissä jokainen kuolema tallentuu nimineen, ja jokaiselle on kivi
+    q=g.evaluate('''()=>{let n=0,v=0;const S0=S;for(let i=0;i<40;i++){newGame({kaveri:true});let j=0;while(S.ph!=='loppu'&&j++<200){ai();endTurn()}for(const c of[0,1])for(const h of haudat(c)){n++;if(h.n.length!==MM[h.m].crew||h.n.some(x=>!x))v++}}S=S0;return[n,v]}''');print('kuolemat, puutteet',q);assert q[0]>5 and q[1]==0,q
+    g.click('[data-kt="kaikki:2"]');g.wait_for_timeout(1500);assert g.evaluate("!!Keskus._s.ositus.kivi?.children.some(c=>c.userData.nimet)&&!!document.querySelector('.kn[data-kn=kivi]')"),'hautausmaa puuttuu'
+    g.click('[data-kt="kaikki:0"]')
     print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa1')") is not None
     # 4. 1280x720, kaksinpeli
     g=page(b,1280,720);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
