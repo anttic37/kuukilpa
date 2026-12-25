@@ -19,7 +19,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
-- Lentojen ja valvomon kuva tulee aina pelin 3D-kohtauksista suorana, ei valmiista kuvista. Kuvatiedostoja saavat olla studio, tunnukset, grafiikan taustat, televisio ja maasto.
+- Lentojen ja valvomon kuva tulee aina pelin 3D-kohtauksista suorana, ei valmiista kuvista. Kuvassa on lento itse: ei toimittajia eikä katsojia. Kohtausten pitää näyttää oikeilta: valolla on suunta ja varjot, maasto kumpuilee, tähdet ja Maa ovat oikeat (`TAHDET`, `v/earth.jpg`). Kuvatiedostoja saavat olla studio, tunnukset, grafiikan taustat, televisio ja maasto.
 - Mallit vastaavat oikeita laitteita ja suunnitelmia. Omat arviot merkitään sanalla "arvio".
 - Ei kopioida alkuperäisen pelin grafiikkaa. Miehistön kuolema näytetään hillitysti (lippu puolitangossa).
 - PC-peli: suunnittele ja testaa PC-resoluutioille (1280x720 ja 1920x1080). Puhelinasettelua ei hiota. Lisenssit: `peli/LISENSSIT.txt`.
