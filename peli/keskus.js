@@ -123,7 +123,7 @@ const OSAT = { us: {}, su: {} };
     k => { talo(k, 12, 6, 34, 15, 26, V.val, { ikk: 0, ovi: [0, 5, 3.4] }); k.box(12, 6, 19.2, 30, 1.2, .4, V.ikk); k.cyl(24, 15.7, 0, .15, .1, 12, V.har, 5); },
     k => { talo(k, 10, -22, 50, 19, 18, V.val, { dy: 4.5 }); k.box(10, 19.7, -22, 44, 4, 8, V.har); }],
     maa(g, lv) { ymp(g, -16, 10, 16, BET); if (lv > 1) { kentta(g, 12, 26, 40, 12, ASF); ruudut(g, 12, 26, 36, 9, 10); } } };
-  U.antenni = { p: [84, -112, 0], r: 22, lv: [k => lautanen(k, 0, 0, 13, 18, .6)], maa(g) { ymp(g, 0, 0, 12, BET); } };
+  U.antenni = { p: [84, -112, 0], r: 40, lv: [k => lautanen(k, 0, 0, 13, 18, .6)], maa(g) { ymp(g, 0, 0, 12, BET); } };
   U.museo = { p: [-80, 190, 0], r: 46, n: [-30, -26], lv: [
     k => { k.cyl(0, 0, 0, 13, 13, 6, 0x9fc0cc, 24).cyl(0, 6, 0, 15.5, 15.5, .9, V.val, 24).cyl(0, 6.9, 0, 6, 5, 1.6, V.val, 16); for (let i = 0; i < 12; i++) k.box(cos(i * PI / 6) * 13, 0, sin(i * PI / 6) * 13, .6, 6, .6, V.val, -i * PI / 6); lippu(k, 22, 22, 16, 'us'); }],
     maa(g) { ymp(g, 0, 0, 19, BET); g.fillStyle = BET; g.beginPath(); g.ellipse(10, -4, 44, 30, 0, -.9, 1.5); g.lineTo(0, 0); g.fill(); },
@@ -206,7 +206,7 @@ const OSAT = { us: {}, su: {} };
     k => { talo(k, 14, 4, 30, 9, 16, PAN, { ovi: [0, 4, 3] }); k.ristikko(26, 9.7, 0, 1.6, 1.6, 22, V.pun, 8, .16); for (let i = 0; i < 3; i++) k.palkki([23, 22 + i * 3.4, 0], [29, 22 + i * 3.4, 0], .14, V.har); },
     k => { talo(k, 12, -20, 44, 15, 14, KEL, { dy: 3.4 }); }],
     maa(g, lv) { ymp(g, -14, 8, 17, '#b9a877'); if (lv > 1) kentta(g, 14, 16, 36, 8, SBET); } };
-  S.antenni = { p: [2, -112, 0], r: 22, lv: [k => lautanen(k, 0, 0, 13, 18, 2.4)], maa(g) { ymp(g, 0, 0, 12, SBET); } };
+  S.antenni = { p: [2, -112, 0], r: 40, lv: [k => lautanen(k, 0, 0, 13, 18, 2.4)], maa(g) { ymp(g, 0, 0, 12, SBET); } };
   S.museo = { p: [-236, 44, 0], r: 46, n: [26, 28], lv: [
     k => { k.box(0, 0, 0, 26, 7, 14, KEL).harja(0, 7, 0, 16, 4.4, 28, V.vih, PI / 2); for (let i = -2; i < 3; i++) k.cyl(i * 3, 0, 8, .45, .45, 6.4, V.val, 8); k.box(0, 6.4, 8, 15, 1, 2, V.val); lippu(k, -18, 18, 15, 'su'); }],
     maa(g) { kentta(g, 8, 16, 56, 26, SBET); ruudut(g, 8, 16, 56, 26, 8); },
@@ -346,6 +346,7 @@ function maalaa() {
 function kasvita() {
   if (kasvit) { kasvit.geometry.dispose(); maailma.remove(kasvit); } const k = Kasa(), D = OSAT[maa], us = maa === 'us', est = [], seg = [];
   for (const id in D) { const q = D[id]; if (q.p && ((naky[id] || 0) > 0 || tyot[id])) { if (q.r) est.push([q.p[0], q.p[1], q.r]); else for (let z = -140; z <= 140; z += 28) est.push([q.p[0], q.p[1] + z, q.sade]); } }
+  for (const id of tila.tontit || []) if (!naky[id] && !tyot[id] && D[id]?.p) est.push([D[id].p[0], D[id].p[1], 22]);
   for (const id in D.tiet) if (id !== 'erik' && (id === 'runko' || (naky[id] || 0) > 0 || tyot[id])) for (const P of D.tiet[id]) for (let i = 1; i < P.length; i++) seg.push([P[i - 1], P[i]]);
   if (us && naky.p_stn) seg.push([[-45, -203], [30, -203]], [[30, -203], [118, -216]]); if (!us) { seg.push([[-8, -22], [92, -22]]); if (naky.p_atl) seg.push([[92, -22], [124, 40]], [[124, 40], [168, 40]]); if (naky.p_tit) seg.push([[60, -22], [86, -180]]); if (naky.p_stn) seg.push([[-222, -28], [-222, -150]], [[-222, -150], [-150, -182]]); }
   const dseg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
@@ -409,7 +410,7 @@ function koko() { if (!rnd || !el.isConnected) return; const w = el.clientWidth,
 const etais = () => { const v = Math.tan(cam.fov * PI / 360); return (Math.max(R * .98 / (v * cam.aspect), R * .62 / v) + 110) * [1, .72, .8, .9, .95, 1][aste]; };
 function yleis(heti) { const D = etais(), suunta = new T.Vector3(maa === 'su' ? .6 : -.6, cam.aspect < .8 ? 1.2 : cam.aspect < 1.1 ? .7 : .275, 1).normalize(), c = maa === 'su' ? new T.Vector3(-14, [0, 72, 80, 94, 98, 100][aste], 20) : new T.Vector3(-18, [0, 72, 80, 98, 102, 104][aste], [0, 40, 34, 20, 14, 8][aste]); ctl.minDistance = 90; ctl.maxDistance = D * 1.25; lenna(c, c.clone().addScaledVector(suunta, D), heti); }
 function lenna(t, p, heti) { if (heti || hidas()) { ctl.target.copy(t); cam.position.copy(p); ctl.update(); lento = null; dirty = true; return; } lento = { t0: performance.now(), a: [ctl.target.clone(), cam.position.clone()], b: [t, p] }; }
-function kohdista(heti) { if (!rnd || !maailma) return; el.classList.toggle('yksi', !!kohde); if (kohde === 'rahti') { const us = maa === 'us', P = lahtoP(), yk = P.some(p => p[1] < -320); ctl.minDistance = 60; return yk ? lenna(us ? new T.Vector3(128, 62, -590) : new T.Vector3(180, 60, -350), us ? new T.Vector3(372, 112, -205) : new T.Vector3(40, 120, 90), heti) : yleis(heti); } const g = kohde && (ositus[kohde] || ositus[{ alustat: ['p_stn', 'p_tit', 'p_atl', 'tontti'].find(i => ositus[i]?.visible !== false && (naky[i] || tyot[i])) }[kohde]]); if (!g) return yleis(heti); const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), v = Math.tan(cam.fov * PI / 360), r = Math.max(s.x, s.z) * .5 + 16, D = kohde === 'kivi' ? 76 : Math.max(r / (v * Math.min(cam.aspect, 1.3)) * 1.5, (s.y * .8 + 30) / v, 250), d = cam.position.clone().sub(ctl.target); d.y = d.length() * .5; d.setLength(1); d.x *= .86; d.z *= .86; d.normalize(); if (kohde === 'kivi') { d.set(maa === 'su' ? .3 : -.3, .42, 1).normalize(); c.z += 2; } c.y = s.y * .42; ctl.minDistance = 40; lenna(c, c.clone().addScaledVector(d, D), heti); }
+function kohdista(heti) { if (!rnd || !maailma) return; el.classList.toggle('yksi', !!kohde); if (kohde === 'rahti') { const us = maa === 'us', P = lahtoP(), yk = P.some(p => p[1] < -320); ctl.minDistance = 60; return yk ? lenna(us ? new T.Vector3(128, 62, -590) : new T.Vector3(180, 60, -350), us ? new T.Vector3(372, 112, -205) : new T.Vector3(40, 120, 90), heti) : yleis(heti); } const g = kohde && (ositus[kohde] || ositus[{ alustat: ['p_stn', 'p_tit', 'p_atl', 'tontti'].find(i => ositus[i]?.visible !== false && (naky[i] || tyot[i])) }[kohde]]); if (!g) return yleis(heti); const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), v = Math.tan(cam.fov * PI / 360), r = Math.max(s.x, s.z) * .5 + 16, D = kohde === 'kivi' ? 76 : Math.max(r / (v * Math.min(cam.aspect, 1.3)) * 1.5, (s.y * .8 + 30) / v, g.userData.ton ? 130 : 250), d = cam.position.clone().sub(ctl.target); d.y = d.length() * .5; d.setLength(1); d.x *= .86; d.z *= .86; d.normalize(); if (kohde === 'kivi') { d.set(maa === 'su' ? .3 : -.3, .42, 1).normalize(); c.z += 2; } c.y = s.y * .42; ctl.minDistance = 40; lenna(c, c.clone().addScaledVector(d, D), heti); }
 
 // rakentaa tai päivittää maailman tilan mukaan
 function sovita(uusi) {
@@ -418,12 +419,14 @@ function sovita(uusi) {
     aurinko.position.set(m === 'su' ? -430 : 430, 430, 300); if (puutex[m] === undefined) { puutex[m] = null; new T.TextureLoader().load(`m/puut_${m}.webp`, t => { t.encoding = T.sRGBEncoding; t.anisotropy = 4; puutex[m] = t; if (maa === m && tila) { kasvita(); varjo(); } }, undefined, () => { puutex[m] = false; }); } }
   const a0 = aste; aste = Math.max(1, Math.min(5, tila.osat.aste?.lv || 1)); const asteU = uusi || a0 !== aste;
   const ennen = uusi ? (nahty[m] || null) : naky, tul = {}, ty = {}; let muut = uusi, viive = 0; const osat = { ...tila.osat }; for (const id of ['majakka', 'vesitorni']) if (D[id]) osat[id] = { lv: 1 }; if (!['p_atl', 'p_tit', 'p_stn'].some(i => osat[i]?.lv || osat[i]?.tyo)) osat.tontti = { lv: 1 }; osat.kivi = { lv: hautaL(tila).length ? 1 : 0 };
-  for (const id in D) { const q = D[id]; if (!q.p) continue; const w = osat[id] || { lv: 0 }, lv = Math.min(w.lv || 0, q.lv.length), on = lv > 0 || w.tyo; let g = ositus[id];
+  for (const id in D) { const q = D[id]; if (!q.p) continue; const w = osat[id] || { lv: 0 }, lv = Math.min(w.lv || 0, q.lv.length), ton = !lv && !w.tyo && !!tila.tontit?.includes(id), on = lv > 0 || w.tyo || ton; let g = ositus[id];
     if (!on) { if (g) { maailma.remove(g); g.traverse(x => x.isMesh && x.geometry.dispose()); delete ositus[id]; delete lisat[id]; muut = true; } continue; }
     if (!g) { g = ositus[id] = new T.Group(); g.position.set(q.p[0], 0, q.p[1]); g.rotation.y = q.p[2]; g.userData = { id, lv: 0 }; maailma.add(g); }
     if (q.korvaa ? g.userData.lv && g.userData.lv !== lv : g.userData.lv > lv) { [...g.children].forEach(c => { if (c.userData.taso) { g.remove(c); c.geometry.dispose(); } }); g.userData.lv = 0; muut = true; }
     const vanha = ennen ? Math.min(ennen[id] || 0, lv) : lv;
     for (let L = q.korvaa ? (g.userData.lv === lv ? lv + 1 : lv) : g.userData.lv + 1; L > 0 && L <= lv; L++) { const k = Kasa(); q.lv[L - 1](k); const me = k.mesh(); me.userData.taso = L; g.add(me); if (L > vanha && !hidas()) { nouse(me, viive); viive += 260; } muut = true; } g.userData.lv = lv; tul[id] = lv;
+    // rakentamaton tontti: paalut, naru ja kyltti
+    if (ton !== !!g.userData.ton) { if (ton) { const k = Kasa(), a = 15, b = 11, Q = [[-a, -b], [a, -b], [a, b], [-a, b]]; Q.forEach(([x, z], i) => { const [u, v] = Q[(i + 1) % 4]; k.cyl(x, 0, z, .2, .2, 2.2, V.pun, 6).palkki([x, 1.8, z], [u, 1.8, v], .12, V.ora); }); k.box(0, 0, 0, 2 * a, .08, 2 * b, m === 'us' ? 0xc2ad7c : 0xbfa268).cyl(-2, 0, b - 1, .14, .14, 3, V.puu, 5).cyl(2, 0, b - 1, .14, .14, 3, V.puu, 5).box(0, 1.6, b - 1, 5.4, 2, .2, V.val); const me = k.mesh(); g.add(me); g.userData.ton = me; } else { g.remove(g.userData.ton); g.userData.ton.geometry.dispose(); g.userData.ton = null; } muut = true; }
     // työmaa: nosturi
     const tm = !!w.tyo || (q.kesken && lv === 1); if (w.tyo) ty[id] = 1; if (tm && !g.userData.nos) { const a = q.n || [q.r * .6, q.r * .5], n = new T.Group(), k = Kasa(), k2 = Kasa(); nosturi(k); puomi(k2); const p = k2.mesh(); p.position.y = 37.6; p.userData.puomi = 1; n.add(k.mesh(), p); if (!lv) { const k3 = Kasa(); for (let i = 0; i < 4; i++) k3.box(cos(i * 1.57) * 7 - a[0] * .5, 0, sin(i * 1.57) * 7 - a[1] * .5, 5, 1.6, 3, i % 2 ? V.bet : V.puu, i); k3.box(-a[0] * .5, 0, -a[1] * .5, 16, .5, 12, V.bet); n.add(k3.mesh()); } n.position.set(a[0], 0, a[1]); n.userData.kulma = id.length; g.add(n); g.userData.nos = n; muut = true; } else if (!tm && g.userData.nos) { const n = g.userData.nos; g.remove(n); n.traverse(x => x.isMesh && x.geometry.dispose()); g.userData.nos = null; muut = true; }
     // lisät: tilasta suoraan riippuvat (raketti alustalla, tuhottu torni, näyttely, autot, kivet)
@@ -431,8 +434,8 @@ function sovita(uusi) {
   }
   const s0 = JSON.stringify([naky, tyot, tuhoId()]); naky = tul; tyot = ty; nahty[m] = { ...tul };
   if (rahti()) muut = true;
-  if (asteU || !tayteR) { tayta(!uusi); muut = true; } if (!kohde && (uusi || a0 !== aste)) yleis(uusi);
-  if (asteU || s0 !== JSON.stringify([naky, tyot, tuhoId()])) { maalaa(); kasvita(); } varjo();
+  const raU = tila.rakn !== raknV; raknV = tila.rakn; if (asteU || !tayteR || raU && aste === 1) { tayta(!uusi); muut = true; } if (!kohde && (uusi || a0 !== aste)) yleis(uusi);
+  if (asteU || raU || s0 !== JSON.stringify([naky, tyot, tuhoId()])) { maalaa(); kasvita(); } varjo();
   // savu tuhotulta alustalta
   savut.forEach(s => maailma.remove(s)); savut = []; if (tuhoId() && ositus['p_' + tuhoId()]) { const p = D['p_' + tuhoId()].p, mm = new T.MeshBasicMaterial({ color: 0x2a2623, transparent: true, opacity: .5, depthWrite: false }); for (let i = 0; i < 6; i++) { const s = new T.Mesh(new T.SphereGeometry(1, 8, 6), mm.clone()); s.userData = { x: p[0] + (i % 3 - 1) * 5, z: p[1] - 10 + (i % 2) * 6, f: i / 6 }; savut.push(s); maailma.add(s); } savu(0); }
   // taivas
@@ -459,7 +462,7 @@ function tonttiL(m) {
   sr(m === 'us' ? 17 : 23); for (const [a, b] of seg) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; for (let d = 14; d < l; d += 17) for (const s of [-1, 1]) { const x = a[0] + (b[0] - a[0]) * d / l + nx * s * 25, z = a[1] + (b[1] - a[1]) * d / l + nz * s * 25; if (ok(x, z, 37)) L.push([x, z, rn(), rn()]); } }
   for (let i = 0; i < 2600 && L.length < 74; i++) { const x = rn() * 2 * (R + 100) - R - 100, z = rn() * 2 * R - R; if (ok(x, z, 42)) L.push([x, z, rn(), rn()]); } return tontit[m] = L;
 }
-const OSUUS = [0, .34, .5, .7, .82, 1], tontilla = i => tonttiL(maa)[i][2] < OSUUS[aste];
+let raknV; const OSUUS = [0, .34, .5, .7, .82, 1], tontilla = i => tonttiL(maa)[i][2] < (aste === 1 && tila?.rakn != null ? .04 + .06 * tila.rakn : OSUUS[aste]);
 // rahtialustat D–J: jono rannalla (USA) tai arolla (Neuvostoliitto). Raketit seisovat alustoilla, kun sarja on lähdössä
 const RAHP = { us: Array.from({ length: 7 }, (_, i) => [152 - i * 5, -350 - i * 88]), su: Array.from({ length: 7 }, (_, i) => [-20 + i * 84, -350 - (i % 2) * 22]) };
 let rahtiR = null, rahAv = '';
