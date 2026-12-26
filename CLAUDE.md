@@ -18,7 +18,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - `node utest.js` uutiset tuhansista peleistä, `node sim2.js 700` pelin tasapaino (W noin 50/50, RY = reitit; `node sim2.js 300 lor,suo` pakottaa reitit)
 - `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi (lista), `python3 kes.py` avaruuskeskus ja laukaisu valvomossa, `kv.py` ja `kx.py` valvomo, `lennot.py 0|1|2` jokainen lento testitilassa. `ui2.py` ja `kes.py` pelaavat `pelaa.py`:n avulla
 
-- Katselun testitila (`kz…`, index.html, `#katselu`): jokainen lento, vaihe ja vika listasta, haku, alus- ja rakettivalinta, liukusäädin, hidastus, sarjatoisto. Lista syntyy tauluista `MI` ja `VIK`, joten uusi lento tai vika tulee siihen itsestään; uusi vikaluokka tarvitsee nimen `KZV`:hen. Testikoukku `window.KZ`. Vaiheiden kestot: `otosKe`.
+- Katselun testitila (`kz…`, index.html, `#katselu`): jokainen lento, vaihe ja vika listasta, haku, alus- ja rakettivalinta, liukusäädin, hidastus, sarjatoisto. Lista syntyy tauluista `MI` ja `VIK`, joten uusi lento tai vika tulee siihen itsestään; uusi vikaluokka tarvitsee nimen `KZV`:hen. "Katso valvomosta" (koko lento) ja "Tämä kohta valvomossa" (valittu vaihe ja vika) avaavat saman lennon valvomoon: `kzValvo(k)` → `testiLento(o)`. Testilento kulkee käsikirjoituksen mukaan eikä heitä noppaa: `L.kas` (`null` = kaikki onnistuu, `{i,t}` = vaihe ja vika) ja `L.lop` (miehistön kohtalo). Europan elämä valitaan listasta (`EUM.el`). Testikoukku `window.KZ`. Vaiheiden kestot: `otosKe`.
 
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
