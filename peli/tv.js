@@ -20,11 +20,11 @@ const tahti=(x,y,r)=>{g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*M
 const kirj=(s,x,y,f,w=800,c='#fff',al='left')=>{g.font=`${w} ${f}px ${F}`;g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)};
 const sovita=(s,x,y,f,mx,c,w=800)=>{g.font=`${w} ${f}px ${F}`;while(f>20&&g.measureText(s).width>mx){f-=1;g.font=`${w} ${f}px ${F}`}kirj(s,x,y,f,w,c)};
 // hetki q otoksesta n: laukaisu etenee 3,5 sekunnissa, muut otokset liukuvat koko osan ajan
-const hetki=(n,t,d)=>n[0]==='x'?(calm()?.33:t/3.2):/^l_/.test(n)?(calm()?.6:t/3.5):calm()?.3:t/d;
+const hetki=(n,t,d)=>n.includes('!')?(calm()?.45:t/Math.min(8,Math.max(5.5,d))):n[0]==='x'?(calm()?.33:t/3.2):/^l_/.test(n)?(calm()?.6:t/3.5):calm()?.3:t/d;
 // 3D-kuva kopioidaan omalle kankaalle. Hitaalla koneella kohtaus piirretään harvemmin (enintään neljännes ajasta), ettei lähetys hidastu; min = pienin väli millisekunteina
 const kopio={};
 function otoskuva(n,q,min=0){const c=otos[n]?.c;if(!c||!window.Katso)return null;const k=kopio[n]??={cv:Object.assign(document.createElement('canvas'),{width:640,height:480}),t:-1e9,ms:0},nyt=performance.now();if(!tauko&&!calm()&&nyt-k.t<Math.max(min,k.ms*4))return k.cv;
- try{k.cv.getContext('2d').drawImage(Katso.kuvaa(c,cl(q),640,480),0,0);k.ms=performance.now()-nyt;k.t=nyt;return k.cv}catch(e){console.error(e);otos[n].c=null;otos[n].virhe=1;return null}}
+ try{const kx=k.cv.getContext('2d');kx.drawImage(Katso.kuvaa(c,cl(q),640,480),0,0);const kk=c.katko?.(cl(q))||0;if(kk>.02&&!calm()){kx.globalAlpha=Math.min(1,kk);kx.drawImage(koh[Math.floor(performance.now()/40)%4],0,0,640,480);kx.globalAlpha=1}k.ms=performance.now()-nyt;k.t=nyt;return k.cv}catch(e){console.error(e);otos[n].c=null;otos[n].virhe=1;return null}}
 function kuva(n,t,d){const m=otoskuva(n,hetki(n,t,d));if(!m){tausta(t);if(!calm()){g.globalAlpha=.5;g.drawImage(koh[Math.floor(performance.now()/50)%4],0,0,W,H);g.globalAlpha=1}return kirj(otos[n]?.virhe?'Kuvayhteys katkesi':'Kuvayhteyttä avataan',W/2,H/2-30,24,600,'#b3cbc8','center')}g.drawImage(m,0,0,W,H)}
 const ERA=()=>o.v<1964?'a':o.v<1971?'b':'c';
 const MK=()=>J[0]?.c?'su':'us';
