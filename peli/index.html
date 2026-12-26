@@ -151,7 +151,7 @@ const suitOf=(p,m)=>PU.filter(k=>p.h[k]).sort((a,b)=>p.h[b].s-PV[b][m.moon?1:0]-
 const P=()=>S.p[S.c],O=()=>S.p[1-S.c],nm=(k,i=S.c)=>PR[k][i],own=(p,k)=>k==='eva'?!!p.h.pu0:!!p.h[k],wh=t=>(t%2?'syksyyn ':'kevääseen ')+(1957+(t>>1)),kausi=t=>(t%2?'syksy ':'kevät ')+(1957+(t>>1)),when=()=>kausi(S.t),price=(p,k)=>p.half?Math.ceil(PR[k][2]/2):PR[k][2];
 const KK=[['tammikuu','helmikuu','maaliskuu','huhtikuu','toukokuu','kesäkuu'],['heinäkuu','elokuu','syyskuu','lokakuu','marraskuu','joulukuu']];
 // rahti: montako osaa rakennelma tai alus tarvitsee, osan hinta, ja montako kertaa raketti lähtee samalta alustalta kaudessa. Luvut ovat arvioita
-const KMO={r1:4,hu:3,r2:6,r3:15,r4:25,r5:40,vnl:2,mar:5,ori:7},KMH={r1:2,hu:2,r2:3,r3:3,r4:3,r5:2,vnl:6,mar:6,ori:7},KER={stn:1,nov:1,suk:2,uus:4},RPM=7,RPH=12,RKH=8;
+const KMO={r1:4,hu:3,r2:6,r3:15,r4:25,r5:30,vnl:2,mar:5,ori:7},KMH={r1:2,hu:2,r2:3,r3:3,r4:3,r5:2,vnl:6,mar:6,ori:7},KER={stn:1,nov:1,suk:2,uus:4},RPM=7,RPH=12,RKH=8;
 const rahK=p=>S.jat?[...RX,...PL].filter(k=>p.h[k]&&!p.done[k]&&(p.ko[k]||0)<KMO[k]&&!(PL.includes(k)&&p.fly.some(L=>parts(MM[L.m]).includes(k)))):[],rahR=p=>Object.keys(KER).filter(k=>p.h[k]);
 // alustat, joilta rahtia voi lähettää: rahtialustat ja ne alustat A–C, joilla ei ole omaa lentoa
 const rahA=(p,A)=>p.rp-p.rr+p.pads.filter((a,i)=>a&&!a.r&&!A[i]).length,rahKap=(p,R,A)=>rahA(p,A)*KER[R],rahH=(p,k,R)=>Math.ceil((PR[R][3]+KMH[k])*(p.done.hu?.5:1)),rahC=(p,k,R)=>p.h[R].s*p.h[k].s/1e4;
