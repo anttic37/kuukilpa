@@ -2,7 +2,7 @@
 const s=require('fs').readFileSync(__dirname+'/index.html','utf8').split('/*ENGINE*/')[1].split('/*UI*/')[0];
 const n=+process.argv[2]||400,rt=(process.argv[3]||'').replace('-','');
 const f=new Function(s+`;const N=${n},RT=${JSON.stringify(rt||'')};let W=[0,0,0],JW=[0,0,0],Y={},bad=0,dead=0,fl=0,RY={},JD={},bn=[],M={},mx=0,EN={};
-for(let g=0;g<N;g++){newGame(RT?{kaveri:true,rt:RT.split(',')}:{kaveri:true});let q=0;const chk=()=>{const p=P();if(p.cash<0||p.bud<40||p.bud>180||Object.values(p.h).some(h=>!(h.s>=1&&h.s<=98))||p.as.some(a=>!(a.o<=5&&a.k<=5)))bad++};
+for(let g=0;g<N;g++){newGame(RT?{kaveri:true,rt:RT.split(',')}:{kaveri:true});let q=0;const chk=()=>{const p=P();if(p.cash<0||p.bud<40||p.bud>KAT(p)||Object.values(p.h).some(h=>!(h.s>=1&&h.s<=98))||p.as.some(a=>!(a.o<=5&&a.k<=5)))bad++};
 while(S.ph!=='loppu'&&q++<200){ai();chk();endTurn()}
 S.p.forEach(p=>{const r=RY[p.rt]??={n:0,ok:0,v:0};r.n++;if(p.done.las){r.ok++;r.v+=S.log.find(l=>l[1]===p.i&&KUU.includes(l[2])&&l[3]==='ok')?.[0]||0}});
 const w=winner();W[w<0?2:w]++;if(S.win!=null){const y=1957+(S.win>>1);Y[y]=(Y[y]||0)+1}
