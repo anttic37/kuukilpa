@@ -36,12 +36,12 @@ def peli(g,E,kuvat):
 with sync_playwright() as p:
     b=p.chromium.launch(args=A)
     # 0. pelin oikea lento valvomossa (testitilan kautta): valvomo aukeaa laukaisunäkymän vasempaan laitaan ja otokset latautuvat
-    g=page(b,1600,900);g.goto('http://localhost:8123/index.html');g.click('#tvtesti');g.select_option('#ttm','kuu');g.click('#ttval');assert g.query_selector('#vs'),'valvomon paikka puuttuu'
+    g=page(b,1600,900);g.goto('http://localhost:8123/index.html');g.click('#vttesti');g.select_option('[data-vt=m]','kuu');g.click('#vtgo');assert g.query_selector('#vs'),'valvomon paikka puuttuu'
     g.wait_for_function("window.Katso&&Katso._pe&&Object.keys(Katso._pe.ot).length>=2",timeout=240000);g.wait_for_timeout(1500);g.screenshot(path='/tmp/kes_valvomo.png')
     print('valvomo',g.evaluate("[Katso._pe.o.otokset,document.querySelector('#kk').className,!document.querySelector('#kk').hidden,S.L.st]"),g.E[:5])
     g.wait_for_function("S.L&&S.L.st!=='go'",timeout=60000)
     if g.evaluate("S.L.st")=='vika': g.click('#pel');g.wait_for_function("S.L&&S.L.st==='end'",timeout=60000)
-    g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');assert g.evaluate("document.querySelector('#kk').hidden&&!Katso._pe&&!S"),'valvomo jäi auki'
+    g.click('#ohi');g.click('#tepois');assert g.evaluate("document.querySelector('#kk').hidden&&!Katso._pe&&!S"),'valvomo jäi auki'
     # 1. koko peli, 1600x900 (laukaisut pelkällä mittarilla, ettei testi kestä tuntia)
     g=page(b,1600,900);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
     print('peli 1600',peli(g,g.E,True),g.E[:5])

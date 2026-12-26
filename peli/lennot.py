@@ -2,12 +2,11 @@
 import sys
 from ht import *
 with sync_playwright() as p:
-    b=p.chromium.launch(args=A);g=page(b,800,700);g.set_default_timeout(20000);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('#tvtesti')
+    b=p.chromium.launch(args=A);g=page(b,590,700);g.set_default_timeout(20000);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.evaluate('EI3D=1');g.click('#vttesti')
     ids=g.evaluate("MI.map(m=>m.id)")[int(sys.argv[1])::3];R={}
     for i in ids:
         for c in(0,1):
-            g.select_option('#ttm',i);g.click(f'[data-tt="c:{c}"]');g.click('#ttval')
-            if c==0: g.evaluate("") if 0 else None
+            g.select_option('[data-vt=m]',i);g.click(f'[data-vtb="c:{c}"]');g.click('#vtgo');g.click('#nop')
             for _ in range(12):
                 ph=g.evaluate("S.L.st")
                 if ph=='go': 
