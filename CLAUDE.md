@@ -59,6 +59,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Keskuksen raketit ja sukkulat ovat hangaarin malleja kevennettyinä: `m/rak_{us,su}.bin`, tekee `python3 tee_lod.py [us|su]`. Aja se, kun raketin malli muuttuu. Omia keksittyjä raketteja ei piirretä.
 - Laaja maasto `m/laaja_{us,su}.jpg` (2,7 km, keskellä sama ranta tai joki kuin lähimaastossa) ja taivas `m/taivas_{us,su}.jpg` (horisontti kuvan alareunassa).
 - Maasto: `m/maa_{us,su}.jpg` (kuvapalvelu, viitteenä `Keskus.viite(m)`); tiet ja kentät piirtää koodi päälle. Jos kuva puuttuu, maasto piirretään koodilla.
+- Varjot: varjokartta lasketaan vain keskuksen muuttuessa (`varjo()`). Liikkuvien ja kartan ulkopuolelle jäävien kaukaisten rakenteiden varjo on malli litistettynä maahan (`litista(me)`, `litteat`, `kaukaiset`); uusi liikkuva kappale tarvitsee kutsun `litista`.
 - Testitila: aloitussivun nappi tai `index.html#keskus`. Testi: `python3 kes.py`.
 - Alustat A, B ja C ovat paikoilla `p_atl`, `p_tit` ja `p_stn`; torni ja raketti vaihtuvat lennon mukaan (`tila.alu=[{r,x}]`).
 
