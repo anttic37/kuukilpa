@@ -18,6 +18,8 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - `node utest.js` uutiset tuhansista peleistä, `node sim2.js 700` pelin tasapaino (W noin 50/50, RY = reitit; `node sim2.js 300 lor,suo` pakottaa reitit)
 - `python3 tvt.py` uutisten selaintesti, `python3 ui2.py` koko peli läpi (lista), `python3 kes.py` avaruuskeskus ja laukaisu valvomossa, `kv.py` ja `kx.py` valvomo, `lennot.py 0|1|2` jokainen lento testitilassa. `ui2.py` ja `kes.py` pelaavat `pelaa.py`:n avulla
 
+- Katselun testitila (`kz…`, index.html, `#katselu`): jokainen lento, vaihe ja vika listasta, haku, alus- ja rakettivalinta, liukusäädin, hidastus, sarjatoisto. Lista syntyy tauluista `MI` ja `VIK`, joten uusi lento tai vika tulee siihen itsestään; uusi vikaluokka tarvitsee nimen `KZV`:hen. Testikoukku `window.KZ`. Vaiheiden kestot: `otosKe`.
+
 ## Periaatteet
 - Uudelle ominaisuudelle aina testitila aloitussivulle.
 - Lentojen ja valvomon kuva tulee aina pelin 3D-kohtauksista suorana, ei valmiista kuvista. Kuvassa on lento itse: ei toimittajia eikä katsojia. Kohtausten pitää näyttää oikeilta: valolla on suunta ja varjot, maasto kumpuilee, tähdet ja Maa ovat oikeat (`TAHDET`, `v/earth.jpg`). Kuvatiedostoja saavat olla studio, tunnukset, grafiikan taustat, televisio ja maasto.
