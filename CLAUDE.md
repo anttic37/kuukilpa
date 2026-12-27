@@ -13,6 +13,8 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 - `gnmt/`, `puvut/`, `studio/`: ihmiset. GNM Body -tiedosto `gnm_body.npz` (79 Mt) ei ole repossa; pyydä Antilta, jos kasvoja pitää tehdä uusiksi. Polku on `gnmt/lib.py`:ssä.
 - `saannot/`: alkuperäisen pelin säännöistä tehty kooste.
 
+- Äänet: `aani.js` (`Aani`). Tehosteet `S`, jatkuvat `JA` ja musiikki lasketaan koodilla, puhe tulee paketeista `a/puhe_{uut,lj}_{us,su}.bin`. `aaniKay()` (index.html) valitsee taustan näkymän mukaan ja lennon käänteiden äänet, `fly()` kutsuu `Aani.vaihe/vika/puhu`. Voimakkuudet asetuksissa, M mykistää. Testi: testisivun osio "Äänet".
+- Puhe: `puheO(q)` jakaa uutisen lauseiksi (nimet ja luvut jätetään lukematta), lennonjohdon lauseet ovat `LJO`, `LJT` ja vikojen tekstit. Kun uutis-, vika- tai vaiheteksti muuttuu tai niitä tulee lisää, aja `python3 tee_puhe.py <välikansio>`: se tekee vain puuttuvat lauseet, jos välikansio on tallella, ja tarkistaa ne puheentunnistuksella. Kaikkien tekeminen maksaa noin dollarin tai pari. Puuttuva lause jää vain lukematta.
 - Valikot (index.html): tila `mv.s` (`paa`, `uusi`, `aset`, `tek`, `debug`), näkymä `V.alku`, testisivu `V.testit`. Taustakuva `tv/menu_{us,su}.jpg` valitun maan mukaan. Pelin aikana Esc tai "Valikko" avaa ikkunan `tauP()` (`<dialog id="tau">`), `paaV()` palaa päävalikkoon. Asetukset `asetH()` ovat samat molemmissa.
 
 ## Testit (kansiossa peli/)
