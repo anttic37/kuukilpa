@@ -22,8 +22,11 @@ rep('let F=null;const dbs','let FB=null;const dbs')
 rep("put(g,G.box(.13,.08,.003),DM.wht,.066,.225,0);put(g,G.box(.13,.024,.005),DM.nav,.066,.225,0);put(g,G.box(.024,.08,.005),DM.nav,.042,.225,0)","put(g,new THREE.PlaneGeometry(.13,.08),flM,.066,.225,0)")
 # kapea ikkuna (puhelin): kamera lähempänä seinää. pari = vastustaja lentää samaan aikaan, jolloin kummallakin on iso ruutu (0 oma, 2 vastustaja)
 rep("const tall=W/H<1.15;","const tall=W/H<1.15,kap=!tall&&W<640;")
-rep("const pos=tall?","const pos=kap?pari?[[-3.05,6.35,5.8,4.35],[-5.05,2.95,2.0,1.5],[3.05,6.35,5.8,4.35],[0,-20,1,1],[5.05,2.95,2.0,1.5]]:[[0,5.9,7.2,5.4],[-5.05,7.45,2.7,2.03],[5.05,7.45,2.7,2.03],[-5.05,5.1,2.7,2.03],[5.05,5.1,2.7,2.03]]:pari&&!tall?[[-3.95,5.85,7.2,5.4],[-5.55,2.0,2.3,1.72],[3.95,5.85,7.2,5.4],[0,-20,1,1],[5.55,2.0,2.3,1.72]]:tall?")
-rep("need=tall?8.1:16.2","need=kap?12.9:tall?8.1:16.2");rep("(tall?43:56)/57.2958)","(kap?26:tall?43:56)/57.2958)");rep("px=tall?58:50,top=tall?8.85:9.45","px=kap?10:tall?58:50,top=kap?8.95:tall?8.85:9.45");rep("g.visible=!tall;","g.visible=!tall&&!kap&&!pari;")
+rep("const pos=tall?","const pos=kap?pari?[[-3.05,6.35,5.8,4.35],[-5.05,2.95,2.0,1.5],[3.05,6.35,5.8,4.35],[0,-20,1,1],[5.05,2.95,2.0,1.5]]:[[0,5.9,7.2,5.4],[-5.05,7.45,2.7,2.03],[5.05,7.45,2.7,2.03],[-5.05,5.1,2.7,2.03],[5.05,5.1,2.7,2.03]]:pari&&!tall?[[-3.95,5.85,7.2,5.4],[-5.75,1.93,2.5,1.875],[3.95,5.85,7.2,5.4],[0,-20,1,1],[5.75,1.93,2.9,2.175]]:tall&&pari?[[-1.9,6.7,3.66,2.745],[-2.2,3.6,2.1,1.575],[1.9,6.7,3.66,2.745],[0,-20,1,1],[1.6,3.6,3.2,2.4]]:tall?")
+rep("need=tall?8.1:16.2","need=kap?12.9:tall?8.1:16.2");rep("(tall?43:56)/57.2958)","(kap?26:tall?43:44)/57.2958)");rep("px=tall?58:50,top=tall?8.85:9.45","px=kap?10:tall?58:50,top=kap?8.95:tall?8.85:9.45");rep("g.visible=!tall;","g.visible=!tall&&!kap&&!pari;")
+rep("if(lvl===2)R.setPixelRatio(Math.min(devicePixelRatio,1.25)),layout()}","if(lvl>1){tih*=.74;R.setPixelRatio(R.getPixelRatio()*.74);layout()}}")
+rep("[512,384]][lvl])","[512,384],[448,336]][lvl])");rep("lvl=0,sl=0,sn=0","lvl=0,tih=1,sl=0,sn=0")
+rep("}[S.mode]||'Ei signaalia';","}[S.mode]||'Ei signaalia';if(S.txt)m=S.txt;");rep("  const m={hold:'Tauko'","  let m={hold:'Odottaa'")
 rep("let base={p:V(0,4.7,10.5)","let pari=false,base={p:V(0,4.7,10.5)")
 TEL='''/* testitila: vihreä onnistuu, punainen on menetys, keltainen viiva on arpa */
 function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-v*206,n=D.length;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.textAlign='center';
