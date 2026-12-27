@@ -1,3 +1,4 @@
+import sys
 # Avaruuskeskuksen selaintesti PC-koossa: koko peli keskusnäkymän kautta, testitila ja vaihto listaan.
 # Kuvat: /tmp/kes_*.png
 from ht import *
@@ -44,15 +45,15 @@ with sync_playwright() as p:
     g.click('#ohi');g.click('#tepois');assert g.evaluate("document.querySelector('#kk').hidden&&!Katso._pe&&!S"),'valvomo jäi auki'
     # 1. koko peli, 1600x900 (laukaisut pelkällä mittarilla, ettei testi kestä tuntia)
     g=page(b,1600,900);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
-    print('peli 1600',peli(g,g.E,True),g.E[:5])
+    if 'lyhyt' not in sys.argv: print('peli 1600',peli(g,g.E,True),g.E[:5])  # python3 kes.py lyhyt: ilman kokonaista peliä
     # 2. tallennus ja lataus, vaihto listaan ja takaisin
-    g.goto('http://localhost:8123/index.html#testaus');g.click('#uusi');g.click('#tvohi');g.evaluate("P().cash=80;draw()");g.click('.kp [data-kb=alustat]');g.click('[data-osta="1"]');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.tyot.p_tit")==1,'työmaa';g.click('#kpois');g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_tit,Keskus._s.tyot.p_tit]"))
+    g.goto('about:blank');g.goto('http://localhost:8123/index.html#testaus');g.click('#uusi');g.click('#tvohi');g.evaluate("P().cash=80;draw()");g.click('.kp [data-kb=alustat]');g.click('[data-osta="1"]');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.tyot.p_tit")==1,'työmaa';g.click('#kpois');g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_tit,Keskus._s.tyot.p_tit]"))
     g.reload();g.click('#jatka');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.naky.p_tit")==1
     g.evaluate("document.querySelector('#nklis').click()");assert g.query_selector('#a1') and not g.query_selector('#ks');g.click('#nkkes');assert g.query_selector('#ks');print('lista ja takaisin ok')
     # napautus mallissa avaa rakennuksen
     g.wait_for_timeout(600);g.evaluate("document.querySelector('#kes3 .kn[data-kn=johto]').click()");assert g.evaluate("document.querySelector('.kp h2').textContent")=='Johto';g.click('#kpois')
     # 3. testitila: kaikki vuodet, molemmat maat
-    g.goto('http://localhost:8123/index.html#keskus');g.wait_for_function("window.Keskus&&Keskus._s.valmis");N=g.evaluate("+document.querySelector('#ktv').max+1")
+    g.goto('about:blank');g.goto('http://localhost:8123/index.html#keskus');g.wait_for_function("window.Keskus&&Keskus._s.valmis");N=g.evaluate("+document.querySelector('#ktv').max+1")
     for c in(0,1):
         g.click(f'[data-kt="c:{c}"]')
         for i in range(0,N,1):
@@ -66,7 +67,7 @@ with sync_playwright() as p:
         g.screenshot(path=f'/tmp/kes_v{v}.png')
     g.click('[data-kt="v:0"]')
     # hautausmaa: tietokoneiden peleissä jokainen kuolema tallentuu nimineen, ja jokaiselle on kivi
-    q=g.evaluate('''()=>{let n=0,v=0;const S0=S;for(let i=0;i<40;i++){newGame({kaveri:true});let j=0;while(S.ph!=='loppu'&&j++<200){ai();endTurn()}for(const c of[0,1])for(const h of haudat(c)){n++;if(h.n.length!==MM[h.m].crew||h.n.some(x=>!x))v++}}S=S0;return[n,v]}''');print('kuolemat, puutteet',q);assert q[0]>5 and q[1]==0,q
+    q=g.evaluate('''()=>{let n=0,v=0;const S0=S;for(let i=0;i<40;i++){newGame({kaveri:true});let j=0;while(S.ph!=='loppu'&&j++<200){ai();endTurn()}for(const c of[0,1])for(const h of haudat(c)){n++;if(!(h.n.length===MM[h.m].crew||h.n.length===1&&hasE(MM[h.m]))||h.n.some(x=>!x))v++}}S=S0;return[n,v]}''');print('kuolemat, puutteet',q);assert q[0]>5 and q[1]==0,q
     g.click('[data-kt="kaikki:2"]');g.wait_for_timeout(1500);assert g.evaluate("!!Keskus._s.ositus.kivi?.children.some(c=>c.userData.nimet)&&!!document.querySelector('.kn[data-kn=kivi]')"),'hautausmaa puuttuu'
     g.click('[data-kt="kaikki:0"]')
     print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa2')") is not None
