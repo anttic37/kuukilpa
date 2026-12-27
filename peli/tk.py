@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_context(viewport={'width':390,'height':800},reduced_motion='reduce').new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
-    g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('file:///home/claude/testi/index.html');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
+    g.route('**/fonts.g*/**',lambda r:r.abort());g.goto('file:///home/claude/testi/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
     g.click('#uusi')
     g.evaluate("()=>{const p=P();p.cash=900;for(const k of['tit','apo','dm','tan','stn','pu0','pu2'])p.h[k]={s:98,mx:98,u:9};hire(p);p.as.forEach(a=>a.k=5);for(const k of['sat','ihm','orb','kuu','pin','kes'])p.done[k]=1;Math.random=()=>.01;S.t=16}")
     g.click('[data-hg=apotank]') if 0 else None

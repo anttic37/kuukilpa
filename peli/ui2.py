@@ -1,10 +1,11 @@
 from playwright.sync_api import sync_playwright
 import ht  # käynnistää paikallisen palvelimen: tiedostosta avattuna selain hukkaa välillä tallennuksen uudelleenlatauksessa
-import random
+import random,sys
 from pelaa import *
 random.seed(4)
-def play(g,kav,E,shots,maxs=2500):
+def play(g,kav,E,shots,maa=0,maxs=2500):
     if kav: g.click('[data-o=kaveri] [data-v="1"]')
+    if maa: g.click('[data-o=maa] [data-v="1"]')
     g.click('#uusi');W=set();ov=0;rl=0
     for n in range(maxs):
         g.evaluate("document.querySelector('#tvohi')?.click()")
@@ -32,11 +33,11 @@ def play(g,kav,E,shots,maxs=2500):
     return g.evaluate('S.p.map(p=>TJ.filter(k=>p.done[k]).join())'),ph,n,ov,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length]")
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for w,kav in((390,False),(1100,True)):
+    for w,kav,maa in((390,False,0),(1280,False,1),(1100,True,0))[slice(*([int(sys.argv[1]),int(sys.argv[1])+1] if sys.argv[1:] else [None]))]:  # yksi peli: python3 ui2.py 0|1|2
         c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');c.add_init_script("try{localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
-        g.route('**/fonts.g*/**',lambda r:r.abort());g.route('**/tv.js*',lambda r:r.abort());g.goto('http://localhost:8123/index.html')
+        g.route('**/fonts.g*/**',lambda r:r.abort());g.route('**/tv.js*',lambda r:r.abort());g.goto('http://localhost:8123/index.html#testaus')
         # nopeutetaan ajastimia testissä
         g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
         if w==390: g.screenshot(path='/tmp/u_alku.png')
-        print(w,kav,play(g,kav,E,w==390),E[:4])
+        print(w,kav,maa,play(g,kav,E,w==390,maa),E[:4])
     b.close()

@@ -1,7 +1,7 @@
 from ht import *
 from PIL import Image
 with sync_playwright() as p:
-    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html');g.click('[data-ka=testi]')
+    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html#testaus');g.click('[data-ka=testi]')
     ok=lambda:g.wait_for_function("window.Katso&&Katso._c.clip&&!Katso._c.kohina&&Katso._c.te",timeout=120000)
     n=[0]
     def kuva(): g.screenshot(path=f'/tmp/r{n[0]}.png');n[0]+=1

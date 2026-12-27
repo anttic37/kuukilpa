@@ -1,6 +1,6 @@
 from ht import *
 with sync_playwright() as p:
-    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html')
+    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html#testaus')
     J="JSON.stringify([Katso._c.vapaa,Katso._c.V3?.focus,Katso._c.sali,Katso._c.kohina,+Katso._c.t.toFixed(2),Katso._c.rnd.toneMapping])"
     def ok(): g.wait_for_function("window.Katso&&Katso._c.clip&&!Katso._c.kohina",timeout=120000)
     g.click('[data-ka=kuu-us]');ok();print('auki',g.evaluate(J),g.E[:3]);g.evaluate("Katso._t(22)")

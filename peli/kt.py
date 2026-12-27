@@ -1,6 +1,6 @@
 from ht import *
 with sync_playwright() as p:
-    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html');g.screenshot(path='/tmp/r0.png',full_page=True)
+    b=p.chromium.launch(args=A);g=page(b,390,800);g.goto('http://localhost:8123/index.html#testaus');g.screenshot(path='/tmp/r0.png',full_page=True)
     g.click('[data-ka=kuu-us]');g.wait_for_timeout(6000);print(g.evaluate("[!!Katso._c.clip,Katso._c.vapaa]"),g.E[:3])
     x=g.locator('#kk canvas').bounding_box();cx=x['x']+x['width']/2;cy=x['y']+x['height']/2;g.evaluate("Katso._t(22)");g.mouse.move(cx,cy);g.mouse.down();g.mouse.move(cx+120,cy-20,steps=5);g.mouse.up();g.wait_for_timeout(900);print('vapaa',g.evaluate("Katso._c.vapaa"),g.is_visible('.kam'));g.screenshot(path='/tmp/r1.png');g.click('.kam');g.wait_for_timeout(200);print(g.evaluate("Katso._c.vapaa"))
     g.click('#kk .pl');g.wait_for_timeout(3000);print('t',g.evaluate("Katso._c.t"));g.click('#kk [data-k=mars]');g.wait_for_timeout(6000);g.evaluate("Katso._t(24)");g.screenshot(path='/tmp/r2.png');g.click('#kk .x');print(g.is_visible('#kk'));

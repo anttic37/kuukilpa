@@ -57,5 +57,5 @@ function avaa(e,osat,opt){sulje();i=0;el=e;J=osat;lataa('logo_'+MK());J.forEach(
  $('.an').onclick=()=>{aani=!aani;$('.an').setAttribute('aria-pressed',aani);try{localStorage.setItem('kuukilpa-tv',aani?'1':'0')}catch(e){}if(aani){tunnus();puhu(J[i])}else try{speechSynthesis.cancel()}catch(e){}};$('.ta').onclick=()=>{tauko=!tauko;$('.ta').textContent=tauko?'Jatka':'Tauko'};$('.ta').hidden=calm();$('.ruu').onclick=seuraava;tauko=false;lt=performance.now();nayta(0);raf=requestAnimationFrame(silmukka)}
 function seuraava(){if(!cv)return;if(tauko)$('.ta').click();i<J.length-1?nayta(i+1):o.loppu?.()}
 function sulje(){cancelAnimationFrame(raf);if(cv)try{speechSynthesis.cancel()}catch(e){}cv=null;J=[];for(const n in otos)delete otos[n];for(const n in kopio)delete kopio[n];try{window.Katso?.vapauta?.()}catch(e){}}
-return{avaa,seuraava,sulje,_t(k,t){tauko=true;if(k!==i)nayta(k);T=t;piirra()},get _s(){return{i,J,T}},_o:()=>otos,lataa}
+return{avaa,seuraava,sulje,aani(v){aani=!!v;const b=el?.querySelector('.an');if(b)b.setAttribute('aria-pressed',aani);if(!aani)try{speechSynthesis.cancel()}catch(e){}},_t(k,t){tauko=true;if(k!==i)nayta(k);T=t;piirra()},get _s(){return{i,J,T}},_o:()=>otos,lataa}
 })();
