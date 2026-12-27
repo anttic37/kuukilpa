@@ -37,7 +37,7 @@ const flM=new THREE.MeshLambertMaterial({color:'#8b8b8b',side:2});AS.men={};AS.p
     R.setRenderTarget(FB);R.render(room,eye);glare.run(R,FB.texture);const ao=!tgt&&lvl<2;if(ao){const h=Math.tan(eye.fov*.00872665);aoU.d.value=FB.depthTexture;aoU.px.value.set(1/dbs.x,1/dbs.y);aoU.pr.value.set(h*eye.aspect,h,eye.near,eye.far);R.setRenderTarget(aoR);R.render(aoS,finC)}
     const u=fin.uniforms;u.a.value=aoR.texture;u.k.value=ao?1:0;u.px.value.set(2/dbs.x,2/dbs.y);u.m.value=FB.texture;u.b.value=glare.tex();u.t.value=t;u.g.value=tgt?.35:1;R.setRenderTarget(null);R.render(finS,finC);
     if(dt<.1&&fr>90){sl+=dt;if(++sn===70){if(sl/sn>.036&&lvl<2)down();sl=sn=0}}}
-  return{lahetys,piirra,layout,par,osuma,aim,get focus(){return focus},heti(){const P=tgt||base;cp.copy(P.p);cl.copy(P.l);cf=P.f},ops,room,mon}
+  return{lahetys,piirra,layout,pari(v){v=!!v;if(v===pari)return;pari=v;layout();if(focus==null){cp.copy(base.p);cl.copy(base.l);cf=base.f}},par,osuma,aim,get focus(){return focus},heti(){const P=tgt||base;cp.copy(P.p);cl.copy(P.l);cf=P.f},ops,room,mon}
 }
 return{luo}
 })();

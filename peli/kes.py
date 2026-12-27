@@ -31,6 +31,7 @@ def peli(g,E,kuvat):
             g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
         elif ph.startswith('sarja'): rahti(g)
+        elif ph=='seuranta': seuranta(g)
         elif ph=='vaihto': g.click('#valmis')
         if g.evaluate("S&&P().cash<0"): E.append('miinus')
     return ph,n,ov,pien,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length,Object.keys(S.p[0].ks||{}).length]")
@@ -44,7 +45,7 @@ with sync_playwright() as p:
     if g.evaluate("S.L.st")=='vika': g.click('#pel');g.wait_for_function("S.L&&S.L.st==='end'",timeout=60000)
     g.click('#ohi');g.click('#tepois');assert g.evaluate("document.querySelector('#kk').hidden&&!Katso._pe&&!S"),'valvomo jäi auki'
     # 1. koko peli, 1600x900 (laukaisut pelkällä mittarilla, ettei testi kestä tuntia)
-    g=page(b,1600,900);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
+    g=page(b,1600,900);g.add_init_script("try{window.EI3D=1}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")
     if 'lyhyt' not in sys.argv: print('peli 1600',peli(g,g.E,True),g.E[:5])  # python3 kes.py lyhyt: ilman kokonaista peliä
     # 2. tallennus ja lataus, vaihto listaan ja takaisin
     g.goto('about:blank');g.goto('http://localhost:8123/index.html#testaus');g.click('#uusi');g.click('#tvohi');g.evaluate("P().cash=80;draw()");g.click('.kp [data-kb=alustat]');g.click('[data-osta="1"]');g.wait_for_function("window.Keskus&&Keskus._s.valmis");assert g.evaluate("Keskus._s.tyot.p_tit")==1,'työmaa';g.click('#kpois');g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');g.click('#tvohi');g.wait_for_function("window.Keskus&&Keskus._s.valmis");print('alusta valmistui',g.evaluate("[Keskus._s.naky.p_tit,Keskus._s.tyot.p_tit]"))
@@ -72,6 +73,6 @@ with sync_playwright() as p:
     g.click('[data-kt="kaikki:0"]')
     print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa2')") is not None
     # 4. 1280x720, kaksinpeli
-    g=page(b,1280,720);g.add_init_script("try{localStorage.setItem('kuukilpa_mittari','1')}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
+    g=page(b,1280,720);g.add_init_script("try{window.EI3D=1}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
     print('peli 1280 kaksin',peli(g,g.E,False),g.E[:5]);g.screenshot(path='/tmp/kes_lev.png')
     b.close()

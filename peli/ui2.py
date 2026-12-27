@@ -29,12 +29,13 @@ def play(g,kav,E,shots,maa=0,maxs=2500):
             g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
         elif ph.startswith('sarja'): rahti(g)
+        elif ph=='seuranta': seuranta(g)
         elif ph=='vaihto': g.click('#valmis')
     return g.evaluate('S.p.map(p=>TJ.filter(k=>p.done[k]).join())'),ph,n,ov,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length]")
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,kav,maa in((390,False,0),(1280,False,1),(1100,True,0))[slice(*([int(sys.argv[1]),int(sys.argv[1])+1] if sys.argv[1:] else [None]))]:  # yksi peli: python3 ui2.py 0|1|2
-        c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');c.add_init_script("try{localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
+        c=b.new_context(viewport={'width':w,'height':800},reduced_motion='reduce');c.add_init_script("try{window.EI3D=1;localStorage.setItem('kuukilpa_nk','lista')}catch(e){}");g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
         g.route('**/fonts.g*/**',lambda r:r.abort());g.route('**/tv.js*',lambda r:r.abort());g.goto('http://localhost:8123/index.html#testaus')
         # nopeutetaan ajastimia testissä
         g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}")

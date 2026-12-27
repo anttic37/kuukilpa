@@ -20,6 +20,11 @@ rep("GET '+","'+"); rep("T2(g,300,30,''","T2(g,366,30,''"); rep("new ResizeObser
 i=t.index("$('hint').textContent=k===0"); j=t.index(";if(k==null)",i); t=t[:i]+"0"+t[j:]
 rep('let F=null;const dbs','let FB=null;const dbs')
 rep("put(g,G.box(.13,.08,.003),DM.wht,.066,.225,0);put(g,G.box(.13,.024,.005),DM.nav,.066,.225,0);put(g,G.box(.024,.08,.005),DM.nav,.042,.225,0)","put(g,new THREE.PlaneGeometry(.13,.08),flM,.066,.225,0)")
+# kapea ikkuna (puhelin): kamera lähempänä seinää. pari = vastustaja lentää samaan aikaan, jolloin kummallakin on iso ruutu (0 oma, 2 vastustaja)
+rep("const tall=W/H<1.15;","const tall=W/H<1.15,kap=!tall&&W<640;")
+rep("const pos=tall?","const pos=kap?pari?[[-3.05,6.35,5.8,4.35],[-5.05,2.95,2.0,1.5],[3.05,6.35,5.8,4.35],[0,-20,1,1],[5.05,2.95,2.0,1.5]]:[[0,5.9,7.2,5.4],[-5.05,7.45,2.7,2.03],[5.05,7.45,2.7,2.03],[-5.05,5.1,2.7,2.03],[5.05,5.1,2.7,2.03]]:pari&&!tall?[[-3.95,5.85,7.2,5.4],[-5.55,2.0,2.3,1.72],[3.95,5.85,7.2,5.4],[0,-20,1,1],[5.55,2.0,2.3,1.72]]:tall?")
+rep("need=tall?8.1:16.2","need=kap?12.9:tall?8.1:16.2");rep("(tall?43:56)/57.2958)","(kap?26:tall?43:56)/57.2958)");rep("px=tall?58:50,top=tall?8.85:9.45","px=kap?10:tall?58:50,top=kap?8.95:tall?8.85:9.45");rep("g.visible=!tall;","g.visible=!tall&&!kap&&!pari;")
+rep("let base={p:V(0,4.7,10.5)","let pari=false,base={p:V(0,4.7,10.5)")
 TEL='''/* testitila: vihreä onnistuu, punainen on menetys, keltainen viiva on arpa */
 function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-v*206,n=D.length;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.textAlign='center';
   D.forEach((d,k)=>{const cur=k===S.i&&S.mode!=='win'&&S.mode!=='hold',dn=k<S.i||S.mode==='win',p=S.pros[k],w0=440/n,x=36+k*w0,w=w0-9,mk=cur?S.merkki:dn?S.hist[k]:null;

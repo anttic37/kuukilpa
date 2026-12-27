@@ -15,5 +15,6 @@ def laukaisu(g,ph):
     if ph=='laukaisugo': g.wait_for_function("S.ph!=='laukaisu'||S.L.st!=='go'",timeout=90000)
     elif ph=='laukaisuvika': g.click('#kor' if random.random()<.5 and g.query_selector('#kor') else '#pel')
     elif ph in('laukaisuend','laukaisumatka'): g.click('#jono')
+def seuranta(g): g.click('#seulo')  # vastustajan loput lennot ohitetaan
 def rahti(g):
     g.evaluate("document.querySelector('#sarn')?.click()");g.click('#jono')
