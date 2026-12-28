@@ -79,7 +79,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Alustat A, B ja C ovat paikoilla `p_atl`, `p_tit` ja `p_stn`; torni ja raketti vaihtuvat lennon mukaan (`tila.alu=[{r,x}]`).
 
 ## Kuvapalvelu
-- `tee_kuva.py`: `tee(ulos, kehote, ref=[viitekuvat])`, malli gpt-image-2. Avain on ympäristön Network secrets -kohdassa (isäntä api.openai.com); koodi lähettää vain paikkamerkin. Läpinäkyvää taustaa malli ei tue: tee tasaiselle taustalle ja irrota.
+- `tee_kuva.py`: `tee(ulos, kehote, ref=[viitekuvat])`, malli gpt-image-2.6-sunburst (Antin valinta; ennen 28.12.2026 tehdyt kuvat ovat gpt-image-2:lla). Avain on ympäristön Network secrets -kohdassa (isäntä api.openai.com); koodi lähettää vain paikkamerkin. Läpinäkyvä tausta toimii (`lapi=True`). Älä pyydä filmin rakeisuutta: kuvaan voi tulla vanhan valokuvan reunat.
 - Tyyli: realistinen valokuva, ei sarjakuva. Koodilla tehty viite kertoo sommittelun; pyydä oikeaa valokuvaa (ympäristö, valo, kuluma, heijastukset), älä tasaisen kaavion kopiota. Peitettävä alue (esim. tv-ruutu): tee ensin valokuva ja pyydä sitten muokkaus, jossa vain se alue on vihreä; muokkaus osuu kuvapisteen tarkkuudella.
 - Tapa: tee viitekuva koodilla (3D-kuvaus tai piirros) ja anna se generaattorille. Uutistenlukija: pohjakuva + 6 muokkausta (5 suuta, räpäytys), `tee_juontaja.py` kokoaa ja tulostaa suun paikan (`SUUR` tv.js:ssä).
 
