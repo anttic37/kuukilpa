@@ -367,7 +367,7 @@ function kasvita() {
 /* ---------- näkymä ---------- */
 let naky = {}, tyot = {};
 function alusta3() {
-  T = THREE; rnd = new T.WebGLRenderer({ antialias: true, alpha: true }); rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.outputEncoding = T.sRGBEncoding; rnd.toneMapping = T.ACESFilmicToneMapping; rnd.toneMappingExposure = 1; rnd.shadowMap.enabled = true; rnd.shadowMap.type = T.PCFSoftShadowMap; rnd.setClearColor(0xc3cbc9, 1); rnd.shadowMap.autoUpdate = false; rnd.domElement.setAttribute('aria-hidden', 'true'); el.prepend(rnd.domElement);
+  T = THREE; rnd = new T.WebGLRenderer({ antialias: true, alpha: true }); rnd.debug.checkShaderErrors = false; rnd.outputEncoding = T.sRGBEncoding; rnd.toneMapping = T.ACESFilmicToneMapping; rnd.toneMappingExposure = 1; rnd.shadowMap.enabled = true; rnd.shadowMap.type = T.PCFSoftShadowMap; rnd.setClearColor(0xc3cbc9, 1); rnd.shadowMap.autoUpdate = false; rnd.domElement.setAttribute('aria-hidden', 'true'); el.prepend(rnd.domElement);
   scene = new T.Scene(); MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .03 });
   // pinnat eivät ole tasavärisiä: laikut, sadeveden valumat seinissä, levysaumat ja tummuminen maan rajassa (maailman koordinaateista, ei tekstuureja)
   MAT.onBeforeCompile = sh => {
@@ -406,7 +406,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.9,.86,.78),(1.-sei)
   cam.add(kuu, rengas); const kl = new T.DirectionalLight(0xffffff, 0); cam.add(kl);
   new ResizeObserver(koko).observe(el); osoitin();
 }
-function koko() { if (!rnd || !el.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; rnd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const v = Math.tan(cam.fov * PI / 360), d = 60, s = Math.min(1, cam.aspect) * d * v; kuu.position.set(v * cam.aspect * d - s * .3, v * d - s * .3, -d); kuu.scale.setScalar(s * .062); kuu.position.x += s * .16; kuu.position.y += s * .215; kuu.userData.y = Math.atan(kuu.position.y / d); rengas.position.set(v * cam.aspect * d - s * .38, v * d - s * .1, -d); rengas.scale.setScalar(s * .055); if (!kohde && !lento) yleis(true); dirty = true; }
+function koko() { if (!rnd || !el.isConnected) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; rnd.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3.2e6 / (w * h))) * tark); rnd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const v = Math.tan(cam.fov * PI / 360), d = 60, s = Math.min(1, cam.aspect) * d * v; kuu.position.set(v * cam.aspect * d - s * .3, v * d - s * .3, -d); kuu.scale.setScalar(s * .062); kuu.position.x += s * .16; kuu.position.y += s * .215; kuu.userData.y = Math.atan(kuu.position.y / d); rengas.position.set(v * cam.aspect * d - s * .38, v * d - s * .1, -d); rengas.scale.setScalar(s * .055); if (!kohde && !lento) yleis(true); dirty = true; }
 const etais = () => { const v = Math.tan(cam.fov * PI / 360); return (Math.max(R * .98 / (v * cam.aspect), R * .62 / v) + 110) * [1, .72, .8, .9, .95, 1][aste]; };
 function yleis(heti) { const D = etais(), suunta = new T.Vector3(maa === 'su' ? .6 : -.6, cam.aspect < .8 ? 1.2 : cam.aspect < 1.1 ? .7 : .275, 1).normalize(), c = maa === 'su' ? new T.Vector3(-14, [0, 72, 80, 94, 98, 100][aste], 20) : new T.Vector3(-18, [0, 72, 80, 98, 102, 104][aste], [0, 40, 34, 20, 14, 8][aste]); ctl.minDistance = 90; ctl.maxDistance = D * 1.25; lenna(c, c.clone().addScaledVector(suunta, D), heti); }
 function lenna(t, p, heti) { if (heti || hidas()) { ctl.target.copy(t); cam.position.copy(p); ctl.update(); lento = null; dirty = true; return; } lento = { t0: performance.now(), a: [ctl.target.clone(), cam.position.clone()], b: [t, p] }; }
@@ -522,11 +522,14 @@ function asettele() { const W = el.clientWidth, H = el.clientHeight, v = new T.V
 function osoitin() { const c = rnd.domElement; let alku = null; c.addEventListener('pointerdown', e => { alku = [e.clientX, e.clientY]; }); c.addEventListener('pointerup', e => { if (!alku || Math.hypot(e.clientX - alku[0], e.clientY - alku[1]) > 7) return; alku = null; const r = c.getBoundingClientRect(), q = new T.Raycaster(); q.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, cam); const h = q.intersectObjects(maailma.children, true).find(h => !h.object.userData.koriste && !h.object.material.transparent); if (!h) return; let g = h.object; while (g.parent && g.parent !== maailma) g = g.parent; const id = g.userData.id; if (!id) return; const kb = id.startsWith('p_') || id === 'tontti' ? 'alustat' : id; if ((o.nimet || {})[kb]) o.valitse?.(kb); else o.vihje?.(id); });
   el.addEventListener('click', e => { const b = e.target.closest('.kn'); if (b) o.valitse?.(b.dataset.kn); }); }
 
+// tark = piirtotarkkuus 0,6–1: laskee, jos keskus ei pyöri vähintään noin 45 kuvaa/s liikkeessä. Paikallaan ollessa liikenne ja savu piirretään joka toisella kuvalla
+let tark = 1, edel = 0, hid = 0, hidN = 0, vuoro = 0;
 function silmukka(t) {
-  raf = requestAnimationFrame(silmukka); if (!el.isConnected || document.hidden) return; let liike = false;
+  raf = requestAnimationFrame(silmukka); if (!el.isConnected || document.hidden) { edel = 0; return; } let liike = false; const vali = t - edel; edel = t;
+  if (lento && vali > 0 && vali < 250) { hid += vali; if (++hidN >= 24) { if (hid / hidN > 23 && tark > .62) { tark *= .82; koko(); dirty = true; } hid = hidN = 0; } }
   if (lento) { const k = Math.min(1, (t - lento.t0) / 750), s = k * k * (3 - 2 * k); ctl.target.lerpVectors(lento.a[0], lento.b[0], s); cam.position.lerpVectors(lento.a[1], lento.b[1], s); if (k >= 1) lento = null; liike = true; }
   if (anim.length) { anim = anim.filter(a => { const k = (t - a.t0) / a.d; if (k < 0) return true; a.f(Math.min(1, k)); return k < 1; }); liike = true; rnd.shadowMap.needsUpdate = true; }
-  if (!hidas()) { for (const id in ositus) { const n = ositus[id].userData.nos; if (n) { n.children[1].rotation.y = n.userData.kulma + sin(t / 2600 + n.userData.kulma) * 1.1; liike = true; } } if (savut.length) { savu(t); liike = true; } if (kulku.length) { kulje(t); liike = true; } if (meri.visible) meri.material.normalMap.offset.set(t / 90000, t / 60000); }
+  if (!hidas() && (lento || anim.length || vali > 24 || ++vuoro & 1)) { for (const id in ositus) { const n = ositus[id].userData.nos; if (n) { n.children[1].rotation.y = n.userData.kulma + sin(t / 2600 + n.userData.kulma) * 1.1; liike = true; } } if (savut.length) { savu(t); liike = true; } if (kulku.length) { kulje(t); liike = true; } if (meri.visible) meri.material.normalMap.offset.set(t / 90000, t / 60000); }
   ctl.update(); if (liike) dirty = true; if (dirty) { dirty = false; taivas.position.set(cam.position.x, 3560, cam.position.z); { const e = Math.asin(cam.getWorldDirection(new T.Vector3()).y); kuu.visible = e + kuu.userData.y > .012; } if (kaukU) { kaukU = false; kaukaiset(); rnd.shadowMap.needsUpdate = true; } litteat(); rnd.render(scene, cam); asettele(); }
 }
 
@@ -536,7 +539,7 @@ let valmis = false, virhe = false;
 function liita(isanta, t, opt = {}) {
   o = opt; tila = t; if (!el) { const c = document.createElement('style'); c.textContent = CSS; document.head.append(c); el = document.createElement('div'); el.id = 'kes3'; el.innerHTML = '<div class="km">Avataan avaruuskeskusta…</div>'; }
   if (el.parentNode !== isanta) isanta.append(el);
-  if (!valmis) { if (virhe) return; kirjastot().then(() => { if (valmis) return; try { alusta3(); } catch (e) { throw e; } valmis = true; el.querySelector('.km').remove(); koko(); sovita(true); yleis(true); kohdista(true); if (!raf) silmukka(performance.now()); }).catch(e => { console.error(e); virhe = true; const m = el.querySelector('.km'); if (m) m.textContent = 'Kolmiulotteista näkymää ei saatu auki. Rakennukset löytyvät alla olevasta listasta.'; }); return; }
+  if (!valmis) { if (virhe) return; kirjastot().then(() => { if (valmis) return; try { alusta3(); } catch (e) { throw e; } valmis = true; koko(); sovita(true); yleis(true); kohdista(true); const alku = () => { el.querySelector('.km')?.remove(); if (!raf) silmukka(performance.now()); }; (window.kaannaVarj?.(rnd, scene, cam) || Promise.resolve()).then(alku, alku); }).catch(e => { console.error(e); virhe = true; const m = el.querySelector('.km'); if (m) m.textContent = 'Kolmiulotteista näkymää ei saatu auki. Rakennukset löytyvät alla olevasta listasta.'; }); return; }
   koko(); sovita(false); if (!raf) silmukka(performance.now());
 }
 function kohdeF(id, heti) { if (kohde === (id || null) && !heti) return; kohde = id || null; if (valmis) kohdista(heti); }

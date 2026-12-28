@@ -6,7 +6,7 @@ const T = THREE, PI = Math.PI, sin = Math.sin, cos = Math.cos, clamp = (v, a, b)
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 const tex = (c, col) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (col) t.encoding = T.sRGBEncoding; return t; };
 // korkeuskartasta normaalikartta
-const nmap = (c, k) => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, H = (x, y) => d[(((y + h) % h) * w + (x + w) % w) * 4] / 255; return cv(w, h, g => { const o = g.createImageData(w, h), a = o.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const nx = (H(x - 1, y) - H(x + 1, y)) * k, ny = (H(x, y + 1) - H(x, y - 1)) * k, l = 1 / Math.hypot(nx, ny, 1), i = (y * w + x) * 4; a[i] = (nx * l * .5 + .5) * 255; a[i + 1] = (ny * l * .5 + .5) * 255; a[i + 2] = (l * .5 + .5) * 255; a[i + 3] = 255; } g.putImageData(o, 0, 0); }); };
+const nmap = (c, k) => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, L = new Float32Array(w * h).map((_, i) => d[i * 4] / 255), H = (x, y) => L[(y < 0 ? y + h : y >= h ? y - h : y) * w + (x < 0 ? x + w : x >= w ? x - w : x)]; return cv(w, h, g => { const o = g.createImageData(w, h), a = o.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const nx = (H(x - 1, y) - H(x + 1, y)) * k, ny = (H(x, y + 1) - H(x, y - 1)) * k, l = 1 / Math.hypot(nx, ny, 1), i = (y * w + x) * 4; a[i] = (nx * l * .5 + .5) * 255; a[i + 1] = (ny * l * .5 + .5) * 255; a[i + 2] = (l * .5 + .5) * 255; a[i + 3] = 255; } g.putImageData(o, 0, 0); }); };
 let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 const M = {};
 function mats() {
@@ -3046,5 +3046,5 @@ A('daedalus', 'us', 1978, 0, 'Daedalus', 190, 190, [['Suunnitelma', 'British Int
 }, { u: 14 });
 }
 const ID = Object.fromEntries(D.map(d => [d.id, d]));
-return { D, ID, hahmo, flag, load: id => load(ID[id]), make: id => { const d = ID[id], o = build(d), w = new T.Group(); w.add(o); if (d.lay) o.quaternion.setFromEuler(new T.Euler(0, 0, -PI / 2)).multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -PI / 2, 0))); if (d.up) o.position.y = d.up; w.updateMatrixWorld(true); const b = new T.Box3().setFromObject(w); if (d.lay) { o.position.y += -b.min.y + d.dm * .28; o.position.x -= (b.min.x + b.max.x) / 2; } w.userData = { d, parts: o.children, raw: b }; return w; } };
+return { D, ID, hahmo, flag, pinnat: () => mats(), load: id => load(ID[id]), make: id => { const d = ID[id], o = build(d), w = new T.Group(); w.add(o); if (d.lay) o.quaternion.setFromEuler(new T.Euler(0, 0, -PI / 2)).multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -PI / 2, 0))); if (d.up) o.position.y = d.up; w.updateMatrixWorld(true); const b = new T.Box3().setFromObject(w); if (d.lay) { o.position.y += -b.min.y + d.dm * .28; o.position.x -= (b.min.x + b.max.x) / 2; } w.userData = { d, parts: o.children, raw: b }; return w; } };
 })();
