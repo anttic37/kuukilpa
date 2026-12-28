@@ -19,7 +19,7 @@ const flM=new THREE.MeshLambertMaterial({color:'#8b8b8b',side:2});AS.men={};AS.p
   let cp=base.p.clone(),cl=base.l.clone(),cf=base.f,cut=0,ci=-1,ka=1/60,N9=2,cl9=x=>Math.min(.05,Math.max(.004,x)),lf=0,lb=0,ls=0,lm=0,vk=0,fr=0,joy=null,suru=0;
   const osuma=(x,y)=>{mp.set(x*2-1,1-y*2);ray.setFromCamera(mp,eye);return ray.intersectObjects(mon.map(m=>m.p))[0]?.object.userData.k};
   /* uusi lähetys: vaiheet, kartta, aikakausi ja lippu */
-  function lahetys(o){D=o.vaiheet.map(n=>[n]);M.era=o.era;M.K=Array.isArray(o.kartta)?o.kartta:null;M.map=M.K?M.K.map(x=>x.k):D.map(()=>o.kartta);S.otsikko=o.otsikko;S.lippu=o.lippu.image;flM.map=o.lippu;flM.needsUpdate=true;Object.assign(S,{i:0,u:0,mode:'hold',sec:0});joy=null;ci=-1;layout()}
+  function lahetys(o){D=o.vaiheet.map(n=>[n]);M.era=o.era;M.reitti=o.reitti||null;M.K=Array.isArray(o.kartta)?o.kartta:null;M.map=M.K?M.K.map(x=>x.k):D.map(()=>o.kartta);S.otsikko=o.otsikko;S.lippu=o.lippu.image;flM.map=o.lippu;flM.needsUpdate=true;Object.assign(S,{i:0,u:0,mode:'hold',sec:0});joy=null;ci=-1;layout()}
   /* f: {i,u,len,mode,sec,alt,ex,vari,liekki,kohina,ilo, feed(k): piirrä kamera k nykyiseen kohteeseen} */
   function piirra(f,t,dt){fr++;uT.value=t%600;if(!f.kohina){Object.assign(S,{i:f.i,u:f.u,len:f.len,mode:f.mode,sec:f.sec,alt:f.alt,pros:f.pros,hist:f.hist,merkki:f.merkki});S.tr[0]=S.tr[1]=f.mode==='fault'?26:80;if(f.i!==ci){ci=f.i;cut=t}}else ci=-1;
     if(f.ilo&&!joy)joy={at:t,big:true,lop:t+11};if(joy&&t>joy.lop)joy=f.ilo?joy:null;

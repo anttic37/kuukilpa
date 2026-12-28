@@ -49,6 +49,8 @@ i=t.index("for(const[R,C]of[[78,'rgba(120,190,255,.7)'],[122,");j=t.index("retur
 rep("i=S.i,k=M.map[i],u=clamp(S.u);g.drawImage(mapBG(k)","i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);g.drawImage(mapBG(k)")
 i=t.index("T2(g,12,342,'LAT '");j=t.index(",'#9fd8c4',15)",i)
 t=t[:i]+"T2(g,12,342,k===3?(S.jal<1?'PERILLÄ':'MATKAA JÄLJELLÄ '+(S.jal>=1e6?(S.jal/1e6).toFixed(1).replace('.',',')+' BILJ KM':Math.round(S.jal)+' MILJ KM')):k===2?'ETÄISYYS MAASTA '+Math.round(S.alt/1000)+' 000 KM':'LAT '+((180-y)*.7).toFixed(1).padStart(6)+'  LON '+(x*.75-180).toFixed(1).padStart(6)+'  KORKEUS '+S.alt.toFixed(S.alt<20?1:0).replace('.',',')+' KM'"+t[j:]
+# karttaruudussa vuorottelevat kartta ja lennon koko reitti numeroineen (reitti.js)
+rep("i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);","i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);if(M.reitti&&(t%16<9||S.mode==='hold')){g.save();g.shadowBlur=0;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.translate(0,46);M.reitti(g,480,314,i,t);g.restore();g.shadowBlur=0;g.textBaseline='alphabetic';g.textAlign='left';T2(g,12,30,(i+1)+'/'+D.length+' '+D[i][0].toUpperCase(),'#d6f5e9',22);mapT.needsUpdate=true;return}")
 # sali rakennetaan paloina: selain ehtii piirtää välissä, eikä vuoro pysähdy
 for s in ['  const carN=','  const paintN=','  const deskP=','  const paper=tex(','  const rackT=','  {const M=new Set([AT']: assert t.count('\n'+s)==1,s; t=t.replace('\n'+s,'\n  await new Promise(r=>setTimeout(r,0));\n'+s)
 START=open('valvomo_osa.js').read().split('/*@@*/')

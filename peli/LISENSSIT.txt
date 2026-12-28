@@ -13,8 +13,8 @@ Copyright (c) Microsoft Corporation. Permission is hereby granted, free of charg
 Valvomon planeettakuvat (v/): three.js-esimerkit, MIT, ja NASA.
 
 Kuvapalvelulla tehdyt kuvat (OpenAI gpt-image-2 ja gpt-image-2.6-sunburst, skriptit tee_kuva.py ja tee_juontaja.py):
-tv/menu_*.jpg (valikon taustat), tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv/tv_*.jpg, tv/tvm_*.png ja tv/tvh_*.jpg (televisiot), m/puut_*.webp (keskuksen kasvit), m/kasvot_*.webp ja m/kasvot2_*.webp (keksityt astronautit), m/laaja_*.jpg, v/{merkurius,venus,jupiter,saturnus,uranus,neptunus}.jpg (planeettojen pinnat), m/taivas_*.jpg ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
+s/*.webp (alusten sisäkuvat, tee_sisa.py; keksittyjä henkilöitä), tv/m_*.jpg (maailman uutiset, tee_maailma.py; ei oikeita henkilöitä), tv/menu_*.jpg (valikon taustat), tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv/tv_*.jpg, tv/tvm_*.png ja tv/tvh_*.jpg (televisiot), m/puut_*.webp (keskuksen kasvit), m/kasvot_*.webp ja m/kasvot2_*.webp (keksityt astronautit), m/laaja_*.jpg, v/{merkurius,venus,jupiter,saturnus,uranus,neptunus}.jpg (planeettojen pinnat), m/taivas_*.jpg ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
 (3D-malleista kuvattu studio tai koodilla piirretty maastokartta). Uutistenlukijat ovat keksittyjä henkilöitä.
 
-Pelin logo logo.svg on piirretty omalla koodilla (tee_logo.py).
+Pelin logo logo.svg ja lentojen reittikuvat (reitti.js) on piirretty omalla koodilla (tee_logo.py).
 Puheet a/puhe_*.bin on tehty puhepalvelulla (ElevenLabs, malli eleven_v4, skripti tee_puhe.py) palvelun äänikirjaston valmiilla äänillä: Adam, Egor Gadzhiyev, Andrew (Fifties Announcer) ja Vishnevski. Puhe on tekoälyn tekemää, eivätkä hahmot esitä oikeita henkilöitä. Taustamusiikki (a/mus_*.mp3) on tehty ElevenLabs Musicilla (tee_musa.py). Muut äänet lasketaan pelin omalla koodilla (aani.js).
