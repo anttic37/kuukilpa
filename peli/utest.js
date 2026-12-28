@@ -6,7 +6,7 @@ const out=new Function('kuvat',src+`
 let N=0,V={},nah={},pit=0,pitO=0,ker=0,maxO='',kpuut=new Set();const vk=(m,x)=>{V[m]=(V[m]||0)+1;nah['!'+m]=x};
 const tark=(c)=>{const J=uutiset(c);N++;pit=Math.max(pit,J.length);
  if(J[0].k!=='alku')vk('ei alkua');if(S.t&&J[J.length-1].k!=='kilpa')vk('ei kilpatilannetta');
- for(const q of J){for(const s of[q.ots,q.txt,q.leima])if(typeof s!=='string'||/undefined|NaN|null|\\{x\\}|  /.test(s))vk('rikkinäinen teksti',q);if(!q.ots||!q.txt)vk('tyhjä teksti',q);if(q.ots.length>pitO){pitO=q.ots.length;maxO=q.ots}for(const k of q.kuvat)if(!kuvat.has(k))kpuut.add(k);if(q.end)nah[q.m+' '+q.end]=(nah[q.m+' '+q.end]||0)+1}
+ for(const q of J){for(const s of[q.ots,q.txt,q.leima])if(typeof s!=='string'||/undefined|NaN|\\bnull\\b|\\{x\\}|  /.test(s))vk('rikkinäinen teksti',q);if(!q.ots||!q.txt)vk('tyhjä teksti',q);if(q.ots.length>pitO){pitO=q.ots.length;maxO=q.ots}for(const k of q.kuvat)if(!kuvat.has(k))kpuut.add(k);if(q.end)nah[q.m+' '+q.end]=(nah[q.m+' '+q.end]||0)+1}
  // jokainen tuore laukaisu näkyy kerran, eikä mitään muuta
  const lop=S.ph==='loppu',odot=S.log.filter(([t,i])=>!(S.jat&&t<=S.jat)&&t===(lop||i===0&&c===1?S.t:S.t-1)).map(([t,i,m,e])=>i+m+e).sort().join(),on=J.filter(q=>q.end).map(q=>q.c+q.m+q.end).sort().join();if(odot!==on)vk('laukaisu puuttuu tai on ylimääräinen',[odot,on,c,S.t]);
  for(const q of J)if(q.end==='ok'&&q.leima==='Ensimmäisenä'&&!S.log.some(([t,i,m,e])=>i===q.c&&m===q.m&&e==='ok'))vk('väärä ensimmäinen',q);
