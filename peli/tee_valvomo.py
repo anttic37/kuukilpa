@@ -14,7 +14,7 @@ def rep(a,b,n=1):
     global t
     assert t.count(a)>=1,(a[:60],t.count(a)); t=t.replace(a,b)
 rep("run:S.ab?'Keskeytys':'T+ '+(S.u*S.len).toFixed(1)","run:'Suora kuva'"); rep("hold:'Odottaa päätöstä'","hold:'Tauko'"); rep("win:M.crew?'Kotona':'Perillä',home:'Kotona'","win:'Perillä',home:'Keskeytetty'")
-rep("const sec=Math.floor(S.u*S.len*37+i*26400)","const sec=S.sec"); rep("s=Math.floor(S.u*S.len*37+S.i*26400)","s=S.sec")
+rep("const sec=Math.floor(S.u*S.len*37+i*26400)","const sec=Math.floor(S.sec)"); rep("s=Math.floor(S.u*S.len*37+S.i*26400)","s=S.sec")
 i=t.index("(k===3?mix(.2,300"); j=t.index(").toFixed(0)+(k===3",i); t=t[:i]+"(S.alt"+t[j:]
 rep("GET '+","'+"); rep("T2(g,300,30,''","T2(g,366,30,''"); rep("new ResizeObserver(layout).observe($('stage'));layout();","layout();")
 i=t.index("$('hint').textContent=k===0"); j=t.index(";if(k==null)",i); t=t[:i]+"0"+t[j:]
@@ -39,6 +39,16 @@ function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-
 /* sivuruutu: lähetyksen vaiheet ja aikajana */
 function drawTel(){if(S.pros)return drawArvat();const g=telC.getContext('2d');g.fillStyle='#02090b';g.fillRect(0,0,480,360);if(S.lippu)g.drawImage(S.lippu,404,14,60,36);g.textAlign='left';T2(g,16,42,S.otsikko,'#d6f5e9',24);
   const n=D.length,h=Math.min(46,272/n);D.forEach((d,k)=>{const y=74+k*h,cur=k===S.i&&S.mode!=='win',dn=k<S.i||S.mode==='win';g.fillStyle=dn?'#1d5c3e':cur?'#12382c':'#0a1a1a';g.fillRect(16,y,448,h-7);if(cur){g.fillStyle='#2f9a62';g.fillRect(16,y,448*S.u,h-7);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(16,y,448,h-7)}T2(g,28,y+h/2+3,d[0].toUpperCase(),cur?'#ffffff':dn?'#a5e8c4':'#5f8a80',19)});telT.needsUpdate=true}'''
+# karttaruutu: matka aurinkokunnassa mille planeetalle tahansa (M.K[i] = {a,b,d,u,s}, index.html karttaV), paluu Kuusta (r) ja oikea korkeus
+i=t.index("  if(k===3){const n0=M.map.indexOf(3)");j=t.index("\n",i)
+t=t[:i]+"""  if(k===3){const K=M.K?.[i]||{a:'Maa',b:'Mars',d:590,u:[0,1]},Rb=K.s?48:122,q=K.u[0]+(K.u[1]-K.u[0])*u,A0=-.35,ko=(a,R)=>[240+Math.cos(a)*R*1.35,180-Math.sin(a)*R],f=p=>ko(A0+p*Math.PI,78+(Rb-78)*(1-Math.cos(p*Math.PI))/2);
+    g.lineWidth=1.6;for(const[R,C]of[[78,'rgba(120,190,255,.7)'],[Rb,'rgba(255,140,90,.7)']]){g.strokeStyle=C;g.beginPath();g.ellipse(240,180,R*1.35,R,0,0,7);g.stroke()}
+    g.lineWidth=2.4;g.strokeStyle='#ffd9a8';g.beginPath();for(let p=0;p<=q+.001;p+=.02)g.lineTo(...f(p));g.stroke();g.setLineDash([5,6]);g.strokeStyle='rgba(255,217,168,.45)';g.beginPath();for(let p=q;p<=1.001;p+=.02)g.lineTo(...f(p));g.stroke();g.setLineDash([]);
+    const B=(a,R,C,l)=>{const[X,Y]=ko(a,R);g.fillStyle=C;g.beginPath();g.arc(X,Y,7,0,7);g.fill();T2(g,Math.min(X+11,470-l.length*9),Y+(Y>180?20:-10),l,'#d6f5e9',15)};B(A0+q*(K.s?1.2:2.4),78,'#6fb8ff',K.a.toUpperCase());B(A0+Math.PI-(1-q)*(K.s?2.2:1.2),Rb,'#ff8a5a',K.b.toUpperCase());[x,y]=f(q);S.jal=K.d*(1-q)}"""+t[j:]
+i=t.index("for(const[R,C]of[[78,'rgba(120,190,255,.7)'],[122,");j=t.index("return c}",i);t=t[:i]+t[j:]
+rep("i=S.i,k=M.map[i],u=clamp(S.u);g.drawImage(mapBG(k)","i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);g.drawImage(mapBG(k)")
+i=t.index("T2(g,12,342,'LAT '");j=t.index(",'#9fd8c4',15)",i)
+t=t[:i]+"T2(g,12,342,k===3?(S.jal<1?'PERILLÄ':'MATKAA JÄLJELLÄ '+(S.jal>=1e6?(S.jal/1e6).toFixed(1).replace('.',',')+' BILJ KM':Math.round(S.jal)+' MILJ KM')):k===2?'ETÄISYYS MAASTA '+Math.round(S.alt/1000)+' 000 KM':'LAT '+((180-y)*.7).toFixed(1).padStart(6)+'  LON '+(x*.75-180).toFixed(1).padStart(6)+'  KORKEUS '+S.alt.toFixed(S.alt<20?1:0).replace('.',',')+' KM'"+t[j:]
 # sali rakennetaan paloina: selain ehtii piirtää välissä, eikä vuoro pysähdy
 for s in ['  const carN=','  const paintN=','  const deskP=','  const paper=tex(','  const rackT=','  {const M=new Set([AT']: assert t.count('\n'+s)==1,s; t=t.replace('\n'+s,'\n  await new Promise(r=>setTimeout(r,0));\n'+s)
 START=open('valvomo_osa.js').read().split('/*@@*/')

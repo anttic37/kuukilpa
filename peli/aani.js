@@ -1,4 +1,4 @@
-/* Kuukilven äänet. Tehosteet, taustat ja musiikki lasketaan koodilla (Web Audio), puhe tulee paketeista a/puhe_<ryhmä>_<maa>.bin (tee_puhe.py).
+/* Kuukilven äänet. Tehosteet, taustat ja musiikki lasketaan koodilla (Web Audio), puhe tulee paketeista a/puhe_<ryhmä>_<maa>.bin (tee_puhe.py) ja taustamusiikki tiedostoista a/mus_<maa>_<vuosikymmen>.mp3 (tee_musa.py).
    Aani.tila(nimi, {maa, v})    taustaääni ja musiikki: menu, uutiset, keskus, valvomo, hiljaa
    Aani.vaihe({...})            lennon vaiheen ääni; palauttaa lopettajan
    Aani.vika(näkymä), Aani.soi(nimi), Aani.puhu(ryhmä, maa, lauseet, {radio, kun})
@@ -82,8 +82,16 @@ window.Aani = (() => {
 
   /* taustamusiikki: hidas sointukierto pehmeillä äänillä ja harvat pianon sävelet. Oma asteikko kummallekin maalle; suru omansa */
   const N = m => 440 * 2 ** ((m - 69) / 12), KI = { menu0: [[38, 57, 62, 66, 69], [35, 54, 59, 62, 69], [43, 55, 59, 62, 66], [40, 55, 59, 64, 66]], menu1: [[38, 57, 62, 65, 69], [34, 53, 58, 62, 65], [43, 55, 58, 62, 67], [45, 57, 61, 64, 69]], suru: [[33, 52, 57, 60, 64], [29, 53, 57, 60, 65], [31, 50, 55, 59, 62], [33, 52, 57, 60, 64]] };
-  function musiikki(k, v) {
-    if (mus?.k === k) { raita(mus.o.gain, v, 1.5); return; } if (mus) { const m = mus; raita(m.o.gain, 0, 1.6); clearInterval(m.aj); setTimeout(() => m.o.disconnect(), 9000); mus = null; } if (!k) return;
+  // vuosikymmenen kappale (tee_musa.py): a/mus_<maa>_<50…90>.mp3. Kohta muistetaan, joten musiikki jatkuu laukaisun jälkeen siitä, mihin jäi. Jos tiedosto puuttuu, soi laskettu musiikki
+  const biisi = (maa, v) => `${maa ? 'su' : 'us'}_${v < 1960 ? 50 : v < 1970 ? 60 : v < 1980 ? 70 : v < 1990 ? 80 : 90}`, LEVY = { n: null, b: null }, KOHTA = {};
+  function levy(n, v, vara) {
+    const o = G(0, V.vais), me = mus = { k: n, o, aj: 0, x: null }; raita(o.gain, v, 2);
+    const soi = b => { if (mus !== me) return; const x = me.x = ac.createBufferSource(), a = (KOHTA[n] || 0) < b.duration - 6 ? KOHTA[n] || 0 : 0; x.buffer = b; x.connect(o); x.start(0, a); me.t0 = T() - a; x.onended = () => { if (mus !== me) return; KOHTA[n] = 0; me.aj = setTimeout(() => soi(b), 14000); }; };
+    (LEVY.n === n ? Promise.resolve(LEVY.b) : fetch(`a/mus_${n}.mp3`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { LEVY.n = n; return LEVY.b = b; })).then(soi).catch(() => { if (mus === me) { mus = null; o.disconnect(); musiikki(vara, v * .6); } });
+  }
+  function musiikki(k, v, vara) {
+    if (mus?.k === k) { raita(mus.o.gain, v, 1.5); return; } if (mus) { const m = mus; raita(m.o.gain, 0, 1.6); clearInterval(m.aj); if (m.x) { KOHTA[m.k] = T() - m.t0; setTimeout(() => { try { m.x.stop(); } catch (e) {} }, 1900); } setTimeout(() => m.o.disconnect(), m.x ? 2200 : 9000); mus = null; } if (!k) return;
+    if (vara) return levy(k, v, vara);
     const o = G(0, V.vais), kk = G(.55, V.iso); o.connect(kk); raita(o.gain, v, 3); const ta = k === 'suru' ? 9 : 8, C = KI[k]; let i = 0, sq = T() + .1;
     const soita = () => { while (sq < T() + 2.5) { const c = C[i % C.length], t = sq, lp = F('lowpass', 750, .6, o); lp.frequency.setValueAtTime(420, t); lp.frequency.linearRampToValueAtTime(980, t + ta * .5); lp.frequency.linearRampToValueAtTime(420, t + ta); c.forEach((m, q) => { for (const dt of [-5, 4]) { const x = ac.createOscillator(), g = G(0, lp); x.type = q ? 'sawtooth' : 'triangle'; x.frequency.value = N(m); x.detune.value = dt + R(-1, 1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(q ? .017 : .07, t + ta * .36); g.gain.linearRampToValueAtTime(0, t + ta * 1.22); x.connect(g); x.start(t); x.stop(t + ta * 1.25); } });
       const PI = k === 'suru' ? [.12, .5] : [.06, .19, .37, .5, .68, .81]; PI.forEach((q, n) => { if (Math.random() < (k === 'suru' ? .9 : .62)) { const m = c[1 + (Math.random() * (c.length - 1) | 0)] + 12, a = t + q * ta; for (const [h, w] of [[1, .055], [2, .016], [3, .006]]) savel(o, N(m) * h, a, 3.2 / h, w * R(.6, 1)); } }); i++; sq += ta; } };
@@ -92,9 +100,9 @@ window.Aani = (() => {
 
   /* mitä ruudulla on nyt */
   function tila(n, x = {}) {
-    const u = { n, maa: x.maa || 0, v: x.v || 1957 }; if (nyt.n === n && nyt.maa === u.maa && (n !== 'keskus' || (nyt.v < 1960) === (u.v < 1960))) { nyt = u; return; } nyt = u; if (!ac) return; if (n !== 'menu') paketti('lj', u.maa).catch(() => {}); if (n === 'uutiset' || n === 'menu') paketti('uut', u.maa).catch(() => {});
+    const u = { n, maa: x.maa || 0, v: x.v || 1957 }; if (nyt.n === n && nyt.maa === u.maa && (!/^(keskus|menu)$/.test(n) || biisi(0, nyt.v) === biisi(0, u.v))) { nyt = u; return; } nyt = u; if (!ac) return; if (n !== 'menu') paketti('lj', u.maa).catch(() => {}); if (n === 'uutiset' || n === 'menu') paketti('uut', u.maa).catch(() => {});
     tausta?.lopeta(1.2); tausta = n === 'keskus' ? JA.keskus(u.maa, u.v) : n === 'valvomo' ? JA.sali() : n === 'uutiset' ? JA.tv() : null; if (n !== 'uutiset' && n !== 'valvomo') hiljenna();
-    musiikki(n === 'menu' ? 'menu' + u.maa : n === 'keskus' ? 'menu' + u.maa : n === 'suru' ? 'suru' : null, n === 'keskus' ? .5 : 1);
+    if (n === 'menu' || n === 'keskus') musiikki(biisi(u.maa, u.v), n === 'keskus' ? .75 : 1, 'menu' + u.maa); else musiikki(n === 'suru' ? 'suru' : null, 1);
   }
 
   /* lennon vaiheen ääni. l = vikaluokka (lau, moo, las, nou, pal, mai, tel, kav, kuk…), kesto sekunteina, mie = miehistö */
@@ -124,5 +132,5 @@ window.Aani = (() => {
   // selain sallii äänen vasta napautuksesta. Piilossa oleva välilehti on hiljaa
   for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, kaynnista, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  return { tila, vaihe, vika, soi, puhu, hiljenna, taso, aseta, paketti, kaynnista, seis: () => va?.(.3), get as() { return as; }, get nyt() { return nyt; }, get puhuu() { return !!puhuu; }, _: { S, JA, V, get ac() { return ac; }, set ac(x) { ac = x; } } };
+  return { tila, vaihe, vika, soi, puhu, hiljenna, taso, aseta, paketti, kaynnista, seis: () => va?.(.3), get as() { return as; }, get nyt() { return nyt; }, get puhuu() { return !!puhuu; }, get levy() { return mus && { k: mus.k, soi: !!mus.x, kohta: mus.x ? T() - mus.t0 : 0 }; }, _: { S, JA, V, get ac() { return ac; }, set ac(x) { ac = x; } } };
 })();
