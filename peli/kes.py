@@ -5,12 +5,13 @@ from ht import *
 import random
 from pelaa import *
 random.seed(7)
-def peli(g,E,kuvat):
+def peli(g,E,kuvat,kausia=999):
     g.click('#uusi');n=0;V=set();ov=0;pien=[]
     while n<2500:
         n+=1
         if g.query_selector('#tvohi'): g.click('#tvohi')
         ph=g.evaluate("S?S.ph+(S.L?S.L.st:''):'alku'")
+        if g.evaluate('S?S.t:0')>=kausia: break
         ov=max(ov,g.evaluate("document.documentElement.scrollWidth-innerWidth"))
         if ph=='loppu':
             if g.query_selector('#jatko'): g.click('#jatko');continue
@@ -75,5 +76,5 @@ with sync_playwright() as p:
     print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa2')") is not None
     # 4. 1280x720, kaksinpeli
     g=page(b,1280,720);g.add_init_script("try{window.EI3D=1}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
-    print('peli 1280 kaksin',peli(g,g.E,False),g.E[:5]);g.screenshot(path='/tmp/kes_lev.png')
+    print('peli 1280 kaksin',peli(g,g.E,False,**({'kausia':4} if 'lyhyt' in sys.argv else {})),g.E[:5]);g.screenshot(path='/tmp/kes_lev.png')
     b.close()
