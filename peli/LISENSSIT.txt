@@ -13,7 +13,7 @@ Copyright (c) Microsoft Corporation. Permission is hereby granted, free of charg
 Valvomon planeettakuvat (v/): three.js-esimerkit, MIT, ja NASA.
 
 Kuvapalvelulla tehdyt kuvat (OpenAI gpt-image-2 ja gpt-image-2.6-sunburst, skriptit tee_kuva.py ja tee_juontaja.py):
-logo.webp, tv/menu_*.jpg (valikon taustat), tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv/tv_*.jpg, tv/tvm_*.png ja tv/tvh_*.jpg (televisiot), m/puut_*.webp (keskuksen kasvit), m/kasvot_*.webp (keksityt astronautit), m/laaja_*.jpg, v/{merkurius,venus,jupiter,saturnus,uranus,neptunus}.jpg (planeettojen pinnat), m/taivas_*.jpg ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
+logo.webp, tv/menu_*.jpg (valikon taustat), tv/logo_*.png, tv/luk_*.jpg, tv/suu_*.jpg, tv/bg_*.jpg, tv/tv_*.jpg, tv/tvm_*.png ja tv/tvh_*.jpg (televisiot), m/puut_*.webp (keskuksen kasvit), m/kasvot_*.webp ja m/kasvot2_*.webp (keksityt astronautit), m/laaja_*.jpg, v/{merkurius,venus,jupiter,saturnus,uranus,neptunus}.jpg (planeettojen pinnat), m/taivas_*.jpg ja m/maa_*.jpg. Jokaisen pohjana on pelin omalla koodilla tehty viitekuva
 (3D-malleista kuvattu studio tai koodilla piirretty maastokartta). Uutistenlukijat ovat keksittyjä henkilöitä.
 
-Puheet a/puhe_*.bin on tehty puhepalvelulla (OpenAI, skripti tee_puhe.py). Äänet ovat tekoälyn tekemiä eivätkä esitä oikeita henkilöitä. Muut äänet ja musiikki lasketaan pelin omalla koodilla (aani.js).
+Puheet a/puhe_*.bin on tehty puhepalvelulla (ElevenLabs, malli eleven_v4, skripti tee_puhe.py) palvelun äänikirjaston valmiilla äänillä: Adam, Egor Gadzhiyev, Andrew (Fifties Announcer) ja Vishnevski. Puhe on tekoälyn tekemää, eivätkä hahmot esitä oikeita henkilöitä. Muut äänet ja musiikki lasketaan pelin omalla koodilla (aani.js).
