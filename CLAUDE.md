@@ -1,4 +1,4 @@
-# Kuukilpa
+# Vuolle Ilvessuo Race to Space (repo ja paketti: kuukilpa)
 Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into Space). Omistaja Antti. Vastaa suomeksi, lyhyesti ja suoraan. Peli on suomeksi.
 
 ## Aloitus
@@ -23,6 +23,7 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 - Puhe tehdään ElevenLabsilla (`tee_puhe.py`, malli eleven_v4, tunneohje hakasulkeissa, Antin toive: paljon tunnetta). Vain valmiita kirjastoääniä, ei tilin klonattuja ihmisten ääniä. Avain Network secrets -kohdassa (api.elevenlabs.io).
 - Puhe: vain yleisiä repliikkejä, 25 maata kohti (Antin päätös: ei omaa lausetta joka asialle). USA puhuu englantia ja Neuvostoliitto venäjää; sama asia lukee aina ruudulla suomeksi. Repliikit ovat `tee_puhe.py`:ssä avaimen mukaan (`onnistui`, `vika1`, `rata`…), ja peli valitsee avaimen: uutiset `puheO(q)` (kukin kerran lähetyksessä), lennonjohto `ljoK(vaihe)`, `ljoV()`, `LJT`. Uusi vika tai lento ei tarvitse uutta puhetta. Repliikin muutos: `python3 tee_puhe.py <välikansio>`, tarkistaa puheentunnistuksella.
 - Versio: päävalikossa näkyy versionumero ja muutokset edelliseen (`VERSIOT`, index.html, uusin ensin). Netlify-paketin nimi on `kuukilpa-<versio>.zip`. Lisää uusi rivi aina, kun peliin tulee pelaajalle näkyvä muutos, lyhyesti pelaajan kielellä.
+- Pelin nimi on "Vuolle Ilvessuo Race to Space" (Antin päätös 28.12.2026, ennen Kuukilpa). Repon, paketin ja tallennusten nimissä on yhä kuukilpa. Logo `logo.svg`: `python3 tee_logo.py` (vektorit: tasapaksu pyöristetty viiva, A ilman poikkiviivaa; Antin toive: tyylikäs NASA-henki, ei raskaita yhteen sulautuvia kirjaimia). Päävalikossa logon yhden kuvapisteen pehmennetty reuna hehkuu ja viilenee (`logoV`, `logoP`, tila `lv`; hiiri kuumentaa; testeissä pysäytetty, koska `reduced_motion`).
 - Valikot (index.html): tila `mv.s` (`paa`, `uusi`, `aset`, `tek`, `debug`), näkymä `V.alku`, testisivu `V.testit`. Taustakuva `tv/menu_{us,su}.jpg` valitun maan mukaan. Pelin aikana Esc tai "Valikko" avaa ikkunan `tauP()` (`<dialog id="tau">`), `paaV()` palaa päävalikkoon. Asetukset `asetH()` ovat samat molemmissa.
 
 ## Testit (kansiossa peli/)
@@ -71,6 +72,7 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Jumiin jäänyt miehistö (`end:'jumi'`, `S.jum`, todennäköisyys `JUM`): aikaa seuraavan kauden loppuun, sitten `jumiAika()`. Pelastuslento `pel`/`pek`/`pep` on hätälähtö ilman varausta (`hata(p,j)`), myös vastustajan miehistölle. Yhteislento `yht`: `kutsu`, `vastaa`, sopimus `S.yht`.
 - Testitilat: `peTesti()` ja `rkTesti()` ovat pelattavia tilanteita (`S.testi===2`, ei tallenneta); `S.testi===1` on yksi lento tai lähetys.
 - Astronautit: `HAK` = 10 hakijaa kaudessa, `HAH` = 3 M kukin, kaksi lukua (`o` ohjaus, `k` kunto). 32 nimeä ja kasvoa maata kohti: `m/kasvot_{us,su}.webp` (0–15) ja `m/kasvot2_{us,su}.webp` (16–31), järjestys sama kuin `NM`. Osio näyttää, missä kukin on (`missa(a)`, ryhmät `RYH`). Miehistöt jaetaan kauden lennoille yhdessä (`miehet(p)`): valitut `f.cr`, sitten varamiehet `f.va`, viimeisenä harjoittelemattomat (`cr.unt`, −`UNT` %). Kukaan ei saa olla kahdella lennolla. `SAIR` % lennoista yksi sairastuu kauden alussa. Onnistuneen lennon varamies oppii. Testitila `asTesti()`.
+- Ura (Antin päätös): 10 vuotta palkkaamisesta (`URA` kautta, `a.a` = palkkauskausi, `uraJ(a)` = jäljellä), sitten eläkkeelle kauden alussa (`elake(p)`, lista `p.elk`). Matkalla tai jumissa oleva jää eläkkeelle vasta palattuaan. Vuotta ennen tulee varoitus uutisiin. Taito ei heikkene uran aikana. Nimet ja kasvot palaavat kiertoon (II, III…). Hallintaruutu `halS()` koko ikkunassa (`nk.auki==='astro'`): joukko, lentojen miehistöt (`mieV`), hakijat, puvut, eläkkeellä.
 - Muiden kuin alkuperäisen pelin laitteiden hinnat ja varmuudet ovat arvioita.
 
 ## Avaruuskeskus (päänäkymä)
