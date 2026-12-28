@@ -51,8 +51,33 @@ i=t.index("T2(g,12,342,'LAT '");j=t.index(",'#9fd8c4',15)",i)
 t=t[:i]+"T2(g,12,342,k===3?(S.jal<1?'PERILLÄ':'MATKAA JÄLJELLÄ '+(S.jal>=1e6?(S.jal/1e6).toFixed(1).replace('.',',')+' BILJ KM':Math.round(S.jal)+' MILJ KM')):k===2?'ETÄISYYS MAASTA '+Math.round(S.alt/1000)+' 000 KM':'LAT '+((180-y)*.7).toFixed(1).padStart(6)+'  LON '+(x*.75-180).toFixed(1).padStart(6)+'  KORKEUS '+S.alt.toFixed(S.alt<20?1:0).replace('.',',')+' KM'"+t[j:]
 # karttaruudussa vuorottelevat kartta ja lennon koko reitti numeroineen (reitti.js)
 rep("i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);","i=S.i,k=M.map[i],u=M.K?.[i]?.r?1-clamp(S.u):clamp(S.u);if(M.reitti&&(t%16<9||S.mode==='hold')){g.save();g.shadowBlur=0;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.translate(0,46);M.reitti(g,480,314,i,t);g.restore();g.shadowBlur=0;g.textBaseline='alphabetic';g.textAlign='left';T2(g,12,30,(i+1)+'/'+D.length+' '+D[i][0].toUpperCase(),'#d6f5e9',22);mapT.needsUpdate=true;return}")
+# salin maa (sali_osa.js): pinnat, kyltit, tavarat ja vaatteet maittain
+SALI=open('sali_osa.js').read()
+rep("const PA=[0,1,2,3].map(panel),PD=[0,1].map(deskP);","const PA=[0,1,2,3].map(()=>lam('#c0c0b8',.5,.1,{envMapIntensity:.12,emissive:'#ffffff'})),PD=[0,1].map(()=>lam('#c0c0b8',.5,.1,{envMapIntensity:.12,emissive:'#ffffff'}));")
+i=t.index("  /* konsolit: hyllyn profiili");j=t.index("  const panel=v=>",i);k=t.index("  const deskP=v=>",j);l=t.index("  const PA=",k);t=t[:j]+t[l:]
+rep("put(stat,G.box(24,y+.02,3.0),flo,","put(stat,(b=>{const u=b.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*24/34,u.getY(k)*3/34);return b})(G.box(24,y+.02,3.0)),flo,")
+rep("const h=k=>hash(i,r,k+20);if(h(1)<.65)put(o,mugG,mugM[(i+r)%3],-.66+h(2)*.16,.752,.67).castShadow=true;","""const h=k=>hash(i,r,k+20),mk=(c,o)=>{o.userData.maa=c;return o};if(h(1)<.65){mk(0,put(o,mugG,mugM[(i+r)%3],-.66+h(2)*.16,.752,.67)).castShadow=true;
+        /* teelasi metallitelineessä */
+        const X=-.66+h(2)*.16;mk(1,put(o,G.cyl(.034,.031,.10,18),DM.gls,X,.812,.67));mk(1,put(o,G.cyl(.028,.027,.066,14),DM.cof,X,.795,.67));mk(1,put(o,G.cyl(.037,.036,.058,18,true),DM.brs,X,.785,.67)).castShadow=true;mk(1,put(o,new THREE.TorusGeometry(.02,.004,6,14,3.4),DM.brs,X+.04,.79,.67,0,0,-1.6))}
+      /* neuvostokonsolissa punainen suora puhelin ja joskus neilikoita, USA:ssa kansioita telineessä */
+      if((i+r*2)%3===0){mk(1,put(o,rbox(.17,.06,.19,.02),DM.red,.60,.782,.62,0,.15,0)).castShadow=true;mk(1,put(o,rbox(.04,.036,.20,.016),DM.red,.60,.828,.62,0,1.45,0)).castShadow=true}
+      if((i*5+r)%7===2){mk(1,put(o,G.cyl(.035,.026,.15,14),DM.gls,-.55,1.50,-.12));for(let k=0;k<4;k++){const a=k*1.7,q=.05;mk(1,put(o,G.cyl(.003,.003,.24,5),DM.grn,-.55+Math.cos(a)*q*.5,1.64,-.12+Math.sin(a)*q*.5,Math.sin(a)*.25,0,-Math.cos(a)*.25));mk(1,put(o,new THREE.IcosahedronGeometry(.026,1),DM.red,-.55+Math.cos(a)*q*1.1,1.765,-.12+Math.sin(a)*q*1.1))}}""")
+rep("const exitT=ctex(","const exM=new THREE.MeshBasicMaterial({color:'#8d9c90'});const exitT=ctex(")
+rep("new THREE.MeshBasicMaterial({map:exitT,color:'#7d8f85'})","exM")
+rep("  {const M=new Set([AT",SALI+"  {const M=new Set([AT")
+rep("if(o.isMesh&&M.has(o.material))L.push(o)});fuse(room,L)}","if(o.isMesh&&M.has(o.material))L.push(o)});fuse(room,L.filter(o=>o.userData.maa==null));for(const c of[0,1]){const Q=L.filter(o=>o.userData.maa===c);if(Q.length)fuse(mG[c],Q)}}")
+rep("rR:{value:new THREE.Color(0,0,0)}}","rR:{value:new THREE.Color(0,0,0)},rV:{value:new THREE.Color(.2,.19,.17)},rT:{value:1}}")
+rep("uniform vec3 rC,rK,rR;","uniform vec3 rC,rK,rR,rV;uniform float rT;")
+rep("   E+=rR*(.5+.5*n.y);","""   E+=rR*(.5+.5*n.y);
+   /* etuseinän valokiila katonrajasta alas ja himmeämpi sivuseinillä */
+   if(p.z<-11.3){float q=.5+.5*cos(p.x*1.726);E+=rV*(.10+.90*smoothstep(1.2,9.6,p.y))*(.55+.45*q*smoothstep(2.,8.,p.y))*max(.35,n.z+n.y*.4);}
+   else if(abs(p.x)>10.9)E+=rV*.55*smoothstep(-1.,9.,p.y)*exp(-max(0.,p.z+9.)*.10);
+   if(p.y>9.)E+=rV*.35*rT*max(0.,-n.y)*(.4+.6*smoothstep(2.,-10.,p.z));""")
+rep("g.strokeStyle='#ffd9a8';g.setLineDash([]);let last=-1;","g.strokeStyle=M.maa&&!k?'#ffffff':'#ffd9a8';g.setLineDash([]);let last=-1;")
+rep("MBG[k]??(MBG[k]=","MBG[k+'/'+(M.maa||0)]??(MBG[k+'/'+(M.maa||0)]=")
+rep("d.data[i]=20+v*60;d.data[i+1]=46+v*150;d.data[i+2]=50+v*120}","if(k){d.data[i]=20+v*60;d.data[i+1]=46+v*150;d.data[i+2]=50+v*120}else{const w=clamp((v-.05)/.42);[M.maa?[30,150,140,206,160,92]:[14,34,66,104,146,176]].forEach(q=>{for(let j=0;j<3;j++)d.data[i+j]=(q[j]+(q[j+3]-q[j])*w)*(M.maa?.66:1)*(.86+hash(x,y,1)*.14)})}}")
 # sali rakennetaan paloina: selain ehtii piirtää välissä, eikä vuoro pysähdy
-for s in ['  const carN=','  const paintN=','  const deskP=','  const paper=tex(','  const rackT=','  {const M=new Set([AT']: assert t.count('\n'+s)==1,s; t=t.replace('\n'+s,'\n  await new Promise(r=>setTimeout(r,0));\n'+s)
+for s in ['  const carN=','  const paintN=','  const paper=tex(','  const rackT=','  {const M=new Set([AT']: assert t.count('\n'+s)==1,s; t=t.replace('\n'+s,'\n  await new Promise(r=>setTimeout(r,0));\n'+s)
 START=open('valvomo_osa.js').read().split('/*@@*/')
 t=t.replace('@@TEL@@',TEL).replace('@@START@@',START[1])
 out=START[0]+'\n'.join(hel+ppl)+'\n'+t+START[2]
