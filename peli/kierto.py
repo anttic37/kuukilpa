@@ -28,11 +28,11 @@ def o3(g):
         g.evaluate("""()=>{const p=P();for(const x in TAL)p.rk[x]=0;p.cash=300;p.pads=[{r:0,t:0},{r:0,t:0},null];for(const k of['atl','exp','ran','tit','mer','pu0'])p.h[k]={s:88,mx:92,u:3};p.at=1;p.done.sat=1;p.done.ela=1;p.now=[{m:'kuu',h:null,cr:[],ki:0,kk:2},null,null];nk.auki=null;draw(true)}""") if False else g.evaluate("""()=>{const p=P();for(const x in TAL)p.rk[x]=0;p.cash=300;p.pads=[{r:0,t:0},{r:0,t:0},null];for(const k of['atl','exp','ran','tit','mer','pu0'])p.h[k]={s:88,mx:92,u:3};p.at=1;p.done.sat=1;p.done.ela=1;p.now=[{m:'kuu',h:null,cr:[],ki:0,kk:2},null,null]}""")
         for k in ['halli','paja','astro','alustat','tied','museo','puu']:
             g.evaluate(f"document.querySelector('[data-kb={k}]')?.click()");g.wait_for_timeout(150);g.evaluate("document.querySelector('#kpois')?.click()");g.wait_for_timeout(80)
-        g.click('#laukaise');g.wait_for_function("S.ph!=='laukaisu'||S.L&&S.L.st!=='go'");
+        g.click('#laukaise');g.wait_for_function("S.ph!=='vuoro'");
         for _ in range(40):
             ph=g.evaluate("S.ph");
             if ph=='vuoro': break
-            g.evaluate("(document.querySelector('#kor')||document.querySelector('#pel')||document.querySelector('#seulo')||document.querySelector('#jono')||document.querySelector('#ohi')||document.querySelector('#jatkaV')||document.querySelector('#bt button.go')||document.querySelector('#bt button'))?.click()");g.wait_for_timeout(500)
+            g.evaluate("(document.querySelector('#kooGo')||document.querySelector('#kausi')||document.querySelector('#kor')||document.querySelector('#pel')||document.querySelector('#seulo')||document.querySelector('#jono')||document.querySelector('#ohi')||document.querySelector('#jatkaV')||document.querySelector('#bt button.go')||document.querySelector('#bt button'))?.click()");g.wait_for_timeout(500)
         g.wait_for_timeout(600);g.evaluate("document.querySelector('#tvohi')?.click()");g.wait_for_timeout(1200);tila(g,f'vuoro {i} t='+str(g.evaluate('S?S.t:-1')))
     tausta(g,'keskus pelissä')
     for i in range(3):

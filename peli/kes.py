@@ -32,6 +32,7 @@ def peli(g,E,kuvat):
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
         elif ph.startswith('sarja'): rahti(g)
         elif ph=='seuranta': seuranta(g)
+        elif ph in('koolla','kooste'): valit(g,ph)
         elif ph=='vaihto': g.click('#valmis')
         if g.evaluate("S&&P().cash<0"): E.append('miinus')
     return ph,n,ov,pien,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length,Object.keys(S.p[0].ks||{}).length]")

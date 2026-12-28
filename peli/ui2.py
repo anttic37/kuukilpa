@@ -30,6 +30,7 @@ def play(g,kav,E,shots,maa=0,maxs=2500):
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
         elif ph.startswith('sarja'): rahti(g)
         elif ph=='seuranta': seuranta(g)
+        elif ph in('koolla','kooste'): valit(g,ph)
         elif ph=='vaihto': g.click('#valmis')
     return g.evaluate('S.p.map(p=>TJ.filter(k=>p.done[k]).join())'),ph,n,ov,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length]")
 with sync_playwright() as p:
