@@ -39,6 +39,8 @@ function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-
 /* sivuruutu: lähetyksen vaiheet ja aikajana */
 function drawTel(){if(S.pros)return drawArvat();const g=telC.getContext('2d');g.fillStyle='#02090b';g.fillRect(0,0,480,360);if(S.lippu)g.drawImage(S.lippu,404,14,60,36);g.textAlign='left';T2(g,16,42,S.otsikko,'#d6f5e9',24);
   const n=D.length,h=Math.min(46,272/n);D.forEach((d,k)=>{const y=74+k*h,cur=k===S.i&&S.mode!=='win',dn=k<S.i||S.mode==='win';g.fillStyle=dn?'#1d5c3e':cur?'#12382c':'#0a1a1a';g.fillRect(16,y,448,h-7);if(cur){g.fillStyle='#2f9a62';g.fillRect(16,y,448*S.u,h-7);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(16,y,448,h-7)}T2(g,28,y+h/2+3,d[0].toUpperCase(),cur?'#ffffff':dn?'#a5e8c4':'#5f8a80',19)});telT.needsUpdate=true}'''
+# sali rakennetaan paloina: selain ehtii piirtää välissä, eikä vuoro pysähdy
+for s in ['  const carN=','  const paintN=','  const deskP=','  const paper=tex(','  const rackT=','  {const M=new Set([AT']: assert t.count('\n'+s)==1,s; t=t.replace('\n'+s,'\n  await new Promise(r=>setTimeout(r,0));\n'+s)
 START=open('valvomo_osa.js').read().split('/*@@*/')
 t=t.replace('@@TEL@@',TEL).replace('@@START@@',START[1])
 out=START[0]+'\n'.join(hel+ppl)+'\n'+t+START[2]
