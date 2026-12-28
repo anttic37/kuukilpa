@@ -36,7 +36,7 @@ const logo=()=>{const L=kuvat['logo_'+(J[0]?.c?'su':'us')]?.im,x=L?40:0;g.fillSt
 /* uutistenlukija: suun asento tekstin kirjaimista, räpäytys silmien kaistaleesta */
 const SUU=c=>/[aä]/.test(c)?3:/[eij]/.test(c)?4:/[ouyöv]/.test(c)?5:/[mpb .,:]/.test(c)?0:/[lrnhk]/.test(c)?2:1;
 /* kasvoruudun paikka tv-kuvassa: luvut tulostaa tee_juontaja.py */
-const SUUR={us:[204.4,107.3,64.7,141.6],su:[200.2,92.3,73.6,157.5]};
+const SUUR={us:[204.4,107.3,64.7,141.6],su:[188.0,85.3,75.0,142.5]};
 function lukija(q,t){const m=q.c?'su':'us',b=kuvat['luk_'+m]?.im,s=kuvat['suu_'+m]?.im;if(!b)return tausta(t);g.drawImage(b,0,0,W,H);
  const ni=q.inset,I=ni&&otoskuva(ni,ni[0]==='x'?.33:/^l_/.test(ni)?.5:calm()?.3:.15+cl(t/12)*.5,200),k=calm()?1:ss(.0,.5,t);if(I){g.save();g.globalAlpha=k;const x=396,y=78,w=206,h=155;g.fillStyle='#0b1a1f';g.fillRect(x-7,y-7,w+14,h+14);g.fillStyle='#d8d3c4';g.fillRect(x-4,y-4,w+8,h+8);g.drawImage(I,x,y,w,h);g.restore()}
  if(!s||calm())return;const T1=(q.ots+'. '+q.txt).toLowerCase(),n=Math.floor((t-.5)*13.5),ch=n>=0&&n<T1.length?T1[n]:' ',tas=window.Aani?.puhuu?Aani.taso():-1,v=tas<0?(q.puh||q.odo?0:SUU(ch)):tas<.07?0:tas>.5?[3,4,5][(n%3+3)%3]:[1,2,4,5,2,3][(n%6+6)%6],w=s.width/7,h=s.height,[X,Y,DW,DH]=SUUR[m],J=.50,sil=t%3.7>3.55||t%8.3>8.18?6:0;
