@@ -20,6 +20,7 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 
 - Äänet: `aani.js` (`Aani`). Tehosteet `S`, jatkuvat `JA` ja musiikki lasketaan koodilla, puhe tulee paketeista `a/puhe_{uut,lj}_{us,su}.bin`. `aaniKay()` (index.html) valitsee taustan näkymän mukaan ja lennon käänteiden äänet, `fly()` kutsuu `Aani.vaihe/vika/puhu`. Voimakkuudet asetuksissa, M mykistää. Testi: testisivun osio "Äänet".
 - Puhe: vain yleisiä repliikkejä, 25 maata kohti (Antin päätös: ei omaa lausetta joka asialle). USA puhuu englantia ja Neuvostoliitto venäjää; sama asia lukee aina ruudulla suomeksi. Repliikit ovat `tee_puhe.py`:ssä avaimen mukaan (`onnistui`, `vika1`, `rata`…), ja peli valitsee avaimen: uutiset `puheO(q)` (kukin kerran lähetyksessä), lennonjohto `ljoK(vaihe)`, `ljoV()`, `LJT`. Uusi vika tai lento ei tarvitse uutta puhetta. Repliikin muutos: `python3 tee_puhe.py <välikansio>`, tarkistaa puheentunnistuksella.
+- Versio: päävalikossa näkyy versionumero ja muutokset edelliseen (`VERSIOT`, index.html, uusin ensin). Lisää uusi rivi aina, kun peliin tulee pelaajalle näkyvä muutos, lyhyesti pelaajan kielellä.
 - Valikot (index.html): tila `mv.s` (`paa`, `uusi`, `aset`, `tek`, `debug`), näkymä `V.alku`, testisivu `V.testit`. Taustakuva `tv/menu_{us,su}.jpg` valitun maan mukaan. Pelin aikana Esc tai "Valikko" avaa ikkunan `tauP()` (`<dialog id="tau">`), `paaV()` palaa päävalikkoon. Asetukset `asetH()` ovat samat molemmissa.
 
 ## Testit (kansiossa peli/)
