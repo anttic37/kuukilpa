@@ -205,8 +205,8 @@ const TV=(map,lin)=>new THREE.ShaderMaterial({uniforms:{map:{value:map},bl:{valu
 
 let probC=cvs(1200,196),probT=ctex(probC),plateC=cvs(1024,64),plateT=ctex(plateC),mapC=cvs(480,360),mapT=ctex(mapC),telC=cvs(480,360),telT=ctex(telC);
 const F="'Sofia Sans Condensed','Arial Narrow',sans-serif";
-function drawPlate(){const g=plateC.getContext('2d');g.fillStyle='#0a2025';g.fillRect(0,0,1024,64);g.font='800 44px '+F;g.fillStyle='#eef3ea';g.textAlign='left';g.fillText(D[S.i][0],20,47);g.textAlign='right';
-  let m={hold:'Odottaa',fault:'Vika',run:'Suora kuva',pass:'Läpi',win:'Perillä',home:'Keskeytetty'}[S.mode]||'Ei signaalia';if(S.txt)m=S.txt;g.fillStyle=S.mode==='fail'||S.mode==='lost'?'#ff7a5c':'#a9d6c6';g.fillText(m,1004,47);plateT.needsUpdate=true}
+function drawPlate(){const g=plateC.getContext('2d');g.fillStyle='#0a2025';g.fillRect(0,0,1024,64);g.font='800 44px '+F;
+  let m={hold:'Odottaa',fault:'Vika',run:'Suora kuva',pass:'Läpi',win:'Perillä',home:'Keskeytetty'}[S.mode]||'Ei signaalia';if(S.txt)m=S.txt;g.fillStyle=S.mode==='fail'||S.mode==='lost'?'#ff7a5c':'#a9d6c6';const n=D[S.i][0],lev=f=>{g.font='800 '+f+'px '+F;return[g.measureText(n).width,g.measureText(m).width]};let f=44,w=lev(f);while(f>27&&w[0]+w[1]>944)w=lev(--f);const mah=w[0]+w[1]<=944;if(!mah){f=44;while(f>22&&lev(f)[1]>984)f--}g.textAlign='right';g.fillText(m,1004,32+f*.34);if(mah){g.fillStyle='#eef3ea';g.textAlign='left';g.fillText(n,20,32+f*.34)}plateT.needsUpdate=true}
 const T2=(g,x,y,t,c='#9fd8c4',f=13)=>{g.fillStyle=c;g.font='600 '+f+'px ui-monospace,Menlo,Consolas,monospace';g.fillText(t,x,y)};
 const MBG={},mapBG=k=>MBG[k+'/'+(M.maa||0)]??(MBG[k+'/'+(M.maa||0)]=(()=>{const c=cvs(480,360),g=c.getContext('2d');g.fillStyle='#02090b';g.fillRect(0,0,480,360);
   if(k===3){g.strokeStyle='rgba(120,220,200,.10)';for(let i=0;i<13;i++){g.beginPath();g.moveTo(i*40,0);g.lineTo(i*40,360);g.stroke();g.beginPath();g.moveTo(0,i*40);g.lineTo(480,i*40);g.stroke()}g.fillStyle='#ffd98a';g.shadowBlur=26;g.shadowColor='#ffb040';g.beginPath();g.arc(240,180,11,0,7);g.fill();g.shadowBlur=0;g.lineWidth=1.6;return c}

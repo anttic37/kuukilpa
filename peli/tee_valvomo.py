@@ -27,6 +27,9 @@ rep("need=tall?8.1:16.2","need=kap?12.9:tall?8.1:16.2");rep("(tall?43:56)/57.295
 rep("if(lvl===2)R.setPixelRatio(Math.min(devicePixelRatio,1.25)),layout()}","if(lvl>1){tih*=.74;R.setPixelRatio(R.getPixelRatio()*.74);layout()}}")
 rep("[512,384]][lvl])","[512,384],[448,336]][lvl])");rep("lvl=0,sl=0,sn=0","lvl=0,tih=1,sl=0,sn=0")
 rep("}[S.mode]||'Ei signaalia';","}[S.mode]||'Ei signaalia';if(S.txt)m=S.txt;");rep("  const m={hold:'Tauko'","  let m={hold:'Odottaa'")
+# vaiheen nimi ja tilanne samalle riville: pitkä vian teksti pienenee, ja jos tila ei riitä, vaiheen nimi jää pois
+rep("g.fillStyle='#eef3ea';g.textAlign='left';g.fillText(D[S.i][0],20,47);g.textAlign='right';","")
+rep("g.fillText(m,1004,47);plateT.needsUpdate=true}","const n=D[S.i][0],lev=f=>{g.font='800 '+f+'px '+F;return[g.measureText(n).width,g.measureText(m).width]};let f=44,w=lev(f);while(f>27&&w[0]+w[1]>944)w=lev(--f);const mah=w[0]+w[1]<=944;if(!mah){f=44;while(f>22&&lev(f)[1]>984)f--}g.textAlign='right';g.fillText(m,1004,32+f*.34);if(mah){g.fillStyle='#eef3ea';g.textAlign='left';g.fillText(n,20,32+f*.34)}plateT.needsUpdate=true}")
 rep("let base={p:V(0,4.7,10.5)","let pari=false,base={p:V(0,4.7,10.5)")
 TEL='''/* testitila: vihreä onnistuu, punainen on menetys, keltainen viiva on arpa */
 function drawArvat(){const g=telC.getContext('2d'),bad=S.mode==='fail',Y=v=>278-v*206,n=D.length;g.fillStyle='#02090b';g.fillRect(0,0,480,360);g.textAlign='center';
