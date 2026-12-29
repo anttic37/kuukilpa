@@ -21,7 +21,7 @@ window.Aani = (() => {
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
     const pur = ac.createDynamicsCompressor(); pur.threshold.value = -14; pur.ratio.value = 5; pur.attack.value = .004; pur.release.value = .22; pur.connect(ac.destination);
     V.yht = G(as.yht, pur); for (const k of ['teho', 'puhe', 'mus']) V[k] = G(as[k], V.yht); V.sali = kaiku(1.5, 2.6); V.sali.connect(G(.55, V.teho)); V.iso = kaiku(4.2, 2.2); V.iso.connect(G(.7, V.mus)); V.vais = G(1, V.mus);
-    an = ac.createAnalyser(); an.fftSize = 512; an.connect(V.puhe); koh = kohina(0); rus = kohina(1); const n = nyt; nyt = { n: '' }; ac.resume(); tila(n.n, n); return ac;
+    an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .5; an.connect(V.puhe); koh = kohina(0); rus = kohina(1); const n = nyt; nyt = { n: '' }; ac.resume(); tila(n.n, n); return ac;
   }
   const aseta = (k, v) => { as[k] = cl(+v); try { localStorage.setItem('kuukilpa_aani', JSON.stringify(as)); } catch (e) {} if (V[k]) raita(V[k].gain, as[k], .1); };
   const paalla = () => ac && ac.state === 'running' && as.yht > 0;
@@ -58,6 +58,8 @@ window.Aani = (() => {
 
   /* jatkuvat äänet: {o, lopeta(sek)} */
   const jatkuva = (v, nousu = .5) => { const o = G(0, V.teho), L = [], aj = []; raita(o.gain, v, nousu); return { o, L, aj, taso(x, s = .5) { raita(o.gain, x, s); }, lopeta(s = .6) { raita(o.gain, 0, s); aj.forEach(clearInterval); setTimeout(() => { L.forEach(x => { try { x.stop(); } catch (e) {} }); o.disconnect(); }, s * 1000 + 300); } }; };
+  // taustasilmukka: loppu ristiinhäivytetään alkuun, joten saumaa ei kuulu
+  let tvHil = false; const POH = .30, PO = {}, pohja = n => PO[n] ??= fetch(`a/pohja_${n}.mp3`).then(q => { if (!q.ok) throw q.status; return q.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { const sr = b.sampleRate, a = Math.round(.08 * sr), X = Math.round(1.2 * sr), D = b.getChannelData(0), n9 = D.length - 2 * a - X, u = ac.createBuffer(1, n9, sr), U = u.getChannelData(0); for (let i = 0; i < n9; i++) { const k = i / X; U[i] = k < 1 ? D[a + i] * Math.sin(k * Math.PI / 2) + D[a + n9 + i] * Math.cos(k * Math.PI / 2) : D[a + i]; } return u; }).catch(e => { delete PO[n]; throw e; });
   const JA = {
     // raketti: matala jyly, rungon kumina ja pakokaasun räiske. kau = etäisyys 0–1
     raketti(v = 1, kau = 0) { const j = jatkuva(v, 1.1), lp = F('lowpass', 420 - 250 * kau, .7, j.o), mp = F('bandpass', 900, .5, G(.32 * (1 - kau), j.o)); j.L.push(lahde(rus, lp, .7), lahde(rus, F('lowpass', 95, 1.2, G(1.5, j.o)), .5), lahde(koh, mp, .8)); const g = G(.5 * (1 - .7 * kau), j.o), ra = F('bandpass', 1500, .8, g); j.aj.push(setInterval(() => { if (!paalla()) return; const t = T(); for (let i = 0; i < 7; i++) suhina(ra, t + R(0, .22), R(.012, .05), R(.1, .75) ** 2, 'highpass', R(300, 900), .4); }, 210)); const l = ac.createOscillator(); l.frequency.value = 5.3; l.connect(G(60, lp.frequency)); l.start(); j.L.push(l); return j; },
@@ -75,7 +77,8 @@ window.Aani = (() => {
     keskus(maa, v) { const j = jatkuva(1, 2.2), vai = v < 1960 ? 0 : 1; if (maa) { const b = F('bandpass', 360, .8, G(.075, j.o)); j.L.push(lahde(koh, b, .5)); const l = ac.createOscillator(); l.frequency.value = .09; l.connect(G(170, b.frequency)); l.start(); j.L.push(l); } else { const g = G(.05, j.o), b = F('lowpass', 620, .3, g); j.L.push(lahde(koh, b, .6)); const l = ac.createOscillator(); l.frequency.value = .11; l.connect(G(.034, g.gain)); l.start(); j.L.push(l); }
       j.aj.push(setInterval(() => { if (!paalla()) return; const t = T(), x = Math.random(), p = ac.createStereoPanner ? ac.createStereoPanner() : G(1); if (p.pan) p.pan.value = R(-.8, .8); p.connect(j.o); setTimeout(() => p.disconnect(), 8000);
         if (x < .26) { if (maa) for (let i = 0, n = R(2, 5) | 0; i < n; i++) savel(p, R(2600, 3300), t + i * .16, .10, .012, 'sine', R(3300, 4000)); else for (let i = 0, n = R(2, 4) | 0; i < n; i++) savel(p, R(1150, 1350), t + i * .34, .28, .014, 'triangle', R(760, 860)); } else if (x < .44) for (let i = 0, n = R(3, 6) | 0; i < n; i++) { suhina(p, t + i * .42, .05, .035, 'bandpass', 1900, 4); savel(p, 620, t + i * .42, .12, .010, 'triangle'); } else if (x < .56) suhina(p, t, 5, .05, 'lowpass', 190, 1, 130, rus, 1.8); else if (x < .60 && vai) { savel(p, 440, t, .5, .010, 'square'); savel(p, 440, t + .7, .5, .010, 'square'); } }, 3400)); return j; },
-    tv() { const j = jatkuva(1, .3); j.L.push(lahde(koh, F('highpass', 4000, .4, G(.0035, j.o))), lahde(rus, F('lowpass', 130, .7, G(.02, j.o)))); return j; },
+    // televisio: hiljainen kohina ja verkkohurina, pohjalla toimituksen puheensorina (a/pohja_<maa>_<1–3>.mp3, tee_pohja.py) television kaiuttimesta
+    tv(maa = 0, v = 1957) { const j = jatkuva(tvHil ? 0 : 1, .3), P = G(0, F('highpass', 170, .7, F('lowpass', v < 1964 ? 3600 : v < 1980 ? 5200 : 9000, .7, j.o))); j.L.push(lahde(koh, F('highpass', 4000, .4, G(.0035, j.o))), lahde(rus, F('lowpass', 130, .7, G(.02, j.o)))); j.P = P; pohja(`${maa ? 'su' : 'us'}_${v < 1970 ? 1 : v < 1990 ? 2 : 3}`).then(b => { if (tausta !== j) return; const x = ac.createBufferSource(); x.buffer = b; x.loop = true; x.connect(P); x.start(T(), Math.random() * b.duration); j.L.push(x); raita(P.gain, POH, 1.2); }).catch(() => {}); return j; },
   };
 
   for (const k in JV) { const f = JA[k]; JA[k] = (...a) => { const V0 = V.teho, g = G(JV[k], V0); V.teho = g; const j = f(...a); V.teho = V0; const l = j.lopeta; j.lopeta = s => { l(s); setTimeout(() => g.disconnect(), (s ?? .6) * 1000 + 600); }; return j; }; }
@@ -101,7 +104,7 @@ window.Aani = (() => {
   /* mitä ruudulla on nyt */
   function tila(n, x = {}) {
     const u = { n, maa: x.maa || 0, v: x.v || 1957 }; if (nyt.n === n && nyt.maa === u.maa && (!/^(keskus|menu)$/.test(n) || biisi(0, nyt.v) === biisi(0, u.v))) { nyt = u; return; } nyt = u; if (!ac) return; if (n !== 'menu') paketti('lj', u.maa).catch(() => {}); if (n === 'uutiset' || n === 'menu') paketti('uut', u.maa).catch(() => {});
-    tausta?.lopeta(1.2); tausta = n === 'keskus' ? JA.keskus(u.maa, u.v) : n === 'valvomo' ? JA.sali() : n === 'uutiset' ? JA.tv() : null; if (n !== 'uutiset' && n !== 'valvomo') hiljenna();
+    tausta?.lopeta(1.2); tausta = n === 'keskus' ? JA.keskus(u.maa, u.v) : n === 'valvomo' ? JA.sali() : n === 'uutiset' ? JA.tv(u.maa, u.v) : null; if (n !== 'uutiset' && n !== 'valvomo') hiljenna();
     if (n === 'menu' || n === 'keskus') musiikki(biisi(u.maa, u.v), n === 'keskus' ? .75 : 1, 'menu' + u.maa); else musiikki(n === 'suru' ? 'suru' : null, 1);
   }
 
@@ -120,17 +123,25 @@ window.Aani = (() => {
   const PA = {}, paketti = (r, maa) => { const n = `${r}_${maa ? 'su' : 'us'}`; return PA[n] ??= fetch(`a/puhe_${n}.bin`).then(q => { if (!q.ok) throw q.status; return q.arrayBuffer(); }).then(b => { const L = new DataView(b).getUint32(0, true); return { b, a: 4 + L, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), d: {} }; }).catch(e => { delete PA[n]; throw e; }); };
   const pala = (p, s) => p.i[s] && (p.d[s] ??= ac.decodeAudioData(p.b.slice(p.a + p.i[s][0], p.a + p.i[s][0] + p.i[s][1])));
   function hiljenna(s = .08) { if (!puhuu) return; const p = puhuu; puhuu = null; p.pois = 1; raita(p.o.gain, 0, s); if (V.vais) raita(V.vais.gain, 1, 1); setTimeout(() => { p.L.forEach(x => { try { x.stop(); } catch (e) {} }); p.o.disconnect(); }, s * 1000 + 200); }
-  async function puhu(r, maa, lauseet, { radio, kun, jono } = {}) {
+  // lukijan mumina lauseen jälkeen: vaimea ja tukkoinen, sanoista ei saa selvää (a/mumina_<maa>.mp3, tee_mumina.py). me.an = suun liikkeen mittaus ennen vaimennusta
+  const MUA = {}, mumina = maa => { const n = maa ? 'su' : 'us'; return MUA[n] ??= fetch(`a/mumina_${n}.mp3`).then(q => { if (!q.ok) throw q.status; return q.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { delete MUA[n]; throw e; }); };
+  async function mumise(me, maa, t) { try { const b = await mumina(maa); if (me.pois) return; t = Math.max(t, T() + .05); const x = ac.createBufferSource(), q = ac.createAnalyser(), g = G(0, F('lowpass', 520, .5, F('lowpass', 620, .6, me.o))); q.fftSize = 512; q.smoothingTimeConstant = .5; x.buffer = b; x.loop = true; x.connect(q); x.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.31, t + .5); x.start(t, Math.random() * b.duration * .8); me.L.push(x); me.an = q; me.mt = t; me.loppu = 1e9; } catch (e) {} }
+  async function puhu(r, maa, lauseet, { radio, kun, jono, jatko } = {}) {
     if (!kaynnista() || !as.puhe) return 0; if (jono && puhuu) { const p = puhuu, t0 = T(); while (puhuu === p && T() - t0 < 14) await new Promise(q => setTimeout(q, 80)); if (puhuu || p.pois) return 0; } hiljenna(); const me = puhuu = { o: G(1, an), L: [], loppu: 0 };
-    try { const p = await paketti(r, maa), B = (await Promise.all([].concat(lauseet).map(s => pala(p, s)))).filter(Boolean); if (me.pois || !B.length) { if (puhuu === me) puhuu = null; return 0; }
+    try { const p = await paketti(r, maa), B = (await Promise.all([].concat(lauseet).map(s => pala(p, s)))).filter(Boolean); if (me.pois || !B.length) { if (jatko && !me.pois) mumise(me, maa, 0); else if (puhuu === me) puhuu = null; return 0; }
       let o = me.o, t = T() + .05; if (radio) { const w = ac.createWaveShaper(); w.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * 2.6) * .62); w.connect(me.o); o = F('highpass', 420, .8, F('lowpass', 2700, .9, w)); if (radio === 1) { S.piip(V.teho, t); t += .3; } const kes = B.reduce((a, b) => a + b.duration + .12, 0), h = lahde(koh, F('bandpass', 1700, .5, G(.012, me.o))); h.stop(t + kes + .2); me.L.push(h); }
-      if (V.vais) raita(V.vais.gain, .3, .4); for (const b of B) { const x = ac.createBufferSource(); x.buffer = b; x.connect(o); x.start(t); me.L.push(x); t += b.duration + (radio ? .12 : .22); } if (radio === 1) { S.piipl(V.teho, t); t += .25; } me.loppu = t; kun?.(t - T());
+      if (V.vais) raita(V.vais.gain, .3, .4); for (const b of B) { const x = ac.createBufferSource(); x.buffer = b; x.connect(o); x.start(t); me.L.push(x); t += b.duration + (radio ? .12 : .22); } if (radio === 1) { S.piipl(V.teho, t); t += .25; } me.loppu = t; kun?.(t - T()); if (jatko) { mumise(me, maa, t + .15); return t - T(); }
       setTimeout(() => { if (puhuu === me) { puhuu = null; raita(V.vais.gain, 1, 1.5); } }, (t - T()) * 1000 + 80); return t - T(); } catch (e) { if (puhuu === me) puhuu = null; return 0; }
   }
   const D9 = new Float32Array(512), taso = () => { if (!an || !puhuu || !puhuu.loppu) return 0; an.getFloatTimeDomainData(D9); let s = 0; for (const x of D9) s += x * x; return cl(Math.sqrt(s / 512) * 3.6); };
+  /* suun asento puheesta: a = avautuma 0–1 (voimakkuus suhteessa puheen omaan tasoon), s = muoto −1 pyöreä (matala sointi) … 1 leveä (korkea sointi). Vokaalien toinen formantti ja sihinä erottuvat taajuuskaistoista */
+  let F9 = null, huip = .1; const suu = () => { if (!an || !puhuu || !puhuu.loppu) return null; const q9 = puhuu.an && T() > puhuu.mt ? puhuu.an : an; F9 ??= new Uint8Array(an.frequencyBinCount); q9.getByteFrequencyData(F9); q9.getFloatTimeDomainData(D9); let e = 0; for (const x of D9) e += x * x; e = Math.sqrt(e / D9.length); huip = Math.max(e, huip * .997, .03);
+    const hz = ac.sampleRate / an.fftSize, ka = (a, b) => { let s = 0, n = 0; for (let i = Math.max(1, Math.round(a / hz)); i <= b / hz; i++, n++) s += (F9[i] / 255) ** 2; return s / (n || 1); }, m = ka(250, 850), k = ka(850, 1500), y = ka(1750, 3000), h = ka(4200, 8000), S9 = m + k + y + .02;
+    let a = cl((e / huip - .07) / .62) ** .75; const sih = h / (h + m + .01); if (sih > .55) a = Math.min(a, .3); return { a, s: sih > .55 ? .6 : cl(cl((y - k * .55) / S9 * 3.2 - .25, -1, 1) - (m > .12 && y < m * .16 && k < m * .5 ? .8 : 0), -1, 1) }; };
+  const tvHiljaa = x => { tvHil = !!x; if (nyt.n === 'uutiset') tausta?.taso(tvHil ? 0 : 1, .3); };
 
   // selain sallii äänen vasta napautuksesta. Piilossa oleva välilehti on hiljaa
   for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, kaynnista, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  return { tila, vaihe, vika, soi, puhu, hiljenna, taso, aseta, paketti, kaynnista, seis: () => va?.(.3), get as() { return as; }, get nyt() { return nyt; }, get puhuu() { return !!puhuu; }, get levy() { return mus && { k: mus.k, soi: !!mus.x, kohta: mus.x ? T() - mus.t0 : 0 }; }, _: { S, JA, V, get ac() { return ac; }, set ac(x) { ac = x; } } };
+  return { tila, vaihe, vika, soi, puhu, hiljenna, taso, suu, tvHiljaa, aseta, paketti, kaynnista, seis: () => va?.(.3), get as() { return as; }, get nyt() { return nyt; }, get puhuu() { return !!puhuu; }, get levy() { return mus && { k: mus.k, soi: !!mus.x, kohta: mus.x ? T() - mus.t0 : 0 }; }, _: { S, JA, V, get ac() { return ac; }, set ac(x) { ac = x; } } };
 })();
