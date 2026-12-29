@@ -1,6 +1,6 @@
-"""Uutisten maailmankuvat (kuvapalvelu): tv/m_<maa>_<vuosi><k|s>.jpg (k kevät, s syksy). Tekstit ovat index.html:n taulukossa MAAI. Kuvissa ei ole oikeita, tunnistettavia henkilöitä.
+"""Uutisten maailmankuvat (kuvapalvelu): tv/m_<maa>_<vuosi>.jpg, jossa ylhäällä kevät (k) ja alhaalla syksy (s). Tekstit ovat index.html:n taulukossa MAAI. Kuvissa ei ole oikeita, tunnistettavia henkilöitä.
 Käyttö: python3 tee_maailma.py <välikansio> [us_1957 …]"""
-import sys,os
+import sys,os,threading
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from tee_kuva import tee
@@ -199,10 +199,13 @@ K={
 'su_2003s':'October 2003, London. A slender white delta-wing supersonic airliner with a drooped nose landing in evening light, thousands of people at the airport fence seen from behind. Plain white livery, no lettering.'}
 # kuvat, joiden alareunaan tuli tasainen kaista: kuva rajataan sen yläpuolelta (kuvapistettä alkuperäisestä 1024:stä)
 RAJ={'su_1971s': 858, 'su_1985k': 816, 'su_1987s': 828, 'su_1988k': 886, 'su_1990s': 848, 'su_1996s': 878, 'su_1997s': 851, 'su_1999k': 830, 'us_1967k': 895, 'us_1976s': 867, 'us_1980k': 878, 'us_1980s': 857, 'us_1981k': 881, 'us_1984k': 877, 'us_1988s': 827, 'us_1990k': 883, 'us_1991s': 823, 'us_1997k': 849, 'us_1997s': 912, 'us_1998k': 824, 'us_1999s': 887, 'us_2000k': 852, 'us_2000s': 845, 'us_2003s': 890, 'su_1968s': 849, 'su_1989s': 797, 'su_1990k': 770, 'su_1994s': 804, 'us_2001s': 804}
+LUKKO=threading.Lock()
 def yksi(n):
     p=os.path.join(sys.argv[1],n+'.png')
     if not os.path.exists(p) and not tee(p,YHT+K[n]): return n+' EI'
-    a=Image.open(p).convert('RGB');w,h=a.size;h=RAJ.get(n,h);k=h*4//3;a.crop(((w-k)//2,0,(w+k)//2,h)).resize((960,720),Image.LANCZOS).save(f'tv/m_{n}.jpg',quality=84,optimize=True,progressive=True)
+    a=Image.open(p).convert('RGB');w,h=a.size;h=RAJ.get(n,h);k=h*4//3;b=a.crop(((w-k)//2,0,(w+k)//2,h)).resize((960,720),Image.LANCZOS)
+    with LUKKO:
+        F=f'tv/m_{n[:-1]}.jpg';R=Image.open(F).convert('RGB') if os.path.exists(F) else Image.new('RGB',(960,1440));R.paste(b,(0,720*(n[-1]=='s')));R.save(F,quality=86,optimize=True,progressive=True)
     return n
 if __name__=='__main__':
     with ThreadPoolExecutor(7) as e: print(*e.map(yksi,sys.argv[2:] or K))

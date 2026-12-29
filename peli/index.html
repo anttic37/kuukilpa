@@ -528,7 +528,7 @@ const sisN=(m,j,c,h)=>{const n=m.st[j][0],k=osa(m.st[j][1],h),o=(a,mo='',p=0)=>(
  if(m.dq&&PL.includes(k))return/^(Lasku|Nousu)/.test(n)?null:o('kau','',/^(Menomatka|Kaksi ja|Paluumatka)/.test(n)?1:0);if(k==='eva'&&(m.moon&&m.id!=='pek'||m.id==='akm')||/^(Suora lasku|Nousu)/.test(n))return null;
  return o(H,'',/^(Kierros|Viikko|Ensimmäinen viikko|Toinen viikko|Kuun takana)/.test(n)?1:0)},
 sisL=(m,c,h)=>m.st.map((_,j)=>sisN(m,j,c,h)),sisU=(m,c,h)=>h&&(!m.a||h.A)?sisL(m,c,h).filter(x=>x?.p).map(x=>x.n)[0]:null;
-/* mitä maailmassa tapahtui: [vuosi, 0 kevät / 1 syksy, otsikko, teksti], kuva tv/m_<maa>_<vuosi><k|s>.jpg (tee_maailma.py). Joka lähetyksessä yksi: edellisen kauden tapahtuma */
+/* mitä maailmassa tapahtui: [vuosi, 0 kevät / 1 syksy, otsikko, teksti], kuva tv/m_<maa>_<vuosi>.jpg: ylhäällä kevät, alhaalla syksy (tee_maailma.py). Joka lähetyksessä yksi: edellisen kauden tapahtuma */
 const MAAI=[[
 [1956,1,'Puhelut kulkevat Atlantin ali','Ensimmäinen puhelinkaapeli Euroopan ja Amerikan välillä avattiin syyskuussa.'],
 [1957,0,'Liitokiekko lentää pihoilla','Muovinen liitokiekko tuli kauppoihin tammikuussa, ja nyt sitä heitellään joka pihalla.'],
