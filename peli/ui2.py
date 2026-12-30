@@ -28,9 +28,8 @@ def play(g,kav,E,shots,maa=0,maxs=2500):
             if 'l3' not in W and not shots and n>40: W.add('l3');g.screenshot(path='/tmp/u_wide.png',full_page=True)
             g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
-        elif ph.startswith('sarja'): rahti(g)
         elif ph=='seuranta': seuranta(g)
-        elif ph in('koolla','kooste'): valit(g,ph)
+        elif ph in('koolla','kooste','rahti'): valit(g,ph)
         elif ph=='vaihto': g.click('#valmis')
     return g.evaluate('S.p.map(p=>TJ.filter(k=>p.done[k]).join())'),ph,n,ov,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length]")
 with sync_playwright() as p:

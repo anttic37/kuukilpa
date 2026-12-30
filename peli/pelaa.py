@@ -10,7 +10,7 @@ def varaa(g):
         if not g.query_selector(f'[data-va="{i}"]'): continue
         klik(g,f'[data-va="{i}"]');m=g.evaluate(VALITSE)
         klik(g,f'.ms [data-m="{m}"]' if m else f'[data-va="{i}"]')
-    g.evaluate('''()=>{const L=[...document.querySelectorAll('[data-rah^="n:"]')];if(L.length&&P().cash>60){document.querySelector('[data-ostar]:not(:disabled)')?.click();const N=[...document.querySelectorAll('[data-rah^="n:"]')];N[N.length-1].click()}}''')
+    g.evaluate('''()=>{if(!S.jat)return;const p=P();if((!p.rc||p.rc.lv<3)&&p.cash>70)rakRk(p);if(p.rc&&!p.h.rah&&p.cash>40)buy(p,'rah');if(p.rc)rahK(p).filter(k=>p.h[k].s>60&&!p.rc.jono.includes(k)&&!(k==='r5'&&p.done.r5)).forEach(k=>rkJono(p,k));draw()}''')
 def laukaisu(g,ph):
     if ph=='laukaisugo': g.wait_for_function("S.ph!=='laukaisu'||S.L.st!=='go'",timeout=90000)
     elif ph=='laukaisuvika': g.click('#kor' if random.random()<.5 and g.query_selector('#kor') else '#pel')
@@ -19,5 +19,4 @@ def seuranta(g): g.click('#seulo')  # vastustajan loput lennot ohitetaan
 def valit(g,ph):  # 'Katsotaan laukaisut!' ja kauden tulokset
     if ph=='koolla': g.click('#kooGo')
     elif ph=='kooste': g.click('#kausi')
-def rahti(g):
-    g.evaluate("document.querySelector('#sarn')?.click()");g.click('#jono')
+    elif ph=='rahti': g.click('#rjat')

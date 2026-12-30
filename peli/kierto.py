@@ -40,11 +40,11 @@ def o3(g):
         if i==0: tausta(g,'päävalikko pelin jälkeen')
         g.click('#jatka');g.wait_for_timeout(900);tila(g,f'valikko {i}')
 def o4(g):
-    g.click('#rktesti');g.wait_for_timeout(3000);tila(g,'rakennelmat')
+    g.click('#rktesti');g.wait_for_timeout(5000);tila(g,'rakennelmat')
     for i in range(3):
         for j in range(5): g.evaluate(f"[...document.querySelectorAll('[data-rkk]')][{j}]?.click()");g.wait_for_timeout(2200)
         tila(g,f'rakennelmat {i}')
-    g.click('#kpois');g.wait_for_timeout(1500);tila(g,'rakenn. kiinni');tausta(g,'rakennelmien jälkeen')
+    g.evaluate("document.querySelector('#kpois').click()");g.wait_for_timeout(1500);tila(g,'rakenn. kiinni');tausta(g,'rakennelmien jälkeen')
 with sync_playwright() as p:
     k=sys.argv[1];g=avaa(p,{'2':'#katselu','4':'#testaus'}.get(k,''))
     try: {'1':o1,'2':o2,'3':o3,'4':o4}[k](g)

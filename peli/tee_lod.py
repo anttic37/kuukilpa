@@ -3,8 +3,8 @@
 # Aja uudestaan, kun jonkin raketin malli muuttuu.
 from ht import *
 import sys, numpy as np, base64, struct
-L={'us':{'red':'redstone','atl':'atlas','tit':'titan2','atlb':'atlasb','titb':'titan2b','stn':'satv','nov':'nova','suk':'shuttle','uus':'rombus','orb':'shuttle'},
-   'su':{'red':'r5v','atl':'vostokr','tit':'protonl1','atlb':'vostokrb','titb':'protonb','stn':'n1','nov':'ur700','suk':'energia','uus':'energia2','orb':'energia'}}
+L={'us':{'red':'redstone','atl':'atlas','tit':'titan2','rah':'titan4','atlb':'atlasb','titb':'titan2b','stn':'satv','nov':'nova','suk':'shuttle','uus':'rombus','orb':'shuttle'},
+   'su':{'red':'r5v','atl':'vostokr','tit':'protonl1','rah':'zenit','atlb':'vostokrb','titb':'protonb','stn':'n1','nov':'ur700','suk':'energia','uus':'energia2','orb':'energia'}}
 RAJA={'stn':20000,'nov':22000,'suk':34000,'uus':26000,'orb':18000}
 JS='''async ([id,vain])=>{await Mallit.load(id);const o=Mallit.make(id),T=THREE,P=[],C=[],cv={};o.updateMatrixWorld(true);if(vain)o.userData.parts.filter(p=>!/kiertorata|sukkula|buran/i.test(p.name)).forEach(p=>p.parent.remove(p));
 const kuva=t=>{if(!t?.image)return null;return cv[t.uuid]??=(()=>{const W=window._lk??=(()=>{const r=new T.WebGLRenderer(),s=new T.Scene(),m=new T.ShaderMaterial({uniforms:{t:{value:null}},blending:T.NoBlending,depthTest:false,vertexShader:'varying vec2 w;void main(){w=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 w;uniform sampler2D t;void main(){vec4 c=texture2D(t,w);gl_FragColor=vec4(pow(c.rgb,vec3(1./2.2)),c.a);}'});const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);return{r,s,m,c:new T.Camera(),k:new T.WebGLRenderTarget(512,512)}})();const u=t.clone();u.wrapS=u.wrapT=T.RepeatWrapping;u.needsUpdate=true;W.m.uniforms.t.value=u;W.r.setRenderTarget(W.k);W.r.render(W.s,W.c);const d=new Uint8Array(512*512*4);W.r.readRenderTargetPixels(W.k,0,0,512,512,d);u.dispose();return d})()};

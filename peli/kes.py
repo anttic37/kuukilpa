@@ -31,9 +31,8 @@ def peli(g,E,kuvat,kausia=999):
             if kuvat and 'l' not in V and t>8: V.add('l');g.wait_for_timeout(900);g.screenshot(path='/tmp/kes_lento.png')
             g.click('#laukaise' if g.query_selector('#laukaise') else '#ohi')
         elif ph.startswith('laukaisu'): laukaisu(g,ph)
-        elif ph.startswith('sarja'): rahti(g)
         elif ph=='seuranta': seuranta(g)
-        elif ph in('koolla','kooste'): valit(g,ph)
+        elif ph in('koolla','kooste','rahti'): valit(g,ph)
         elif ph=='vaihto': g.click('#valmis')
         if g.evaluate("S&&P().cash<0"): E.append('miinus')
     return ph,n,ov,pien,g.evaluate("[when(),S.win,S.p.map(p=>p.pre),S.log.length,Object.keys(S.p[0].ks||{}).length]")
@@ -73,7 +72,7 @@ with sync_playwright() as p:
     q=g.evaluate('''()=>{let n=0,v=0;const S0=S;for(let i=0;i<40;i++){newGame({kaveri:true});let j=0;while(S.ph!=='loppu'&&j++<200){ai();endTurn()}for(const c of[0,1])for(const h of haudat(c)){n++;if(!(h.n.length===MM[h.m].crew||h.n.length===1&&hasE(MM[h.m]))||h.n.some(x=>!x))v++}}S=S0;return[n,v]}''');print('kuolemat, puutteet',q);assert q[0]>5 and q[1]==0,q
     g.click('[data-kt="kaikki:2"]');g.wait_for_timeout(1500);assert g.evaluate("!!Keskus._s.ositus.kivi?.children.some(c=>c.userData.nimet)&&!!document.querySelector('.kn[data-kn=kivi]')"),'hautausmaa puuttuu'
     g.click('[data-kt="kaikki:0"]')
-    print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa2')") is not None
+    print('testitila',N,g.evaluate("document.documentElement.scrollWidth-innerWidth"),g.E[:5]);assert g.evaluate("localStorage.getItem('kuukilpa4')") is not None
     # 4. 1280x720, kaksinpeli
     g=page(b,1280,720);g.add_init_script("try{window.EI3D=1}catch(e){}");g.goto('http://localhost:8123/index.html#testaus');g.evaluate("{const o=setTimeout;window.setTimeout=(f,t)=>o(f,t/20)}");g.click('[data-o=kaveri] [data-v="1"]')
     print('peli 1280 kaksin',peli(g,g.E,False,**({'kausia':4} if 'lyhyt' in sys.argv else {})),g.E[:5]);g.screenshot(path='/tmp/kes_lev.png')
