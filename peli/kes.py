@@ -23,7 +23,7 @@ def peli(g,E,kuvat,kausia=999):
             if kuvat and t in(0,6,14,22,30,44,58) and t not in V:
                 V.add(t);g.wait_for_timeout(700);g.screenshot(path=f'/tmp/kes_{t:02d}.png')
                 pien+=g.evaluate("[...document.querySelectorAll('#kes3 .kn')].filter(b=>b.style.display!=='none').map(b=>b.getBoundingClientRect()).filter(r=>r.right>document.querySelector('#ks').getBoundingClientRect().right+1).map(r=>[r.left,r.right])")
-            for k in('halli','paja','asema','astro'):
+            for k in('tutk','astro'):
                 if not g.query_selector(f'.kp [data-kb={k}]'): continue
                 g.click(f'.kp [data-kb={k}]');assert g.evaluate("document.activeElement.id")=='kpois','kohdistus';g.evaluate(OSTA);g.click('#kpois')
             if g.query_selector('#noppa'): g.click('#noppa')
