@@ -534,17 +534,20 @@ function silmukka(t) {
 }
 
 /* ---------- rajapinta ---------- */
-let kir; const kirjastot = () => kir ??= (async () => { if (!window.THREE) await load(CDN + 'build/three.min.js'); if (!window.KeskusRak) await load('keskus_rak.js'); if (!THREE.OrbitControls) await load(CDN + 'examples/js/controls/OrbitControls.js'); if (!RAK.us.atl) await Promise.all(['us', 'su'].map(raketit)); })().catch(e => { kir = null; throw e; });
+// rakettimallit (3,4 Mt maata kohti) ladataan vain sille maalle, joka on näkyvissä
+const RH = {}, haeRak = m => RH[m] ??= raketit(m).catch(e => { delete RH[m]; throw e; });
+let kir; const kirjastot = () => kir ??= (async () => { if (!window.THREE) await load(CDN + 'build/three.min.js'); if (!window.KeskusRak) await load('keskus_rak.js'); if (!THREE.OrbitControls) await load(CDN + 'examples/js/controls/OrbitControls.js'); })().catch(e => { kir = null; throw e; });
 let valmis = false, virhe = false;
 function liita(isanta, t, opt = {}) {
   o = opt; tila = t; if (!el) { const c = document.createElement('style'); c.textContent = CSS; document.head.append(c); el = document.createElement('div'); el.id = 'kes3'; el.innerHTML = '<div class="km">Avataan avaruuskeskusta…</div>'; }
   if (el.parentNode !== isanta) isanta.append(el);
-  if (!valmis) { if (virhe) return; kirjastot().then(() => { if (valmis) return; try { alusta3(); } catch (e) { throw e; } valmis = true; koko(); sovita(true); yleis(true); kohdista(true); const alku = () => { el.querySelector('.km')?.remove(); if (!raf) silmukka(performance.now()); }; (window.kaannaVarj?.(rnd, scene, cam) || Promise.resolve()).then(alku, alku); }).catch(e => { console.error(e); virhe = true; const m = el.querySelector('.km'); if (m) m.textContent = 'Kolmiulotteista näkymää ei saatu auki. Rakennukset löytyvät alla olevasta listasta.'; }); return; }
+  if (!valmis) { if (virhe) return; kirjastot().then(() => haeRak(tila.maa)).then(() => RAK[tila.maa].atl || haeRak(tila.maa)).then(() => { if (valmis) return; try { alusta3(); } catch (e) { throw e; } valmis = true; koko(); sovita(true); yleis(true); kohdista(true); const alku = () => { el.querySelector('.km')?.remove(); if (!raf) silmukka(performance.now()); }; (window.kaannaVarj?.(rnd, scene, cam) || Promise.resolve()).then(alku, alku); }).catch(e => { console.error(e); virhe = true; const m = el.querySelector('.km'); if (m) m.textContent = 'Kolmiulotteista näkymää ei saatu auki. Rakennukset löytyvät alla olevasta listasta.'; }); return; }
+  if (!RAK[tila.maa].atl) { const m = tila.maa; haeRak(m).then(() => { if (el.isConnected && tila.maa === m) { koko(); sovita(false); if (!raf) silmukka(performance.now()); } }).catch(e => console.error(e)); return; }
   koko(); sovita(false); if (!raf) silmukka(performance.now());
 }
 function kohdeF(id, heti) { if (kohde === (id || null) && !heti) return; kohde = id || null; if (valmis) kohdista(heti); }
 function irti() { cancelAnimationFrame(raf); raf = 0; }
 // koodilla tehty viitekuva maastosta kuvageneraattorille
 function viite(m, W = 1024) { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), s = W / (2 * R); g.setTransform(s, 0, 0, s, W / 2, W / 2); luonto(g, m); return c.toDataURL('image/png'); }
-return { liita, kohde: kohdeF, sarja, irti, viite, OSAT, get _s() { return { scene, cam, ctl, rnd, naky, tyot, ositus, anim, valmis, virhe, kohde, nimet, maailma }; }, _p() { dirty = true; } };
+return { liita, esi: m => haeRak(m).catch(() => {}), kohde: kohdeF, sarja, irti, viite, OSAT, get _s() { return { scene, cam, ctl, rnd, naky, tyot, ositus, anim, valmis, virhe, kohde, nimet, maailma }; }, _p() { dirty = true; } };
 })();
