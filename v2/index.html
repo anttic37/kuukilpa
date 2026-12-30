@@ -744,10 +744,10 @@ function reach(g,s,x,y,z,pole=[1,-1,-.3],o={}){const S=s>0?'L':'R',U=g.B[S+'_Upp
   _w3.subVectors(wp(E,_w1),wp(U,_w2));swing(U,_w5.subVectors(e,A).normalize());g.updateWorldMatrix(true,true);
   _w3.subVectors(wp(H,_w1),wp(E,_w2));swing(E,_w5.subVectors(t,e).normalize());g.updateWorldMatrix(true,true);
   if(o.tw){const f=_w5.subVectors(t,e).normalize().clone();rot(g,S+'_Forearm',f.x,f.y,f.z,s*o.tw*.45);rot(g,S+'_Hand',f.x,f.y,f.z,s*o.tw*.55)}
-  if(o.hy)rot(g,S+'_Hand',0,1,0,s*o.hy);if(o.hx)rot(g,S+'_Hand',1,0,0,o.hx);curl(g,S,o.curl??.35)}
+  if(o.hy)rot(g,S+'_Hand',0,1,0,s*o.hy);if(o.hx)rot(g,S+'_Hand',1,0,0,o.hx);curl(g,S,o.curl??.35,o.ix)}
 /* sormet: 0 suora, 1 nyrkki. Taivutus kämmenen poikki kulkevan akselin ympäri */
-function curl(g,S,a){const B=g.B,H=B[S+'_Hand'];if(!B[S+'_Finger1'])return;g.updateWorldMatrix(true,true);const f=wp(B[S+'_Finger2'],V(0,0,0)).sub(wp(H,_w1)).normalize(),ac=wp(B[S+'_Finger1'],V(0,0,0)).sub(wp(B[S+'_Finger4'],_w1)).normalize().multiplyScalar(S==='L'?-1:1);ac.addScaledVector(f,-ac.dot(f)).normalize();
-  for(let i=1;i<5;i++)for(const [n,k] of [['',1.25],['1',1.5],['2',1.0]])rot(g,S+'_Finger'+i+n,ac.x,ac.y,ac.z,a*k*(1+(i-2.5)*.06));
+function curl(g,S,a,ix){const B=g.B,H=B[S+'_Hand'];if(!B[S+'_Finger1'])return;g.updateWorldMatrix(true,true);const f=wp(B[S+'_Finger2'],V(0,0,0)).sub(wp(H,_w1)).normalize(),ac=wp(B[S+'_Finger1'],V(0,0,0)).sub(wp(B[S+'_Finger4'],_w1)).normalize().multiplyScalar(S==='L'?-1:1);ac.addScaledVector(f,-ac.dot(f)).normalize();
+  for(let i=1;i<5;i++)for(const [n,k] of [['',1.25],['1',1.5],['2',1.0]])rot(g,S+'_Finger'+i+n,ac.x,ac.y,ac.z,(i===1&&ix!=null?ix:a)*k*(1+(i-2.5)*.06));
   /* peukalo taittuu sormien päälle: kohti etusormen keskiniveltä */
   if(a>.3){const t=wp(B[S+'_Finger21'],V(0,0,0)).lerp(wp(B[S+'_Finger22'],_w1),.6);for(const [n,m,k] of [['','1',.55],['1','2',.75]]){const b=B[S+'_Finger0'+n];g.updateWorldMatrix(true,true);const o=wp(b,V(0,0,0));_w3.subVectors(wp(B[S+'_Finger0'+m],_w1),o).normalize();const d=t.clone().sub(o).normalize();swing(b,_w5.copy(_w3).lerp(d,a*k).normalize().clone())}}}
 /* ---- asennot ---- */
@@ -767,46 +767,108 @@ const STS=[
 /* juhlaeleet: ala- ja yläasento, joiden välillä liikutaan; f = tahti, s = 1 seisten, 0 istuen */
 const both=(g,...a)=>{for(const s of[1,-1])reach(g,s,...a)};
 const JOY=[
- {n:'taputus',f:3.1,A:g=>both(g,.15,-.13,.31,[1,-1,-.2],{curl:.1,hy:.35}),B:g=>both(g,.066,-.11,.32,[1,-1,-.2],{curl:.1,hy:.7})},
+ {n:'taputus',f:3.1,A:g=>both(g,.17,-.14,.30,[1,-1,-.2],{curl:.1,hy:.3}),B:g=>both(g,.045,-.11,.32,[1,-1,-.2],{curl:.06,hy:.6})},
  {n:'nyrkki',f:1.7,A:g=>{HANG(g,1);reach(g,-1,.24,-.02,.24,[.6,-1,-.3],{curl:1,cl:.1})},B:g=>{HANG(g,1);reach(g,-1,.23,.29,.21,[.9,-.5,.4],{curl:1,cl:.4,noDrop:1})}},
  {n:'tuuletus',f:2.0,A:g=>{rot(g,'Spine1',1,0,0,.1);both(g,.17,-.10,.24,[.7,-1,-.6],{curl:1})},B:g=>{rot(g,'Spine1',1,0,0,-.04);both(g,.24,-.02,.20,[.8,-1,-.5],{curl:1,cl:.12})}},
  {n:'kädet ylös',f:.8,A:g=>{rot(g,'Spine2',1,0,0,-.06);both(g,.33,.33,.16,[1,-.5,.3],{curl:.85,cl:.42,noDrop:1})},B:g=>{rot(g,'Spine2',1,0,0,-.1);both(g,.29,.42,.12,[1,-.4,.3],{curl:.85,cl:.5,noDrop:1})}},
  {n:'helpotus',f:.25,A:g=>{rot(g,'Spine2',1,0,0,-.1);both(g,.085,.29,.03,[1,-.1,.35],{curl:.3,cl:.3,noDrop:1,tw:.4});rot(g,'Head',1,0,0,-.08)},B:g=>{rot(g,'Spine2',1,0,0,-.05);both(g,.08,.27,.05,[1,-.2,.5],{curl:.3,cl:.3,noDrop:1,tw:.4});rot(g,'Head',1,0,0,.1)}},
  {n:'olalle',f:1.3,turn:1,A:g=>{HANG(g,-1);reach(g,1,.33,-.03,.33,[.6,-1,-.2],{curl:.25,cl:.1})},B:g=>{HANG(g,-1);reach(g,1,.35,.05,.32,[.6,-1,-.2],{curl:.25,cl:.15})}},
- {n:'vilkutus',f:1.5,A:g=>{HANG(g,1);reach(g,-1,.26,.22,.18,[.8,-1,.2],{curl:.1,cl:.3,noDrop:1})},B:g=>{HANG(g,1);reach(g,-1,.36,.20,.17,[.8,-1,.2],{curl:.1,cl:.3,noDrop:1})}}];
+ {n:'vilkutus',f:1.5,A:g=>{HANG(g,1);reach(g,-1,.26,.22,.18,[.8,-1,.2],{curl:.1,cl:.3,noDrop:1})},B:g=>{HANG(g,1);reach(g,-1,.36,.20,.17,[.8,-1,.2],{curl:.1,cl:.3,noDrop:1})}},
+ {n:'olalle',f:1.3,turn:1,A:g=>{HANG(g,1);reach(g,-1,.33,-.03,.33,[.6,-1,-.2],{curl:.25,cl:.1})},B:g=>{HANG(g,1);reach(g,-1,.35,.05,.32,[.6,-1,-.2],{curl:.25,cl:.15})}}];
 const GRIEF=[
  g=>{rot(g,'Spine',1,0,0,.26);both(g,.055,.11,.15,[.8,-1,.4],{curl:.35,tw:.9});rot(g,'Head',1,0,0,.38)},
  g=>{both(g,.085,.28,.03,[1,-.1,.4],{curl:.3,cl:.3,noDrop:1,tw:.4});rot(g,'Head',1,0,0,.12)},
  g=>{rot(g,'Spine',1,0,0,.1);reach(g,1,.05,-.26,.24,[1,-.5,-.2],{curl:.5});reach(g,-1,.045,.15,.15,[.7,-1,.3],{curl:.4,tw:.8});rot(g,'Head',1,0,0,.32)},
  g=>{reach(g,1,.2,-.32,.3,[1,-1,-.4],{curl:.5});reach(g,-1,.2,-.32,.3,[1,-1,-.4],{curl:.5});rot(g,'Head',1,0,0,.2)}];
-function person(p,k,x,y,z,ry,sd,st=0){const o=grp(p,0,0,0),g=human(k),h=n=>hash(sd,n,17);o.add(g);
-  /* asennot lasketaan kerran hahmon ollessa suorassa origossa */
-  const LEG=/Thigh|Calf|Foot/,pose=(f,b)=>{(b||(()=>g.reset()))(g);f&&f(g);return g.grab()},legs=st?pose(null,stand):pose(null,g=>sit(g,.1)),sta=pose(null,stand);
-  const n0=Math.floor(h(1)*5),IDLE=st?[STS[(st-1)*2%3],STS[1],STS[st===1?0:2]].map(f=>pose(f)):[SITS[0],SITS[n0],SITS[(n0+1+Math.floor(h(2)*3))%5]].map(f=>pose(f));
-  const mk=(q,b)=>({f:q.f,turn:q.turn,A:pose(q.A,b),B:pose(q.B,b)}),J0=[0,1,2].map(i=>mk(JOY[i],g=>sit(g,.0))),J1=JOY.map(q=>mk(q,stand)),SAD=(st?[1,2,0]:[0,1,2,3]).map(i=>pose(GRIEF[i],st?stand:g=>sit(g,.1)));
-  o.poses={IDLE,J0,J1,SAD};
+/* ---- salin väki: asennot lasketaan kerran hahmotyyppiä kohti, liikkeet syntyvät ajossa ----
+   Istuva väki näppäilee, painaa nappeja, kirjoittaa, juttelee ja katselee ruutuja. Siirtymä asennosta toiseen kulkee selästä sormiin
+   pienellä viiveellä. Seisova siirtää painoa jalalta toiselle ja kääntyy askelin. Noustessa selkä kumartuu ensin ja tuoli rullaa taakse. */
+const RIST=g=>{reach(g,1,-.085,-.235,.165,[1,-.9,-.1],{curl:.35});reach(g,-1,-.075,-.185,.215,[1,-.9,-.1],{curl:.3})},
+ ISTU={k1:SITS[0],leuka:SITS[1],syli:SITS[2],kuul:SITS[3],noj:SITS[4],
+  k2:g=>{sit(g,.2);reach(g,1,.25,-.28,.42,[1,-1,-.4],{curl:.28});reach(g,-1,.05,-.27,.40,[1,-1,-.4],{curl:.3})},
+  k3:g=>{sit(g,.18);reach(g,1,.07,-.28,.38,[1,-1,-.4],{curl:.3});reach(g,-1,.28,-.26,.44,[1,-1,-.4],{curl:.25})},
+  nO:g=>{sit(g,.27);reach(g,1,.17,-.28,.38,[1,-1,-.4],{curl:.35});reach(g,-1,.33,-.13,.53,[1,-1,-.3],{curl:.75,ix:.08})},
+  nV:g=>{sit(g,.27);reach(g,-1,.16,-.28,.38,[1,-1,-.4],{curl:.35});reach(g,1,.31,-.12,.53,[1,-1,-.3],{curl:.75,ix:.08})},
+  kirj:g=>{sit(g,.3);reach(g,1,.17,-.3,.34,[1,-1,-.3],{curl:.2});reach(g,-1,.08,-.29,.36,[1,-1,-.3],{curl:.75,tw:.3});rot(g,'Head',1,0,0,.26)},
+  kyyn:g=>{sit(g,.32);both(g,.03,-.055,.27,[1,-1,.1],{curl:.6,tw:.4});rot(g,'Head',1,0,0,-.1)},
+  rist:g=>{sit(g,-.1);RIST(g)},
+  tuki:g=>{sit(g,.3);both(g,.25,-.33,.30,[1,-.3,-.8],{curl:.1})},
+  juV:g=>{sit(g,.06);rot(g,'Spine1',0,1,0,.3);rot(g,'Spine2',0,1,0,.22);reach(g,1,.3,-.17,.3,[1,-1,-.3],{curl:.25,tw:-.4});reach(g,-1,.16,-.29,.36,[1,-1,-.4],{curl:.35})},
+  juO:g=>{sit(g,.06);rot(g,'Spine1',0,1,0,-.3);rot(g,'Spine2',0,1,0,-.22);reach(g,-1,.3,-.17,.3,[1,-1,-.3],{curl:.25,tw:-.4});reach(g,1,.16,-.29,.36,[1,-1,-.4],{curl:.35})}},
+ SEIS={lant:STS[0],leuka:STS[1],nojaa:STS[2],rist:g=>{stand(g);RIST(g)},
+  selk:g=>{stand(g);both(g,.03,-.45,-.16,[1,-.1,-.55],{curl:.5})},
+  roik:g=>{stand(g);HANG(g,1);HANG(g,-1)},
+  kuul:g=>{stand(g);reach(g,1,.13,.165,.03,[1,-.5,.5],{curl:.5,tw:.8});HANG(g,-1)},
+  osoi:g=>{stand(g);rot(g,'Spine1',1,0,0,.07);HANG(g,1);reach(g,-1,.24,.02,.56,[.7,-1,-.2],{curl:.85,ix:.04,noDrop:1})},
+  juV:g=>{stand(g);rot(g,'Spine1',0,1,0,.22);reach(g,1,.27,-.2,.3,[1,-1,-.3],{curl:.25,tw:-.4});HANG(g,-1)},
+  juO:g=>{stand(g);rot(g,'Spine1',0,1,0,-.22);reach(g,-1,.27,-.2,.3,[1,-1,-.3],{curl:.25,tw:-.4});HANG(g,1)}},
+ PK={},LEG=/Thigh|Calf|Foot/,mj=u=>{u=clamp(u);return u*u*u*(10-15*u+6*u*u)},
+ /* liike alkaa selästä ja etenee käteen (s) */
+ VII=n=>/Finger/.test(n)?.17:/Hand/.test(n)?.13:/Forearm/.test(n)?.08:/UpperArm/.test(n)?.04:/Clavicle/.test(n)?.02:0;
+function asennot(k,g){if(PK[k])return PK[k];const pose=(f,b)=>{(b||(()=>g.reset()))(g);f&&f(g);return g.grab()},mk=(q,b)=>({n:q.n,f:q.f,turn:q.turn,A:pose(q.A,b),B:pose(q.B,b)}),kaikki=o=>Object.fromEntries(Object.entries(o).map(([n,f])=>[n,pose(f)])),s0=g=>sit(g,0),s1=g=>sit(g,.1);
+  const P={sit:pose(null,s1),sta:pose(null,stand),I:kaikki(ISTU),S:kaikki(SEIS),J0:[0,1,2].map(i=>mk(JOY[i],s0)),J1:JOY.map(q=>mk(q,stand)),SAD0:GRIEF.map(q=>pose(q,s1)),SAD1:GRIEF.slice(0,3).map(q=>pose(q,stand)),AX:{}};
+  /* akselit vanhemman luun koordinaatistossa: x eteenpäin taivutus, y kierto vasemmalle, z kallistus */
+  g.reset();g.updateWorldMatrix(true,true);const q=new THREE.Quaternion();for(const n of['Spine1','Spine2','Head','L_Thigh','R_Thigh','L_Calf','R_Calf','L_Foot','R_Foot','L_UpperArm','R_UpperArm']){g.B[n].parent.getWorldQuaternion(q).invert();P.AX[n]=[V(1,0,0),V(0,1,0),V(0,0,1)].map(a=>a.applyQuaternion(q))}
+  return PK[k]=P}
+function person(p,k,x,y,z,ry,sd,st=0){const o=grp(p,0,0,0),g=human(k);o.add(g);
+  /* asennot lasketaan hahmon ollessa suorassa origossa */
+  const P=asennot(k,g),L0=st?P.S:P.I,SAD=st?P.SAD1:P.SAD0;
   g.reset();o.position.set(x,y,z);o.rotation.y=ry;o.rotation.order='YXZ';
   /* kuulokkeet */
   const hd=g.B.Head,hs=grp(null);g.updateWorldMatrix(true,true);const w=hd.getWorldPosition(V(0,0,0));hs.position.copy(w).add(V(0,.085,0));hs.rotation.y=ry;put(hs,new THREE.TorusGeometry(.094,.007,8,22,3.14),AS.plast,0,.012,0);for(const s of[-1,1])put(hs,G.cyl(.032,.032,.028,16),AS.plast,s*.094,0,.004,0,0,1.571);put(hs,G.cyl(.004,.004,.12,6),AS.plast,.085,-.045,.055,1.15,0,.25);fuse(hs,[...hs.children]);o.parent.updateWorldMatrix(true,false);o.parent.add(hs);hs.updateMatrixWorld(true);hd.attach(hs);
-  const ns=Object.keys(IDLE[0]),Q={};for(const n of ns)Q[n]=IDLE[0][n].clone();o.k=sd;const e0=Math.random()*99,rnd=Math.random,_e=new THREE.Euler(),_a=new THREE.Quaternion(),_b=new THREE.Quaternion();
-  let lt=null,su=0,trn=0,ev=0,job=null,t1=0,rate=5,ph=0,amp=1,idl=0,idT=0,sadA=null,sT=0,sadOn=false,last=-1;
-  /* jokainen reagoi omalla viiveellään, omalla eleellään ja omassa tahdissaan */
-  const next=(t,big,first)=>{const S1=st||big&&(job?job.s:rnd()<.62),L=S1?J1:J0;let i;do{i=S1?(first?[0,0,1,2,3,3,4,6,1][Math.floor(rnd()*9)]:[0,0,0,5,2,6,3,0,4][Math.floor(rnd()*9)]):[0,0,1,2][Math.floor(rnd()*4)]}while(i===last&&rnd()<.8);last=i;job={g:L[i],s:S1,from:t,to:t+(i===0?2.5+rnd()*4:1.4+rnd()*2.4),f:L[i].f*(.8+rnd()*.4),r:0};ph=rnd()*6;amp=.75+rnd()*.25};
-  o.tick=(t,E,bad,stress)=>{const dt=lt==null?0:clamp(t-lt,0,.1);lt=t;
-    if(E&&E.at!==ev){ev=E.at;job=null;t1=rnd()<(E.big?.93:.38)?t+.12+(-Math.log(1-rnd()*.95))*(E.big?.75:.45):1e9;o.end=E.big?t+9+rnd()*10:t+1.1+rnd()*1.1}
+  const rnd=Math.random,ran=(a,b)=>a+rnd()*(b-a),val=L=>{let s=0;for(const q of L)s+=q[1];s*=rnd();for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
+  const alku=st?(st>1?L0.nojaa:[L0.lant,L0.rist,L0.selk,L0.leuka][sd%4]):[L0.k1,L0.k2,L0.kuul,L0.kyyn,L0.kirj,L0.leuka][Math.floor(hash(sd,1,17)*6)],ns=Object.keys(alku).filter(n=>!(LEG.test(n))),nl=Object.keys(alku).filter(n=>LEG.test(n)),DL=Object.fromEntries(ns.map(n=>[n,VII(n)]));
+  const Q={},F={};for(const n of ns){Q[n]=alku[n].clone();F[n]=alku[n].clone()}o.k=sd;const e0=rnd()*99,_a=new THREE.Quaternion(),_b=new THREE.Quaternion(),_e=new THREE.Euler();
+  let lt=null,su=st?1:0,ylos=0,ev=0,job=null,t1=0,last=-1,sadOn=false,sT=0,sadN=0,sg={A:alku,B:null,t0:-9,D:1},jono=[],stT=0,te='',jut=0,yw=0,tn=null,sx=0,s0=0,s1=0,sxT=-9,sxN=0,ka={y:0,p:0,y0:0,p0:0,y1:0,p1:0,t0:-9,D:.4,n:0},puis=-9;
+  const lisaa=(n,x,y,z)=>{const A=P.AX[n],q=g.B[n].quaternion;if(z)q.premultiply(_b.setFromAxisAngle(A[2],z));if(x)q.premultiply(_b.setFromAxisAngle(A[0],x));if(y)q.premultiply(_b.setFromAxisAngle(A[1],y))},tq=(n,x,y,z)=>g.B[n].quaternion.multiply(_b.setFromEuler(_e.set(x,y,z)));
+  /* siirry asentoon: kesto liikkeen pituuden mukaan */
+  const siirry=(t,A,B=null,no=1,f=1,muoto='')=>{let m=0;for(const n of['L_UpperArm','R_UpperArm','L_Forearm','R_Forearm','Spine1'])m=Math.max(m,Q[n].angleTo(A[n]));for(const n of ns)F[n].copy(Q[n]);sg={A,B,t0:t,D:clamp(.34+.44*m,.4,1.25)*no,f,muoto}};
+  const katso=(t,y,p,D)=>{ka.y0=ka.y;ka.p0=ka.p;ka.y1=y;ka.p1=p;ka.t0=t;ka.D=D??clamp(.22+Math.abs(y-ka.y)*.45+Math.abs(p-ka.p)*.4,.24,.7)};
+  const kaanny=(t,b)=>{if(Math.abs(b-yw)>.06&&!(tn&&t<tn.t0+1.15))tn={t0:t,a:yw,b,s:b>yw?0:1}};
+  /* naapuri vastaa juttuun: kumpikin kääntyy toista kohti */
+  o.juttele=(d,t,kes)=>{if(job||sadOn||su>.02&&!st)return false;te='juttu';jut=d;jono=[];siirry(t,L0[d>0?'juV':'juO']);stT=t+kes;ka.n=0;return true};
+  /* seuraava työ */
+  const tyo=(t,h)=>{if(jono.length){const [A,k]=jono.shift();siirry(t,L0[A],null,.85);stT=t+sg.D+k;return}
+    const N=o.naap&&t>puis?1:0;te=st?val(st>1?[['nojaa',4],['osoi',1.6],['leuka',1],['rist',1],['juttu',2*N]]:[['lant',2],['rist',2.2],['selk',1.6],['leuka',1.4+h],['kuul',1.1+h],['osoi',.7],['roik',.8],['juttu',.8*N]])
+      :val([['napp',5-2*h],['nappi',2],['kirj',1.5*(1-h)],['leuka',1.4+h],['syli',.7*(1-h)],['kuul',1.4+1.6*h],['noj',.9],['rist',.9*(1-.6*h)],['kyyn',1+2*h],['juttu',1.5*N*(1-h)]]);
+    ka.n=Math.min(ka.n,t+.3);let A=te,k=ran(3.5,9);
+    if(te==='napp'){for(let i=0,n=2+rnd()*4|0;i<n;i++)jono.push([['k1','k2','k3'][rnd()*3|0],ran(.5,2)]);A='k1';k=ran(.6,2)}
+    else if(te==='nappi'){A=rnd()<.6?'nO':'nV';k=ran(.25,.6);jono.push(['k1',ran(1,3)]);if(rnd()<.35)jono.unshift([A==='nO'?'nV':'nO',.3])}
+    else if(te==='osoi'){k=ran(1.2,2.6);jono.push([st>1?'nojaa':'roik',ran(2,4)])}
+    else if(te==='juttu'){jut=o.naap.d;k=ran(2.5,6);puis=t+k+ran(8,20);if(rnd()<.8)o.naap.o.juttele(-jut,t+.35,k);A=jut>0?'juV':'juO'}
+    siirry(t,L0[A]);stT=t+sg.D+k;if(st===1)kaanny(t,te==='juttu'?jut*.55:rnd()<.45?ran(-.35,.35):yw)};
+  /* jokainen iloitsee omalla viiveellään, omalla eleellään ja omassa tahdissaan */
+  const next=(t,big,first)=>{const S1=st||big&&!o.istuu&&(job?job.s:rnd()<.86),L=S1?P.J1:P.J0,nv=o.naap&&S1;let i;do{i=S1?(first?[1,2,3,3,3,4,1,0][rnd()*8|0]:val([[0,6],[1,.8],[2,.8],[3,.8],[4,.5],[6,.7],[5,nv?1.6:0]])):(first?[1,2,0]:[0,0,0,1,2])[rnd()*(first?3:5)|0]}while(i===last&&rnd()<.8);last=i;
+    let q=L[i];if(q.turn&&o.naap.d<0)q=L[7];const nou=S1&&su<.35;job={g:q,s:S1,from:t,to:t+(i===0?ran(2.8,6.5):ran(1.3,2.6))+(nou?.7:0),f:q.f*ran(.88,1.14),am:ran(.8,1),od:nou?t+.5:0};te='ilo';if(nou)siirry(t,L0.tuki,null,.5);else aloita(t);katso(t,q.turn?o.naap.d*.5:ran(-.25,.25),i===3?-.22:-.1)};
+  const aloita=t=>{job.od=0;job.t0=t;siirry(t,job.g.A,job.g.B,.72,job.f,job.g.n);if(st||su>.9)kaanny(t,job.g.turn?o.naap.d*.7:0)};
+  o.tick=(t,E,bad,stress=0)=>{const dt=lt==null?0:clamp(t-lt,0,.1);if(lt==null){stT=t+rnd()*3;sxN=t+rnd()*5}lt=t;
+    if(E&&E.at!==ev){ev=E.at;job=null;t1=rnd()<(E.big?.95:.38)?t+.15+(-Math.log(1-rnd()*.95))*(E.big?.6:.45):1e9;o.end=E.big?t+9+rnd()*10:t+1.1+rnd()*1.1}
     if(!E)t1=1e9,job&&(job.to=Math.min(job.to,t+.2+rnd()*.5),o.end=Math.min(o.end,job.to));
-    if(t>=t1&&!job&&t<o.end)next(t,E&&E.big,true);if(job&&t>job.to){if(t<o.end&&E)next(t,E.big,false);else{job=null;t1=1e9}}
-    if(bad>.05){if(!sadOn){sadOn=true;sT=t+rnd()*2.2;sadA=SAD[Math.floor(rnd()*SAD.length)]}}else sadOn=false;const sad=sadOn&&t>sT&&!job;
-    if(t>idT){idT=t+7+rnd()*16;idl=rnd()<.5?0:1+Math.floor(rnd()*2)}
-    let osc=0,T;if(job){job.r=Math.min(1,job.r+dt*2.2);const c=.5-.5*Math.cos((t-job.from)*job.f*6.283+ph*0);osc=c*amp*(job.f>1?.82+.18*Math.sin(t*.9+e0):1);T=null}else T=sad?sadA:IDLE[idl];
-    const want=job?mix(5,job.f>1?19:7,job.r):sad?3:3.6;rate+=(want-rate)*Math.min(1,dt*6);const k=dt?1-Math.exp(-dt*rate):1,wantS=job&&job.s&&!st?1:0,k2=dt?1-Math.exp(-dt*3.4):1;
-    su+=(wantS-su)*k2;trn+=((job&&job.g.turn?(sd%2?1:-1)*.75:0)-trn)*k2;
-    for(const n of ns){const q=Q[n];if(!st&&LEG.test(n))_a.copy(legs[n]).slerp(sta[n],ease(clamp(su*1.04-.02)));else if(job)_a.copy(job.g.A[n]).slerp(job.g.B[n],osc);else _a.copy(T[n]);q.slerp(_a,LEG.test(n)&&!st?1:k);g.B[n].quaternion.copy(q)}
-    const e=ease(clamp(su*1.04-.02));g.position.y=st?0:mix(-.40,0,e);g.position.z=st?-.02:mix(-.02,-.30,e)+Math.sin(e*3.14)*.05;g.rotation.y=trn;
-    /* pienet eleet: pää, hengitys, näppäily */
-    const tq=(n,x,y,z)=>{_b.setFromEuler(_e.set(x,y,z));g.B[n].quaternion.multiply(_b)},c=job?.35:sad?.15:1,lk=Math.sin(t*.21+e0*3)+Math.sin(t*.13+e0*7)*.8,hx=clamp(Math.abs(lk)*2.2-.9)*Math.sign(lk);
-    tq('Head',hx*.42*c*(1-(stress||0)*.8),Math.sin(t*.37+e0)*.05*c,(Math.sin(t*.29+e0)*.07-(stress||0)*.16)*c);tq('Spine2',0,0,Math.sin(t*1.1+e0)*.009);tq('Spine1',0,Math.sin(t*.33+e0*2)*.02*(st||su>.5?1:.4),0);
-    if(!job&&!sad){const ty=Math.max(0,Math.sin(t*.5+e0*2));tq('L_Hand',0,0,Math.sin(t*11+e0)*.06*ty);tq('R_Hand',0,0,Math.sin(t*9.3+e0)*.06*ty)}};
+    if(t>=t1&&!job&&t<o.end)next(t,E&&E.big,true);if(job&&job.od&&t>=job.od)aloita(t);if(job&&t>job.to){if(t<o.end&&E)next(t,E.big,false);else{job=null;t1=1e9;stT=t+(st||su<.1?0:.35);jono=[]}}
+    /* huono uutinen: käsi suulle tai otsalle, asento vaihtuu harvoin, pää painuu ja pudistelee */
+    if(bad>.05){if(!sadOn){sadOn=true;sT=t+rnd()*2.2;sadN=0}if(!job&&t>sT){te='suru';jono=[];siirry(t,SAD[(sadN?rnd()*SAD.length:sd+rnd()*2)%SAD.length|0],null,sadN?1.5:1);sT=t+ran(5,11);sadN++;katso(t,ran(-.12,.12),ran(.02,.2),.9);ka.n=t+ran(2,5)}}else if(sadOn){sadOn=false;stT=t+rnd()*1.5}
+    const sad=sadOn&&te==='suru'&&!job;if(!job&&!sadOn&&t>=stT)tyo(t,clamp(stress));
+    /* nousu ja istuutuminen */
+    if(!st){const h=job&&job.s?1:0;su=clamp(su+(h?dt/1.05:-dt/1.5))}const er=st?1:mj((su-.24)/.76),kum=st?0:.62*Math.sin(3.1416*clamp(su/.86))**1.3;
+    /* asento: kaari alusta kohteeseen, juhlaeleissä kohde liikkuu tahdissa */
+    let osc=0;if(sg.B){const u=(t-sg.t0)*sg.f,c=.5-.5*Math.cos(u*6.2832);osc=sg.muoto==='taputus'?c**.7:job?c*(job.am??1)*(sg.f>1?.86+.14*Math.sin(t*1.3+e0):1):c}
+    const uu=t-sg.t0;for(const n of ns){const w=mj((uu-DL[n]*sg.D)/(sg.D*(1-DL[n])));_a.copy(sg.A[n]);if(sg.B)_a.slerp(sg.B[n],osc);const q=Q[n];if(w>=1)q.copy(_a);else q.copy(F[n]).slerp(_a,w);g.B[n].quaternion.copy(q)}
+    for(const n of nl){const q=g.B[n].quaternion;if(st)q.copy(P.sta[n]);else q.copy(P.sit[n]).slerp(P.sta[n],er)}
+    /* katse: nopea siirto, sitten paikallaan; ylävartalo seuraa vähän */
+    if(t>ka.n){const h=clamp(stress),r=rnd(),ki=st>1?.3:.24;if(sad){katso(t,ran(-.2,.2),ran(-.12,.22),1.1);ka.n=t+ran(3,7)}else{if(te==='juttu'&&!job){if(r<.75)katso(t,jut*ran(.5,.7),ran(-.02,.08));else katso(t,0,-.12)}else if(te==='kirj')katso(t,r<.8?ran(-.1,.05):0,r<.8?ran(0,.08):-.3);else if(te==='napp'||te==='nappi')r<.62-.3*h?katso(t,ran(-.28,.28),ran(.14,.28)):katso(t,ran(-.15,.15),ran(-.16,-.06));else if(r<.56+.35*h||job)katso(t,ran(-.18,.18),ran(-.18,-.05));else if(r<.8)katso(t,ran(-.35,.35),ki);else katso(t,(rnd()<.5?-1:1)*ran(.45,.85),ran(-.03,.08));ka.n=t+ran(1.1,4.6)}}
+    {const w=mj((t-ka.t0)/ka.D);ka.y=mix(ka.y0,ka.y1,w);ka.p=mix(ka.p0,ka.p1,w)}
+    /* paino jalalta toiselle, käännös kahdella askeleella; jalkapohjat pysyvät paikoillaan */
+    if(t>sxN){sxN=t+ran(3.5,11);s0=sx;s1=(sx>0?-1:1)*ran(.012,.042);sxT=t}sx=mix(s0,s1,mj((t-sxT)/1.5));const sw=st?1:er,X=(sx+.005*Math.sin(t*.83+e0))*sw,Zs=.007*Math.sin(t*.61+e0*2)*sw,ty=job&&/ylös|tuuletus/.test(job.g.n)&&!job.od?.15*osc*er:0;
+    const kav=[0,0],ky=[0,0];if(tn){const u=(t-tn.t0)/1.15;yw=mix(tn.a,tn.b,mj(u));[tn.s,1-tn.s].forEach((i,j)=>{const v=clamp((u-.04-.46*j)/.46);kav[i]=.30*Math.sin(3.1416*v);ky[i]=mix(tn.a,tn.b,mj(v))-yw});if(u>=1)tn=null}
+    if(sw>.01)['L','R'].forEach((s,i)=>{const va=clamp((i?1:-1)*sx/.036)*.15*sw,a=va+kav[i]*sw+ty;lisaa(s+'_Thigh',-a+Zs/.9,ky[i]*sw,-X/.9);lisaa(s+'_Calf',2*a,0,0);lisaa(s+'_Foot',-a-Zs/.9,0,X/.9)});
+    if(!st&&su>0){const v=.55*Math.sin(3.1416*clamp(su*1.15))*(1-er*.5);lisaa('L_Calf',v,0,0);lisaa('R_Calf',v*.8,0,0);lisaa('L_Foot',-v,0,0);lisaa('R_Foot',-v*.8,0,0)}
+    g.position.set(X,(st?0:mix(-.40,0,er))-.9*(1-Math.cos(ty)),st?-.02+Zs:mix(-.02,.12,er)+Zs);g.rotation.y=yw*sw;if(o.tuoli){const d=.36*mj((su-.28)/.6);if(d!==o.td){o.td=d;o.tuoli(d)}}
+    /* hengitys, selän eläminen, pienet kädenliikkeet */
+    const il=job?1:0,br=Math.sin(t*(il?2.6:sad?.95:1.35+.5*stress)+e0),hu=Math.sin(t*.23+e0*3)*.6+Math.sin(t*.41+e0*5)*.4;let hy=0;if(sad){const v=(t+e0)%7.3;if(v<1.9)hy=.20*Math.sin(v*6.6)*Math.sin(v/1.9*3.1416)}
+    lisaa('Spine1',kum*.62+.016*hu*(st?.7:1.3)+(sad?.05:0)+stress*.03*(st?0:1),ka.y*.12+(il?.05*Math.sin((t-sg.t0)*sg.f*3.1416):0),X*1.1+.010*Math.sin(t*.29+e0*7));lisaa('Spine2',kum*.38+.010*br*(il?1.8:1),ka.y*.16,0);lisaa('Head',ka.p*.9-kum*.5-.006*br+(il&&sg.muoto==='taputus'?.03*osc:0),ka.y*.78+hy,.03*Math.sin(t*.37+e0)-X*.6);
+    if(!job&&!sad){if((te==='napp'||te==='nappi'&&uu>sg.D)&&uu>sg.D*.8){const a=Math.max(0,Math.sin(t*1.9+e0)),b=Math.max(0,Math.sin(t*1.5+e0*2+1.6));tq('L_Hand',0,0,Math.sin(t*17+e0)*.09*a);tq('R_Hand',0,0,Math.sin(t*15.3+e0)*.09*b)}
+      else if(te==='kirj'&&uu>sg.D){const a=Math.sin(t*.9+e0)>-.6?1:0;tq('R_Hand',0,Math.sin(t*12.5)*.05*a,Math.sin(t*9.1+1)*.07*a);lisaa('R_UpperArm',0,.035*Math.sin(t*.7),0)}
+      else if(te==='juttu'&&uu>sg.D*.7){const a=.5+.5*Math.sin(t*.8+e0),s=jut>0?'L':'R';lisaa(s+'_UpperArm',-.10*a*Math.sin(t*4.1+e0),0,0);tq(s+'_Hand',0,0,.16*a*Math.sin(t*4.1+e0+.7));hy=.05*a*Math.sin(t*5);lisaa('Head',hy,0,0)}}};
   o.tick(0,null,0,0);lt=null;return o}
 
 /* ---------- Näyttöjen kuvankäsittely: valotus, hehku, rae ---------- */
@@ -1036,6 +1098,7 @@ function start(){
     for(const [z,y] of [[-5.37,.34],[-2.37,.66]])for(let i=-6;i<=6;i++)put(stat,G.box(.16,.018,.015),emb,i*1.7,y-.09,z-.002)}
 
   const wispM=(k)=>new THREE.ShaderMaterial({uniforms:{T:uT,k:{value:k}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:NZ+'uniform float T,k;varying vec2 v;void main(){float s=.5+.16*sin(v.y*5.-T*.7+k)*v.y+(n3(vec3(v.y*3.-T*.35,k,T*.1))-.5)*.5*v.y;float w=.018+.13*v.y;float z=(v.x-s)/w;float a=exp(-z*z)*smoothstep(0.,.08,v.y)*pow(max(0.,1.-v.y),1.3)*(.5+n3(vec3(v*vec2(9.,7.)-vec2(0.,T*.6),k)));gl_FragColor=vec4(vec3(.5,.6,.65)*a*.09,1.);}'});
+  const TUOL=[],tuoli=c=>{put(c,rbox(.5,.5,.09,.05),chairM,0,.45,0,-1.571).castShadow=true;put(c,rbox(.46,.38,.075,.05),chairM,0,.84,.27,.1).castShadow=true;put(c,rbox(.05,.42,.025,.008),chr,0,.62,.31,.1);for(const q of[-1,1]){put(c,rbox(.05,.03,.26,.012),blk,q*.28,.66,.02);put(c,rbox(.025,.22,.03,.008),chr,q*.28,.55,.06)}put(c,G.cyl(.03,.03,.36,12),chr,0,.24,0);for(let k=0;k<5;k++){const q=grp(c);q.rotation.y=k*1.2566;put(q,rbox(.3,.03,.045,.01),chr,.15,.07,0);put(q,G.sph(.03,10),blk,.29,.03,0)}};
   /* rivit nousevat taaksepäin; vasemmalla ja oikealla kulkuväylät */
   [[-8.0,0,9],[-5.0,.32,8],[-2.0,.64,7]].forEach(([z,y,n],r)=>{
     put(stat,G.box(24,y+.02,3.0),flo,0,y/2,z+1.12).receiveShadow=true;if(r)put(stat,G.box(24,.03,.04),trim,0,y+.02,z-.37);
@@ -1052,10 +1115,13 @@ function start(){
       if((i*2+r)%4===1){put(o,G.cyl(.075,.06,.022,20),chr,.46,.772,.68);const w=put(room,new THREE.PlaneGeometry(.45,1.5),wispM(i*3.1+r),x+.46,y+1.52,z+.66);wisps.push(w)}
       deskStuff(o,i,r,x,y,z);
       /* tuoli */
-      const c=grp(o,(h(15)-.5)*.16,0,1.2);c.rotation.y=(h(16)-.5)*.4;put(c,rbox(.5,.5,.09,.05),chairM,0,.45,0,-1.571).castShadow=true;put(c,rbox(.46,.38,.075,.05),chairM,0,.84,.27,.1).castShadow=true;put(c,rbox(.05,.42,.025,.008),chr,0,.62,.31,.1);for(const q of[-1,1]){put(c,rbox(.05,.03,.26,.012),blk,q*.28,.66,.02);put(c,rbox(.025,.22,.03,.008),chr,q*.28,.55,.06)}put(c,G.cyl(.03,.03,.36,12),chr,0,.24,0);for(let k=0;k<5;k++){const q=grp(c);q.rotation.y=k*1.2566;put(q,rbox(.3,.03,.045,.01),chr,.15,.07,0);put(q,G.sph(.03,10),blk,.29,.03,0)}
-      if(h(19)<.4)jacket(c,i+r);if(h(17)<.9){c.getWorldPosition(_v);ops.push(person(room,KIND[ni++%KIND.length],_v.x,y,_v.z-.04,Math.PI+o.rotation.y+(h(18)-.5)*.3,i*5+r*11))}}});
+      const c=grp(o,(h(15)-.5)*.16,0,1.2);c.rotation.y=(h(16)-.5)*.4;const tak=h(19)<.4,vak=h(17)<.9;if(tak||!vak)tuoli(c);if(tak)jacket(c,i+r);if(vak){c.getWorldPosition(_v);ops.push(person(room,KIND[ni++%KIND.length],_v.x,y,_v.z-.04,Math.PI+o.rotation.y+(h(18)-.5)*.3,i*5+r*11));const O9=ops[ops.length-1];if(tak)O9.istuu=1;else{c.updateWorldMatrix(true,false);TUOL.push([O9,c.matrixWorld.clone()])}}}});
   /* seisovat: vuoropäällikkö takana, kaksi konsolin takana kumartelemassa, vahti väylällä */
   for(const [k,x,y,z,a,sd,st] of [['4',-5.05,.64,-.35,2.95,71,1],['5',2.7,.64,-.28,3.5,72,2],['7',-5.94,.32,-3.5,2.7,73,2],['2',9.3,0,-6.2,4.2,74,1],['6',5.95,.32,-3.45,3.25,75,1]])ops.push(person(room,k,x,y,z,a,sd,st));
+  /* liikkuvat tuolit piirretään yhdessä; naapurit juttelua varten */
+  {const e=grp(null);tuoli(e);fuse(e,[...e.children].flatMap(o=>o.isMesh?[o]:[...o.children]));const im=e.children.filter(o=>o.isMesh).map(o=>{const q=new THREE.InstancedMesh(o.geometry,o.material,TUOL.length);q.castShadow=o.castShadow;q.frustumCulled=false;room.add(q);return q}),m=new THREE.Matrix4();
+    TUOL.forEach(([o,M],i)=>{o.tuoli=d=>im.forEach(q=>{q.setMatrixAt(i,m.makeTranslation(0,0,d).premultiply(M));q.instanceMatrix.needsUpdate=true});o.tuoli(0)});
+    ops.forEach(o=>{let b=null,bd=2.5;ops.forEach(q=>{if(q===o)return;_v.subVectors(q.position,o.position);const d=Math.hypot(_v.x,_v.z);if(d<bd&&Math.abs(_v.z)<.7&&Math.abs(_v.y)<.2){bd=d;b={o:q,d:_v.x*Math.cos(o.rotation.y)-_v.z*Math.sin(o.rotation.y)>0?1:-1}}});o.naap=b})}
   /* etuseinä: paneelisaumat, syvennys ruuduille, kellorivit ja kaiuttimet */
   const seam=lam('#050708',.6,.1);for(let i=-6;i<=6;i++)put(stat,G.box(.025,9.4,.02),seam,i*1.95,4.9,-12.24);for(const y of[.55,1.0])put(stat,G.box(24,.02,.02),seam,0,y,-12.24);
   const rail=lam('#1a2022',.4,.4,{envMapIntensity:.12});put(stat,rbox(23.6,.09,.12,.02),rail,0,.98,-12.2);
