@@ -33,7 +33,7 @@ window.Aani = (() => {
     klik: (o, t) => { savel(o, 1500, t, .035, .05, 'triangle', 700); suhina(o, t, .02, .04, 'highpass', 3000); },
     osta: (o, t) => { suhina(o, t, .09, .22, 'bandpass', 900, 1.2); savel(o, 180, t, .12, .18, 'triangle', 90); savel(o, 1320, t + .10, .5, .07); savel(o, 1980, t + .16, .6, .05); },
     rakenna: (o, t) => { for (const k of [0, .24, .46]) { suhina(o, t + k, .10, .3, 'bandpass', 1700, 2.5, 700); savel(o, 320, t + k, .16, .16, 'square', 210); savel(o, 2100 + k * 300, t + k, .2, .05, 'triangle'); } },
-    nopat: (o, t) => { for (let i = 0; i < 9; i++) { const a = t + i * .055 + R(0, .03); suhina(o, a, .035, .22 * (1 - i / 12), 'bandpass', R(1800, 3600), 5); savel(o, R(500, 900), a, .04, .05, 'triangle'); } },
+    arvonta: (o, t) => { for (let i = 0; i < 13; i++) savel(o, 420 + 34 * i, t + i * .045 + i * i * .0035, .04, .06, 'triangle'); savel(o, 1180, t + 1.12, .16, .09, 'triangle'); },
     // lennonjohdon avaus- ja lopetuspiippaus (2 525 Hz ja 2 475 Hz, 250 ms)
     piip: (o, t) => { const x = savel(o, 2525, t, .25, .045); x.frequency.setValueAtTime(2525, t); }, piipl: (o, t) => savel(o, 2475, t, .25, .045),
     onnistui: (o, t) => { savel(o, 660, t, .22, .06); savel(o, 990, t + .13, .4, .06); },
@@ -53,7 +53,7 @@ window.Aani = (() => {
     kone: (o, t) => suhina(o, t, .02, .05, 'bandpass', R(1800, 3000), 5),
   };
   // tasot mitattu nauhoittamalla (puhe noin -20 dB, räjähdys -13 dB, taustat -34 dB)
-  const VO = { klik: 1.6, nopat: 3, onnistui: 1.8, halytys: 2.2, tussaus: 2.6, taputus: 12, rajahdys: .62, romahdus: .75, kolahdus: .8, piip: 1.4, kaukolahto: .8 }, JV = { raketti: .5, hengitys: 4, luotain: 2.6, sali: 1.7, keskus: 2.3, tuuli: 1.7, vuoto: .6, tv: 2, paluu: .8 };
+  const VO = { klik: 1.6, arvonta: 2.4, onnistui: 1.8, halytys: 2.2, tussaus: 2.6, taputus: 12, rajahdys: .62, romahdus: .75, kolahdus: .8, piip: 1.4, kaukolahto: .8 }, JV = { raketti: .5, hengitys: 4, luotain: 2.6, sali: 1.7, keskus: 2.3, tuuli: 1.7, vuoto: .6, tv: 2, paluu: .8 };
   const soi = (n, v = 1, viive = 0) => { if (!kaynnista() || !S[n]) return; const o = G(v * (VO[n] || 1), V.teho); if (/onn|piip|tapu|haly|kola|raja|roma|kello/.test(n)) o.connect(V.sali); S[n](o, T() + .01 + viive); setTimeout(() => o.disconnect(), 9000 + viive * 1000); };
 
   /* jatkuvat äänet: {o, lopeta(sek)} */
