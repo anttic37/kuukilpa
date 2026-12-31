@@ -3,6 +3,7 @@ import ht  # käynnistää paikallisen palvelimen: tiedostosta avattuna selain h
 import random,sys
 from pelaa import *
 random.seed(4)
+S_loppu=lambda g,kav:kav and g.evaluate("!!S.jat&&S.t>S.jat+6")  # kaksinpelistä riittää kolme vuotta Kuun jälkeen napeilla
 def play(g,kav,E,shots,maa=0,maxs=2500):
     if kav: g.click('[data-o=kaveri] [data-v="1"]')
     if maa: g.click('[data-o=maa] [data-v="1"]')
@@ -18,6 +19,9 @@ def play(g,kav,E,shots,maa=0,maxs=2500):
             if g.query_selector('#jatko'):
                 g.reload();g.click('#jatka');g.click('#jatko');W.discard('vuoro');W.discard('loppu');rl=0;continue
             break
+        if kav and ph=='vuoro' and g.evaluate("S.t>44&&!S.jat"):  # vuoden 1977 raja on poissa: testi näkee, että peli jatkuu, ja tietokone pelaa loput Kuuhun asti
+            print('jatkui yli 1977:',g.evaluate("when()"));g.evaluate("()=>{let q=0;while(S.ph!=='loppu'&&q++<400){ai();endTurn()}S.tv=0;draw(true)}");print('kaksinpeli jatkui',g.evaluate("[when(),S.win,winner()]"));g.wait_for_timeout(300);continue
+        if ph=='vuoro' and S_loppu(g,kav): g.evaluate("()=>{S.o.kaveri=true;let q=0;while(S.ph!=='loppu'&&q++<400){ai();endTurn()}S.tv=0;draw(true)}");continue
         if ph=='vuoro':
             if n>60 and not rl: rl=1;g.reload();g.click('#jatka')
             g.evaluate(OSTA)
