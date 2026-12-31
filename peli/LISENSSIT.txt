@@ -18,3 +18,7 @@ v/sali_* (lennonjohtosalien pinnat, lentomerkit ja mosaiikki, tee_salikuvat.py; 
 
 Pelin logo logo.svg ja lentojen reittikuvat (reitti.js) on piirretty omalla koodilla (tee_logo.py).
 Puheet a/puhe_*.bin on tehty puhepalvelulla (ElevenLabs, malli eleven_v4, skripti tee_puhe.py) palvelun äänikirjaston valmiilla äänillä: Adam, Egor Gadzhiyev, Andrew (Fifties Announcer) ja Vishnevski. Puhe on tekoälyn tekemää, eivätkä hahmot esitä oikeita henkilöitä. Uutisten taustaäänet a/pohja_*.mp3 (tee_pohja.py) ja lukijan mumina a/mumina_*.mp3 (tee_mumina.py) on tehty samalla palvelulla. Taustamusiikki (a/mus_*.mp3) on tehty ElevenLabs Musicilla (tee_musa.py). Muut äänet lasketaan pelin omalla koodilla (aani.js).
+
+Uutisten grafiikan kirjasimet (tv/f_*.woff2), SIL Open Font License 1.1, https://openfontlicense.org
+f_kasi: Patrick Hand, Copyright (c) 2010-2012 Patrick Wagesreiter. f_paino: Jost, Copyright 2020 The Jost Project Authors. f_naytto: VT323, Copyright 2011 The VT323 Project Authors.
+tv/bg_tau_*.jpg (tyhjät studiotaulut) on tehty kuvapalvelulla (tee_grafiikka.py).
