@@ -28,7 +28,7 @@ with sync_playwright() as p:
     while g.query_selector('#tvseur'): g.click('#tvseur')
     assert g.evaluate("S.ph==='vuoro'&&!S.tv")
     # kaksinpeli: uutiset vasta laitteen vaihdon jälkeen
-    g=uusi(1100,800);g.click('[data-v="1"]');g.click('#uusi');assert not g.query_selector('#tv');g.click('#valmis');assert g.query_selector('#tv');g.click('#tvohi');g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');assert g.query_selector('#valmis');g.click('#valmis');g.wait_for_selector('#tv canvas');g.wait_for_timeout(2500);k()
+    g=uusi(1100,800);g.click('[data-o=kaveri] [data-v="1"]');g.click('#uusi');assert not g.query_selector('#tv');g.click('#valmis');assert g.query_selector('#tv');g.click('#tvohi');g.evaluate("P().now=[null,null,null];document.querySelector('#kpois')?.click()");g.evaluate("document.querySelector('[data-kb=museo]')?.click();document.querySelector('#kpois')?.click();if(!document.querySelector('#ohi')){const b=document.createElement('button');b.id='ohi';document.querySelector('#bt').append(b)}");g.click('#ohi');assert g.query_selector('#valmis');g.click('#valmis');g.wait_for_selector('#tv canvas');g.wait_for_timeout(2500);k()
     g=uusi(390,800,'reduce');g.click('#uusi');g.wait_for_timeout(500);assert g.query_selector('#tv canvas');g.click('#tvseur');print('virheet',E,'ylivuoto',O)
 R=[Image.open(f'/tmp/s{i}.png') for i in range(n[0])];S=Image.new('RGB',(5*395,2*800+10+0))
 for i,im in enumerate(R[:10]): S.paste(im,(i%5*395,i//5*805))
