@@ -126,4 +126,9 @@ Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - Tapa: tee viitekuva koodilla (3D-kuvaus tai piirros) ja anna se generaattorille. Uutistenlukija: pohjakuva 2048x1536 + 8 muokkausta (6 suuta, silmät puoliksi ja kiinni), `tee_juontaja.py` laskee sarjat ja tulostaa paikat (`JUO` tv.js:ssä).
 
 ## Sen jälkeen ehdolla
+- Loppupeli (Antin päätös 1.1.2027: tehdään vasta Kuun vaiheen jälkeen, yhtenä kokonaisuutena). Ongelma mitattuna: 1990-luvun lopulla noin 80 %:ssa vuoroista ei ole tutkittavaa eikä varauksia, ja kassaan kertyy rahaa, jolla ei saa vauhtia.
+  - Sukkula (`suk`, hyväksytty) lentää rahtikeskuksen lentoja: rahti halpenee, ja samalla lennolla kulkee asemalle miehistö ja tavaraa. Nyt sitä ei osta kukaan, koska se säästää vain 7 M lennolta.
+  - ROMBUS / Energia 2 (`uus`, hyväksytty) vie kerralla monta osaa, joten iso raha nopeuttaa tähtialusta.
+  - Jos sukkula tuhoutuu, lennot seisovat kauden (hyväksytty).
+  - Ehdotettu, ei vielä päätetty: tyhjien kausien kelaus seuraavaan tapahtumaan.
 - Valintatapahtumat ja vaikeustasot. Kävelevät hahmot, hiljaisten kierrosten lyhyemmät uutiset, testaus oikealla puhelimella.
