@@ -39,6 +39,14 @@ Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into 
 - Pelin nimi on "Vuolle Ilvessuo Race to Space" (Antin päätös 28.12.2026, ennen Kuukilpa). Repon, paketin ja tallennusten nimissä on yhä kuukilpa. Logo `logo.svg`: `python3 tee_logo.py` (vektorit: tasapaksu pyöristetty viiva, A ilman poikkiviivaa; Antin toive: tyylikäs NASA-henki, ei raskaita yhteen sulautuvia kirjaimia). Päävalikossa logon reuna hehkuu hillitysti ja pehmeästi ja viilenee kirjaimen väriin (Antin toive: ei jyrkkää viivaa) (`logoV`, `logoP`, tila `lv`; hiiri kuumentaa; testeissä pysäytetty, koska `reduced_motion`).
 - Valikot (index.html): tila `mv.s` (`paa`, `uusi`, `aset`, `tek`, `debug`), näkymä `V.alku`, testisivu `V.testit`. Taustakuva `tv/menu_{us,su}.jpg` valitun maan mukaan. Pelin aikana Esc tai "Valikko" avaa ikkunan `tauP()` (`<dialog id="tau">`), `paaV()` palaa päävalikkoon. Asetukset `asetH()` ovat samat molemmissa.
 
+## Nettipeli (Antin päätökset 1.1.2027)
+- Idea: "serveri" on nimetty, pysyvä paikka kaveriporukalle (enintään `MAXP` = 8), ei oikea palvelin. Pelit ovat kaksinpelejä, ja niitä voi olla monta yhtä aikaa. Haasteet (tietylle pelaajalle tai avoin), voitot ja keskinäiset tulokset. Ei kirjautumista eikä sähköposteja.
+- Kaksi koodia: serverin kutsukoodi `KUU-XXXX-XXXX` (linkki `#liity-…`, käy kaikille, kunnes täynnä) ja jokaisen oma salainen koodi `NIMI-XXXX-XXXX-XXXX`. Omista koodeista tallennetaan vain tiiviste. Koodeja ei koskaan gitiin: repo on julkinen.
+- `netlify/logiikka.mjs` (logiikka, tallennus annetaan ulkoa), `netlify/functions/serveri.mjs` (POST `/api/serveri`, Netlify Blobs, ehdollinen kirjoitus estää päällekkäiset muutokset; esikatselulla oma varasto), `peli/netti.js` (ruudut, napit `data-ne`), valikon tila `mv.s==='net'`.
+- Ylläpito: `index.html#yllapito`, salasana Netlifyn ympäristömuuttujassa `YLLAPITO` (vähintään 12 merkkiä). Näyttää serverit ja kutsukoodit ja antaa pelaajalle uuden oman koodin.
+- Testit: `node netlify/testi/testi.mjs`, paikallinen palvelin `node netlify/testi/palvelin.mjs 8124` (muistissa), testisivun nappi "Nettipelin serveri" (esimerkki ilman verkkoa).
+- Tekemättä: itse peli verkossa (`A.pelaa` puuttuu, joten Pelaa-nappi on lukossa). Päätetty: molemmat pelaavat vuoronsa yhtä aikaa, laukaisut lasketaan kerran ja molemmat näkevät saman, vian päätös kuuluu lennon omistajalle, kadonneen kaverin maan voi antaa tietokoneelle viikon jälkeen. `main` päivitetään vasta, kun peli toimii.
+
 ## Testit (kansiossa peli/)
 Sulje ensin vanha palvelin: `pkill -f "http.server 8123"`.
 - `node utest.js` uutiset tuhansista peleistä, `node sim2.js 700` pelin tasapaino (W noin 50/50, RY = reitit, tavoite noin 40–60 % jokaisella; `node sim2.js 300 lor,suo` pakottaa reitit)

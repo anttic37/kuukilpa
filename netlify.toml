@@ -1,3 +1,11 @@
 # Peli on valmis staattinen sivu kansiossa peli/, mitään ei käännetä
 [build]
   publish = "peli"
+
+# nettipelin rajapinta /api/serveri
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
