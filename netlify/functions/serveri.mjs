@@ -14,7 +14,7 @@ const varasto = ctx => {
 // salasana tulee otsakkeessa koodattuna, jotta ääkköset kelpaavat
 const puraY = s => { try { return s && decodeURIComponent(s); } catch { return null; } };
 export default async (req, ctx) => {
-  const t = await req.text(); let q = null; if (t.length < 4000) try { q = JSON.parse(t); } catch { /* alla virhe */ }
+  const t = await req.text(); let q = null; if (t.length < 1e6) try { q = JSON.parse(t); } catch { /* alla virhe */ }
   const [st, r] = await kasittele(varasto(ctx), q, { koodi: req.headers.get('x-koodi'), yp: puraY(req.headers.get('x-yllapito')), ypAvain: process.env.YLLAPITO });
   return Response.json(r, { status: st, headers: { 'cache-control': 'no-store' } });
 };
