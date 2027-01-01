@@ -478,7 +478,7 @@ const RAHP = { us: Array.from({ length: 6 }, (_, i) => [130 - (i % 2) * 108, -87
 const KAUP = { us: [-400, -300], su: [-440, -300] }, kTaso = q => !q ? 0 : q.ok >= 100 ? 3 : q.ok >= 50 ? 2 : q.ok >= 15 ? 1 : 0;
 let rahtiR = null, rahAv = '';
 function rahti() {
-  const q = tila.rah, kt9 = kTaso(q), av = q ? [maa, q.lv, q.uus, q.rik, Math.min(q.l || 0, 6), q.r, kt9].join() : maa + '-'; if (av === rahAv && rahtiR?.parent === maailma) return false; rahAv = av; if (rahtiR) { rahtiR.parent?.remove(rahtiR); rahtiR.traverse(x => x.isMesh && x.geometry.dispose()); } rahtiR = new T.Group(); rahtiR.userData.id = 'rakk'; rahtiR.userData.kl = !!q; maailma.add(rahtiR); if (!q) return true;
+  const q = tila.rah, kt9 = kTaso(q), av = q ? [maa, q.lv, q.uus, q.rik, Math.min(q.l || 0, 6), q.r, q.rak, kt9].join() : maa + '-'; if (av === rahAv && rahtiR?.parent === maailma) return false; rahAv = av; if (rahtiR) { rahtiR.parent?.remove(rahtiR); rahtiR.traverse(x => x.isMesh && x.geometry.dispose()); } rahtiR = new T.Group(); rahtiR.userData.id = 'rakk'; rahtiR.userData.kl = !!q; maailma.add(rahtiR); if (!q) return true;
   const k = Kasa(), kl = Kasa(), us = maa === 'us', BE = us ? 0xc9c4b6 : 0xb7b09f, ASF = us ? 0x55595b : 0x8d8472, L = RAHP[maa], n = RMAX[q.lv], n2 = RMAX[Math.max(q.lv, q.uus || 0)], P = RATA[maa], H = RHALLI[maa];
   // rautatie: sepeli, pölkyt ja kiskot
   for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; kl.silta(a, b, .15, 9, .5, 0x8f8a7e); for (const s of [-1.6, 1.6]) kl.silta([a[0] + nx * s, a[1] + nz * s], [b[0] + nx * s, b[1] + nz * s], .75, .3, .35, 0x5a4a3e); for (let d = 0; d < l; d += 5) { const u = d / l; kl.box(a[0] + (b[0] - a[0]) * u, .35, a[1] + (b[1] - a[1]) * u, 5, .2, 1, 0x57493c, Math.atan2(b[0] - a[0], b[1] - a[1])); } }
@@ -494,7 +494,7 @@ function rahti() {
   if (q.lv > 1) for (let j = 0; j < 6; j++) sailio(k, (us ? -150 : -250) + (j % 2) * 24, (us ? -960 : -960) - (j >> 1) * 26, 8, j % 3 ? 0xe2e6e4 : 0xcfd8dc);
   if (kt9) kaupunki(k, kl, kt9, us, ASF);
   const me = k.mesh(), ml = kl.mesh(); ml.castShadow = false; rahtiR.add(me, ml); // litteät pinnat eivät heitä varjoa: litistetty varjo peittäisi ne itsensä
-  if (q.r) for (let i = 0; i < Math.min(q.l || 0, n - q.rik); i++) rahtiR.add(rakM('rah', L[i][0], L[i][1])); return true;
+  if (q.r) for (let i = 0; i < Math.min(q.l || 0, n - q.rik); i++) rahtiR.add(rakM(RAK[maa][q.rak] ? q.rak : 'rah', L[i][0], L[i][1])); return true;
 }
 // kaupunki: 1 = omakotitaloja, 2 = kerrostaloja, 3 = torneja. Sijoittelu on arvio
 function kaupunki(k, kl, ta, us, ASF) {
