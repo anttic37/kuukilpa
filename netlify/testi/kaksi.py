@@ -12,9 +12,12 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=A);a=uusi(b);s=uusi(b,1920,1080)
     def ku(g,n):
         if len(im)<12:im.append((n,Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1280,720))))
-    a.goto(U);a.click('#nettiA');a.click('[data-ne="s:luo"]');a.fill('[data-nk=srvn]','Testi');a.fill('[data-nk=nimi]','Antti');a.click('[data-ne=luo]');a.wait_for_selector('.nek9');a.click('[data-ne="s:srv"]');L=a.evaluate("document.querySelector('[data-ko*=liity]').dataset.ko")
-    s.goto(L);s.fill('[data-nk=nimi]','Sami');s.click('[data-ne=liity]');s.click('[data-ne="s:srv"]');s.wait_for_selector('tr:has-text("Antti")');s.click('tr:has-text("Antti") [data-ne^="h:"]');s.click(f'[data-ne="htah:{TAH}"]');s.click('[data-ne="hmaa:1"]');s.click('[data-ne=haasta]')
-    a.reload();a.click('#nettiA');a.click('[data-ne^="ota:"]');a.wait_for_selector('[data-ne^="peli:"]')
+    def sis(g,n,p):
+        g.goto(U+'#netti');g.wait_for_selector('[data-nk=nimi]');g.fill('[data-nk=nimi]',n);g.fill('[data-nk=pin]',p);g.click('[data-ne=sisaan]');g.wait_for_selector('[data-ne=luoP],.nep')
+        if g.query_selector('[data-ne=luoP]'):g.click('[data-ne=luoP]')
+        g.wait_for_selector('.nep')
+    nro=str(int(time.time()*10)%10000);NA,NS='Testi A'+nro,'Testi S'+nro;sis(s,NS,'2222');s.click('[data-ne=luoA]');s.click(f'[data-ne="ltah:{TAH}"]');s.click('[data-ne="lmaa:1"]');s.click('[data-ne=luo]');s.wait_for_selector('[data-ne^="peru:"]')
+    sis(a,NA,'1111');a.click(f'.neg:has-text("{NS}") [data-ne^="liity:"]');a.wait_for_selector('[data-ne^="peli:"]')
     T=time.time();nah=set();lat=0;viim=time.time();tila=None
     while time.time()-T<AIKA:
         for nm,g in(('A',a),('S',s)):
@@ -30,11 +33,11 @@ with sync_playwright() as p:
                     if 'Katso loppu' in q.inner_text():loppui=1
                     q.click();g.wait_for_timeout(60);continue
                 if g.query_selector('#netuud'):print(nm,'VIRHE',g.inner_text('.pvs')[:200]);g.click('#netuud')
-                g.evaluate("()=>{if(!S&&document.querySelector('.net')){const b=document.querySelector('[data-ne=\"s:lista\"]');b?.click();document.querySelector('.nes')?.click()}}");g.wait_for_timeout(60);continue
+                g.evaluate("()=>{if(!S&&window.Netti&&document.querySelector('.net'))Netti.avaa()}");g.wait_for_timeout(90);continue
             r=g.evaluate(NAP);g.wait_for_timeout(15)
             # välillä sivu ladataan kesken kaiken
             if lat<6 and time.time()-T>8*(lat+1):
-                lat+=1;ennen=st;g.reload();g.click('#nettiA');g.wait_for_selector('.net');print('ladattiin uudestaan',nm,ennen)
+                lat+=1;ennen=st;g.reload();g.wait_for_selector('#nettiA,.net');g.query_selector('.net') or g.click('#nettiA');g.wait_for_selector('.net');print('ladattiin uudestaan',nm,ennen)
         if time.time()-viim>25:print('JUMI',tila);break
         v=a.evaluate("async()=>null")
     for nm,g in(('A',a),('S',s)):print(nm,g.evaluate("()=>S?[S.t,S.ph,S.net?.vaihe,S.p.map(p=>p.pre),S.win,S.jat]:document.querySelector('.pvs')?.innerText.slice(0,500)"),[x for x in g.E][:5])
