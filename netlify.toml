@@ -1,0 +1,3 @@
+# Peli on valmis staattinen sivu kansiossa peli/, mitään ei käännetä
+[build]
+  publish = "peli"

@@ -2,7 +2,7 @@
 Selainpeli: uusi versio avaruuskilpapelistä (esikuvana Buzz Aldrin's Race Into Space). Omistaja Antti. Vastaa suomeksi, lyhyesti ja suoraan. Peli on suomeksi.
 
 ## Aloitus
-`./aseta.sh` linkittää polut ja asentaa three.js r147:n ja testityökalut. Peli on kansiossa `peli/` ja toimii staattisena sivuna (Netlify: julkaise `peli/`).
+`./aseta.sh` linkittää polut ja asentaa three.js r147:n ja testityökalut. Peli on kansiossa `peli/` ja toimii staattisena sivuna (Netlify: julkaise `peli/`). Netlify hakee pelin GitHubista haarasta `main` (`netlify.toml`). Jokainen julkaisu maksaa Netlifyssä krediittejä, joten `main` päivitetään vain valmiilla versiolla ja Antin luvalla.
 
 ## Rakenne
 - `peli/index.html`: moottori (`/*ENGINE*/`–`/*UI*/`) ja käyttöliittymä. Tila `S`, pelaaja `P()`, vastustaja `O()`, ohjelmat `PR`, tavoitteet `GO`, lennot `MI`, jatko Kuun jälkeen `RA`/`RX`, kaukolennot `PL`. Ks. Säännöt.
